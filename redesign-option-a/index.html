@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Blogframe Redesign — Option A: Split Studio</title>
+<style>
+:root{
+  --bg:#F4F6FA;--surface:#FFFFFF;--surface-2:#F8FAFC;--surface-3:#EEF2F7;
+  --border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#475569;--subtle:#64748B;
+  --primary:#0052CC;--primary-hover:#003E99;--primary-soft:#EBF2FF;--amber:#B45309;--amber-soft:#FEF3C7;
+  --ok:#047857;--ok-soft:#ECFDF5;--err:#B91C1C;--err-soft:#FEF2F2;--shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.05);
+  --radius:12px;--sidebar-w:236px;--topbar-h:56px;
+}
+html[data-theme="dark"]{
+  --bg:#0B0F17;--surface:#111827;--surface-2:#161E2E;--surface-3:#1E293B;
+  --border:#263248;--border-strong:#334155;--text:#F1F5F9;--muted:#CBD5E1;--subtle:#94A3B8;
+  --primary:#5BA3FF;--primary-hover:#85BBFF;--primary-soft:rgba(91,163,255,.16);--amber:#FBBF24;--amber-soft:rgba(251,191,36,.15);
+  --ok:#34D399;--ok-soft:rgba(52,211,153,.14);--err:#F87171;--err-soft:rgba(248,113,113,.15);--shadow:0 4px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--topbar-h) 1fr;min-height:100vh}
+.topbar{grid-column:1/-1;position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);gap:10px}
+.brand-row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.brand-row a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:9px}
+.brand-dot{width:10px;height:10px;border-radius:3px;background:var(--primary)}
+.opt-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.top-right{display:flex;align-items:center;gap:8px}
+.credit-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-weight:700;font-size:12.5px;white-space:nowrap}
+.icon-btn{min-height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.icon-btn:hover{border-color:var(--border-strong);color:var(--text)}
+.user-chip{font-size:12px;color:var(--muted);padding:5px 10px;border-radius:999px;background:var(--surface-3);white-space:nowrap}
+.mobile-menu-btn{display:none}
+
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));overflow-y:auto}
+.nav-group-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);padding:10px 10px 4px}
+.nav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;min-height:42px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-weight:600;text-align:left}
+.nav-btn:hover{background:var(--surface-3);color:var(--text)}
+.nav-btn.active{background:var(--primary-soft);color:var(--primary)}
+.nav-pill{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--surface-3);color:var(--subtle)}
+.nav-btn.active .nav-pill{background:var(--primary);color:#fff}
+.nav-link-ext{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 11px;min-height:42px;border-radius:9px;color:var(--muted);font-weight:600;text-decoration:none;font-size:13.5px}
+.nav-link-ext:hover{background:var(--surface-3);color:var(--text)}
+
+.main{padding:18px 22px 36px;max-width:1460px;width:100%;margin:0 auto}
+.screen{display:none}.screen.active{display:block}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:21px;letter-spacing:-.02em}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+.studio-grid{display:grid;grid-template-columns:minmax(420px,500px) 1fr;gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.panel-body{padding:14px}
+.step-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0}
+.step-tab{border:0;background:transparent;padding:11px 8px;font-size:12.5px;font-weight:700;color:var(--subtle);border-bottom:2px solid transparent}
+.step-tab.active{color:var(--primary);border-bottom-color:var(--primary);background:var(--surface)}
+.step-pane{display:none;padding:14px;max-height:calc(100vh - 235px);overflow-y:auto}.step-pane.active{display:block}
+
+.field{margin-bottom:13px}
+.field label{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
+.input,.textarea,.select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);outline:none}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.textarea{resize:vertical;min-height:66px}
+.hint{font-size:12px;color:var(--subtle);margin-top:4px}
+.hint.warn{color:var(--amber);font-weight:600}.hint.err{color:var(--err);font-weight:600}
+.row-inline{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.btn{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--surface-3)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-danger{color:var(--err);border-color:rgba(185,28,28,.35);background:var(--err-soft)}
+.btn-sm{min-height:30px;padding:0 9px;font-size:12px}
+
+.site-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.chip{border:1px solid var(--border);background:var(--surface-2);color:var(--muted);padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.chip.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.preset{font-size:11.5px;padding:4px 8px;border-radius:6px;border:1px dashed var(--border-strong);background:var(--surface-2);color:var(--muted)}
+.preset:hover{color:var(--primary);border-color:var(--primary)}
+
+/* Visual Format, Variant & Pose Grids (Designer-first!) */
+.type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.type-card{border:1.5px solid var(--border);border-radius:10px;padding:7px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:5px}
+.type-card:hover{border-color:var(--border-strong)}
+.type-card.active{border-color:var(--primary);background:var(--primary-soft)}
+.thumb-well{aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:#F1F5F9;display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+.thumb-well svg,.thumb-well img{width:100%;height:100%;object-fit:contain;display:block}
+.type-name{font-weight:700;font-size:12.5px}
+.type-meta{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--subtle);font-weight:600}
+
+.variant-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.var-card{border:1.5px solid var(--border);border-radius:10px;padding:7px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:5px}
+.var-card.active{border-color:var(--primary);background:var(--primary-soft)}
+.var-name{font-weight:700;font-size:12px}
+.var-desc{font-size:11px;color:var(--subtle);line-height:1.25}
+
+.pose-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pose-card{border:1.5px solid var(--border);border-radius:10px;padding:6px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.pose-card.active{border-color:var(--primary);background:var(--primary-soft)}
+.pose-ill{width:100%;aspect-ratio:80/72;max-height:76px;border-radius:6px;overflow:hidden}
+.pose-card span{font-size:11px;font-weight:700}
+
+.inspector-foot{padding:11px 14px;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:0 0 var(--radius) var(--radius)}
+
+/* Right Live Canvas (NO fake checkerboard!) */
+.canvas-wrap{position:sticky;top:calc(var(--topbar-h) + 14px)}
+.canvas-tabs{display:flex;align-items:center;gap:3px}
+.ctab{border:0;background:transparent;padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.ctab.active{background:var(--primary-soft);color:var(--primary)}
+.preview-stage{background:var(--surface-3);border-radius:10px;border:1px solid var(--border);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px;position:relative;gap:10px}
+.preview-stage.compare-mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.preview-frame{background:#fff;border-radius:8px;box-shadow:0 12px 30px rgba(15,23,42,.14);overflow:hidden;width:100%;max-width:580px;transition:max-width .2s}
+.preview-frame.card-size{max-width:280px}.preview-frame.mobile-size{max-width:185px}
+.sim-chip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--subtle);text-transform:uppercase;letter-spacing:.05em}
+.qa-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--surface-3);color:var(--muted)}
+.tag.blue{background:var(--primary-soft);color:var(--primary)}
+.tag.green{background:var(--ok-soft);color:var(--ok)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.red{background:var(--err-soft);color:var(--err)}
+.loading-overlay{position:absolute;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#fff;font-weight:700;border-radius:10px;z-index:5}
+.loading-overlay.show{display:flex}
+.spinner{width:28px;height:28px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Sections */
+.sec-layout{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}
+.theme-cards{display:grid;grid-template-columns:1fr;gap:7px}
+.theme-card{border:1.5px solid var(--border);border-radius:9px;padding:6px;display:grid;grid-template-columns:110px 1fr;gap:9px;align-items:center;background:var(--surface);text-align:left}
+.theme-card.active{border-color:var(--primary);background:var(--primary-soft)}
+.theme-prev{height:44px;border-radius:5px;overflow:hidden;border:1px solid var(--border)}
+.sec-list{display:flex;flex-direction:column;gap:9px}
+.sec-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface);display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.sec-item.disabled{opacity:.55}
+.sec-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.ill-card{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+
+/* Library */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{padding:13px 15px}.kpi .val{font-size:22px;font-weight:800}.kpi .lbl{font-size:11px;font-weight:700;color:var(--subtle);text-transform:uppercase}
+.project-block{margin-bottom:18px}
+.proj-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0}
+.gen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:14px}
+.gen-card{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.gen-thumb{aspect-ratio:3/2;background:#fff;border-bottom:1px solid var(--border);cursor:pointer;overflow:hidden}
+.gen-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.gen-body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+
+/* Changelog */
+.cl-layout{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+.cl-nav{position:sticky;top:calc(var(--topbar-h)+14px);padding:10px;display:flex;flex-direction:column;gap:3px;max-height:70vh;overflow-y:auto}
+.cl-jump{border:0;background:transparent;padding:6px 8px;border-radius:6px;text-align:left;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-jump:hover{background:var(--surface-3);color:var(--text)}
+.cl-entry{padding:14px 18px;margin-bottom:10px}
+.cl-entry h3{margin:5px 0 6px;font-size:15.5px}
+.cl-entry ul{margin:0;padding-left:18px;color:var(--muted)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:780px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.empty-state{padding:32px;text-align:center;color:var(--muted);border:1.5px dashed var(--border-strong);border-radius:10px;background:var(--surface-2)}
+.toast{position:fixed;right:20px;bottom:20px;background:#0F172A;color:#fff;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:600;z-index:90;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast button{margin-left:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FDE047;border-radius:5px;padding:2px 7px;font-weight:700;pointer-events:auto}
+
+@media(max-width:1060px){.studio-grid,.sec-layout,.cl-layout{grid-template-columns:1fr}.step-pane{max-height:none}.canvas-wrap,.cl-nav{position:static}.kpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.mobile-menu-btn{display:inline-flex}.user-chip{display:none}.sidebar{display:none;position:fixed;left:0;top:var(--topbar-h);width:260px;z-index:50;box-shadow:0 16px 40px rgba(0,0,0,.25)}.sidebar.open{display:flex}.main{padding:12px}.type-grid,.variant-grid,.pose-grid,.kpi-row{grid-template-columns:1fr}.preview-stage.compare-mode{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-row">
+      <button class="icon-btn mobile-menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+      <a href="../index.html"><span class="brand-dot"></span><span>Blogframe</span></a>
+      <span class="opt-badge">Option A · Split Studio</span>
+    </div>
+    <div class="top-right">
+      <span class="credit-pill" id="creditPill" title="1 credit = $0.01">🪙 <span>448</span> credits</span>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle color theme" aria-pressed="false">🌙 Dark</button>
+      <span class="user-chip" id="userChip">designer@scaler.com</span>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="nav-group-label">Create</div>
+    <button class="nav-btn active" data-screen="single"><span>✦ Single Thumbnail</span><span class="nav-pill">11</span></button>
+    <button class="nav-btn" data-screen="sections"><span>▦ Section Illustrations</span><span class="nav-pill">5 Themes</span></button>
+    <a class="nav-link-ext" href="../bulk-option-a/index.html"><span>⧉ Bulk Covers</span><span class="nav-pill">Batch</span></a>
+    <div class="nav-group-label">Library &amp; Updates</div>
+    <button class="nav-btn" data-screen="library"><span>▤ My Generations</span><span class="nav-pill" id="libCount">10</span></button>
+    <button class="nav-btn" data-screen="changelog"><span>☉ Changelog</span><span class="nav-pill">15</span></button>
+    <div class="nav-group-label">Switch Direction</div>
+    <a class="nav-link-ext" href="../redesign-option-b/index.html"><span>Option B · Guided</span></a>
+    <a class="nav-link-ext" href="../redesign-option-c/index.html"><span>Option C · Canvas</span></a>
+  </aside>
+
+  <main class="main">
+    <!-- SCREEN 1: SINGLE THUMBNAIL -->
+    <section class="screen active" id="screen-single">
+      <div class="page-head">
+        <div>
+          <h1>Single Thumbnail</h1>
+          <p>Visual format, style, and pose pickers beside a live aspect-ratio artboard with honest pre-flight checks.</p>
+        </div>
+        <div class="row-inline">
+          <button class="btn btn-sm" id="pinBtn" title="Pin current style for A/B comparison">📌 Pin A/B</button>
+          <button class="btn btn-sm" id="resetSingleBtn">Reset</button>
+          <span class="tag blue" id="activeSpecTag">Scaler Blog · 615×410</span>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <div class="card">
+          <div class="step-tabs" role="tablist">
+            <button class="step-tab active" role="tab" aria-selected="true" data-stab="source">1. Copy</button>
+            <button class="step-tab" role="tab" aria-selected="false" data-stab="format">2. Format (11)</button>
+            <button class="step-tab" role="tab" aria-selected="false" data-stab="style">3. Style &amp; Pose</button>
+          </div>
+
+          <div class="step-pane active" id="stab-source">
+            <div class="field">
+              <label for="sUrl">Blog URL <span style="font-weight:500;text-transform:none">(optional auto-fill)</span></label>
+              <div class="row-inline" style="flex-wrap:nowrap">
+                <input class="input" id="sUrl" placeholder="https://www.scaler.com/blog/..."/>
+                <button class="btn" id="autoFillBtn">Auto-fill</button>
+              </div>
+              <div class="row-inline" style="margin-top:6px">
+                <button class="preset" data-preset="sre">SRE Roadmap</button>
+                <button class="preset" data-preset="api">API Security</button>
+                <button class="preset" data-preset="vibe">Vibe Coding</button>
+                <button class="preset" data-preset="ar">Applied Roots</button>
+                <button class="preset" data-preset="bad">Invalid URL</button>
+              </div>
+              <div class="hint" id="urlMsg">Paste a blog link to fill copy and suggest the right publication format.</div>
+            </div>
+            <div class="field">
+              <label for="sTitle">Cover Headline <span class="tag" id="titleLenTag">0 chars</span></label>
+              <input class="input" id="sTitle" value="SRE Roadmap 2026" placeholder="e.g. Kubernetes Roadmap 2026"/>
+              <div class="hint" id="titleHint"></div>
+            </div>
+            <div class="field">
+              <label for="sSub">Subtitle <span style="font-weight:500;text-transform:none">(optional)</span></label>
+              <input class="input" id="sSub" value="Essential Skills, Tools & Automation" placeholder="Short supporting line"/>
+              <div class="hint" id="subHint"></div>
+            </div>
+            <div class="field">
+              <label for="sNotes">Art-Direction Notes</label>
+              <textarea class="textarea" id="sNotes" placeholder="Wardrobe, mood, prop tweak — or 'ACCENT WORD: Agentic' for Applied Roots."></textarea>
+            </div>
+            <details style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface-2)">
+              <summary style="font-weight:700;font-size:12px;cursor:pointer">+ Blog Body Context (for step labels &amp; drafts)</summary>
+              <label for="sContext" style="position:absolute;left:-9999px">Blog body context</label>
+              <textarea class="textarea" id="sContext" style="margin-top:8px" placeholder="Paste article headings or script. Overrides URL text when provided."></textarea>
+            </details>
+          </div>
+
+          <div class="step-pane" id="stab-format">
+            <div class="site-pills" id="siteFilterPills"></div>
+            <div class="type-grid" id="typeGrid"></div>
+          </div>
+
+          <div class="step-pane" id="stab-style">
+            <div class="field">
+              <label>Visual Style Variant <span class="tag blue" id="variantActiveTag">Auto</span></label>
+              <div class="variant-grid" id="variantGrid"></div>
+            </div>
+            <div class="field" id="poseSection">
+              <label>Character Pose</label>
+              <div class="pose-grid" id="poseGrid"></div>
+            </div>
+            <div class="hint" id="poseNotice" style="display:none;padding:9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border)"></div>
+          </div>
+
+          <div class="inspector-foot">
+            <div>
+              <div style="font-weight:800;font-size:13px">Est. <span id="estCost">~7 credits</span></div>
+              <div style="font-size:11px;color:var(--subtle)">Prompt review is free before render</div>
+            </div>
+            <button class="btn btn-primary" id="genSingleBtn">⚡ Generate Cover</button>
+          </div>
+        </div>
+
+        <!-- Right Sticky Live Artboard -->
+        <div class="card canvas-wrap">
+          <div class="panel-head">
+            <div class="canvas-tabs" role="tablist">
+              <button class="ctab active" data-ctab="preview">Artboard</button>
+              <button class="ctab" data-ctab="prompt">Prompt</button>
+              <button class="ctab" data-ctab="output">Output</button>
+            </div>
+            <div class="row-inline" id="artControls">
+              <button class="chip" id="guidesBtn" aria-pressed="false">Guides</button>
+              <button class="chip active" data-psize="full">Full</button>
+              <button class="chip" data-psize="card">280px</button>
+              <button class="chip" data-psize="mobile">185px</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="ctab-preview">
+              <div class="preview-stage" id="previewStage">
+                <div class="loading-overlay" id="genLoader"><div class="spinner"></div><span>Simulating render (~7 credits)…</span></div>
+                <div class="preview-frame" id="previewFrame"></div>
+                <div class="preview-frame" id="compareFrame" style="display:none"></div>
+              </div>
+              <div class="qa-strip" id="qaStrip"></div>
+              <div class="row-inline" style="justify-content:space-between;margin-top:8px">
+                <span class="sim-chip">Simulated Live Artboard — No Credits Spent</span>
+                <button class="btn btn-sm" id="clearPinBtn" style="display:none">Clear A/B Pin</button>
+              </div>
+            </div>
+
+            <div id="ctab-prompt" style="display:none">
+              <div class="field">
+                <label for="promptBox">Editable Generation Prompt <span class="row-inline"><label style="text-transform:none;font-weight:600;margin:0;cursor:pointer"><input type="checkbox" id="lockPromptChk"/> Lock manual edits</label></span></label>
+                <textarea class="textarea" id="promptBox" style="min-height:230px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></textarea>
+                <div class="hint">Locking prevents variant/copy changes from overwriting your custom prompt tweaks.</div>
+              </div>
+              <div class="row-inline">
+                <button class="btn" id="rebuildPromptBtn">↻ Rebuild</button>
+                <button class="btn" id="copyPromptBtn">Copy Prompt</button>
+                <button class="btn btn-primary" id="renderFromPromptBtn">⚡ Render Simulated (~7 cr)</button>
+              </div>
+            </div>
+
+            <div id="ctab-output" style="display:none">
+              <div id="outputEmpty" class="empty-state">
+                <strong>No simulated render yet</strong>
+                <p style="margin:6px 0 12px">Click <em>Generate Cover</em> to simulate rendering and unlock export controls.</p>
+                <button class="btn btn-primary btn-sm" onclick="runSingleSim()">Run Simulated Render</button>
+              </div>
+              <div id="outputDone" style="display:none">
+                <div class="preview-stage" style="min-height:280px"><div class="preview-frame" id="outputFrame"></div></div>
+                <div class="qa-strip" style="margin-top:10px"><span class="tag green">✓ Simulated Render Complete</span><span class="tag" id="outFileInfo"></span><span class="tag amber">−7 simulated credits</span></div>
+                <div class="row-inline" style="margin-top:12px">
+                  <button class="btn btn-primary" id="dlPngBtn">↓ Download Mockup (SVG)</button>
+                  <button class="btn" id="dlWebpBtn">↓ Download Spec (JSON)</button>
+                  <button class="btn" id="saveToLibBtn">Save to My Generations</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: SECTION ILLUSTRATIONS -->
+    <section class="screen" id="screen-sections">
+      <div class="page-head">
+        <div>
+          <h1>Section Illustrations</h1>
+          <p>Paste a live URL or draft article body, tweak each Illustration Text separately from its H2, and pick a visual family.</p>
+        </div>
+        <span class="tag amber" id="secCreditBadge">Est. 28 credits</span>
+      </div>
+      <div class="sec-layout">
+        <div class="card panel-body">
+          <div class="row-inline" style="margin-bottom:10px">
+            <button class="chip active" id="srcUrlTab">Blog URL</button>
+            <button class="chip" id="srcBodyTab">Paste Draft Body</button>
+          </div>
+          <div class="field" id="secUrlBox">
+            <label for="secUrl">Live Blog URL</label>
+            <input class="input" id="secUrl" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/>
+          </div>
+          <div class="field" id="secBodyBox" style="display:none">
+            <label for="secBodyTa">Article Headings / Body</label>
+            <textarea class="textarea" id="secBodyTa" placeholder="Paste H2 headings + paragraphs for unpublished drafts…"></textarea>
+          </div>
+          <div class="field">
+            <label>Illustration Family (Visual Previews)</label>
+            <div class="theme-cards" id="secThemeCards"></div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:12px;cursor:pointer">
+            <input type="checkbox" id="secOverviewChk" checked/> Include Combined Overview Graph (+7 cr)
+          </label>
+          <div class="row-inline">
+            <button class="btn" id="extractSecBtn">↻ Extract Sections</button>
+            <button class="btn btn-primary" id="genSecBtn">⚡ Generate Selected</button>
+          </div>
+        </div>
+
+        <div class="card panel-body">
+          <div class="row-inline" style="justify-content:space-between;margin-bottom:10px">
+            <strong id="secCountLabel">Detected Sections (5)</strong>
+            <button class="btn btn-sm" id="addSecBtn">+ Add Section</button>
+          </div>
+          <div class="sec-list" id="secList"></div>
+          <div id="secGalleryWrap" style="margin-top:18px;display:none">
+            <div class="row-inline" style="justify-content:space-between">
+              <strong>Generated Series (Simulated)</strong>
+              <button class="btn btn-sm" id="secZipBtn">↓ Export Manifest (JSON)</button>
+            </div>
+            <div class="sec-gallery" id="secGallery"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: MY GENERATIONS -->
+    <section class="screen" id="screen-library">
+      <div class="page-head">
+        <div>
+          <h1>My Generations</h1>
+          <p>Grouped by true blog campaign with uncropped thumbnails, variant badges, A/B pin compare, and safe delete + undo.</p>
+        </div>
+        <button class="btn btn-sm" id="exportCsvBtn">↓ Export Index CSV</button>
+      </div>
+      <div class="kpi-row">
+        <div class="card kpi"><div class="lbl">Credits Remaining</div><div class="val" id="libCredits">448</div></div>
+        <div class="card kpi"><div class="lbl">Campaign Spend</div><div class="val" id="libSpend">70 cr</div></div>
+        <div class="card kpi"><div class="lbl">Blog Campaigns</div><div class="val" id="libProjCount">3</div></div>
+        <div class="card kpi"><div class="lbl">Rendered Assets</div><div class="val" id="libAssetCount">10</div></div>
+      </div>
+      <div class="row-inline" style="margin-bottom:14px">
+        <input class="input" id="libSearch" placeholder="Search blog, headline, variant…" style="max-width:290px"/>
+        <select class="select" id="libSiteFilter" aria-label="Filter by site" style="max-width:190px">
+          <option value="all">All Publications</option><option value="scaler_blog">Scaler Blog</option><option value="scaler_topics">Scaler Topics</option><option value="varsity">Varsity</option>
+        </select>
+        <select class="select" id="libTypeFilter" aria-label="Filter by asset type" style="max-width:190px">
+          <option value="all">All Formats</option><option value="Roadmap">Roadmap</option><option value="Syllabus">Syllabus</option><option value="Tech Card">Tech Card</option><option value="Concept Card">Concept Card</option><option value="Varsity Banner">Varsity Banner</option><option value="Section Illustration">Section Illustration</option>
+        </select>
+      </div>
+      <div id="libContainer"></div>
+    </section>
+
+    <!-- SCREEN 4: CHANGELOG -->
+    <section class="screen" id="screen-changelog">
+      <div class="page-head">
+        <div><h1>Changelog</h1><p>15 shipped releases from Blogframe, filterable by type and keyword.</p></div>
+        <div class="row-inline">
+          <input class="input" id="clSearch" placeholder="Search releases…" aria-label="Search releases" style="width:200px"/>
+          <select class="select" id="clTag" aria-label="Filter release tag" style="width:140px">
+            <option value="all">All Tags</option><option value="New">New</option><option value="Updated">Updated</option><option value="Fixed">Fixed</option><option value="Testing">Testing</option><option value="Initial">Initial</option>
+          </select>
+        </div>
+      </div>
+      <div class="cl-layout"><div class="card cl-nav" id="clNav"></div><div id="clList"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal"><div class="panel-head"><strong id="mTitle">Asset</strong><button class="btn btn-sm" onclick="document.getElementById('modalBg').classList.remove('show')">Close</button></div><div class="panel-body" id="mBody"></div></div>
+</div>
+<div class="toast" id="toastEl"></div>
+
+<script src="../shared_data.js"></script>
+<script>
+const D = window.BF_DATA;
+let credits = D.user.credits;
+let state = {
+  siteFilter: 'all', typeId: 'roadmap', variantId: 'auto', pose: D.coverTypes[0].poses[0],
+  psize: 'full', guides: false, pinned: null, secTheme: 'brand_vector',
+  sections: JSON.parse(JSON.stringify(D.sampleSections)),
+  projects: JSON.parse(JSON.stringify(D.myGenerations)), lastDeleted: null
+};
+document.getElementById('userChip').textContent = D.user.email;
+
+function toast(msg, actionLbl, onAction) {
+  const t = document.getElementById('toastEl');
+  t.innerHTML = D.esc(msg) + (actionLbl ? `<button id="tAct">${D.esc(actionLbl)}</button>` : '');
+  t.classList.add('show');
+  if (actionLbl && onAction) t.querySelector('#tAct').onclick = () => { onAction(); t.classList.remove('show'); };
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), actionLbl ? 4200 : 2500);
+}
+function setCredits(v) { credits = Math.max(0, v); document.querySelector('#creditPill span').textContent = credits; document.getElementById('libCredits').textContent = credits; }
+
+// Navigation
+document.querySelectorAll('.nav-btn[data-screen]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + b.dataset.screen).classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+});
+document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('themeBtn').onclick = () => {
+  const h = document.documentElement, n = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  h.dataset.theme = n; document.getElementById('themeBtn').textContent = n === 'dark' ? '☀️ Light' : '🌙 Dark';
+  document.getElementById('themeBtn').setAttribute('aria-pressed', String(n === 'dark'));
+};
+
+// Tabs
+document.querySelectorAll('.step-tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.step-tab').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected','false'); });
+  document.querySelectorAll('.step-pane').forEach(x => x.classList.remove('active'));
+  t.classList.add('active'); t.setAttribute('aria-selected','true');
+  document.getElementById('stab-' + t.dataset.stab).classList.add('active');
+});
+document.querySelectorAll('.ctab').forEach(t => t.onclick = () => switchCtab(t.dataset.ctab));
+function switchCtab(id) {
+  document.querySelectorAll('.ctab').forEach(x => x.classList.toggle('active', x.dataset.ctab === id));
+  ['preview','prompt','output'].forEach(k => document.getElementById('ctab-' + k).style.display = k === id ? 'block' : 'none');
+  document.getElementById('artControls').style.display = id === 'preview' ? 'flex' : 'none';
+  if (id === 'prompt' && !document.getElementById('lockPromptChk').checked) document.getElementById('promptBox').value = currentPrompt();
+}
+document.querySelectorAll('[data-psize]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-psize]').forEach(x => x.classList.remove('active')); b.classList.add('active');
+  state.psize = b.dataset.psize;
+  document.getElementById('previewFrame').className = 'preview-frame' + (state.psize === 'card' ? ' card-size' : state.psize === 'mobile' ? ' mobile-size' : '');
+});
+document.getElementById('guidesBtn').onclick = e => {
+  state.guides = !state.guides; e.target.classList.toggle('active', state.guides); e.target.setAttribute('aria-pressed', String(state.guides)); renderPreview();
+};
+document.getElementById('pinBtn').onclick = () => {
+  state.pinned = { svg: currentSVG(), label: `${currentType().label} · ${currentVariant().name}` };
+  document.getElementById('compareFrame').innerHTML = `<div style="padding:5px 8px;font-size:11px;font-weight:700;background:#0F172A;color:#fff">PINNED A: ${D.esc(state.pinned.label)}</div>` + state.pinned.svg;
+  document.getElementById('compareFrame').style.display = 'block';
+  document.getElementById('previewStage').classList.add('compare-mode');
+  document.getElementById('clearPinBtn').style.display = 'inline-flex';
+  toast('Pinned current look as A — change style/variant to compare B side-by-side');
+};
+document.getElementById('clearPinBtn').onclick = () => {
+  state.pinned = null; document.getElementById('compareFrame').style.display = 'none';
+  document.getElementById('previewStage').classList.remove('compare-mode'); document.getElementById('clearPinBtn').style.display = 'none';
+};
+
+function currentType() { return D.coverTypes.find(t => t.id === state.typeId) || D.coverTypes[0]; }
+function currentVariant() { const t = currentType(); return t.variants.find(x => x.id === state.variantId) || t.variants[0]; }
+function currentOpts() {
+  const t = currentType(), v = currentVariant();
+  return { typeId: t.id, title: document.getElementById('sTitle').value, subtitle: document.getElementById('sSub').value, variantId: v.id, variant: v.name, pose: v.hasChar ? state.pose : '', notes: document.getElementById('sNotes').value, guides: state.guides };
+}
+function currentSVG() { return D.renderCoverSVG(currentOpts()); }
+function currentPrompt() { return D.buildPrompt(currentOpts()); }
+
+function renderPreview() {
+  const o = currentOpts(), t = currentType(), s = D.sites.find(x => x.id === t.site);
+  document.getElementById('previewFrame').innerHTML = (state.pinned ? `<div style="padding:5px 8px;font-size:11px;font-weight:700;background:var(--primary);color:#fff">LIVE B: ${D.esc(currentVariant().name)}</div>` : '') + currentSVG();
+  document.getElementById('activeSpecTag').textContent = `${s ? s.name : t.site} · ${t.size}`;
+  document.getElementById('titleHint').textContent = t.titleHint;
+  document.getElementById('subHint').textContent = t.subtitleHint;
+  document.getElementById('titleLenTag').textContent = `${o.title.trim().length} chars`;
+  document.getElementById('estCost').textContent = `~${t.credits} credits`;
+  document.getElementById('variantActiveTag').textContent = currentVariant().name;
+  const qa = D.analyzeCover(o);
+  const pills = [`<span class="tag blue">${D.esc(s ? s.short : t.site)} · ${t.size}</span>`];
+  if (qa.ok) pills.push('<span class="tag green">✓ Copy fits target ratio</span>');
+  else qa.warnings.forEach(w => pills.push(`<span class="tag ${w.lvl==='err'?'red':'amber'}">⚠ ${D.esc(w.msg)}</span>`));
+  document.getElementById('qaStrip').innerHTML = pills.join('');
+  if (!document.getElementById('lockPromptChk').checked) document.getElementById('promptBox').value = currentPrompt();
+}
+
+function renderSiteFilters() {
+  const box = document.getElementById('siteFilterPills');
+  const items = [{ id: 'all', name: 'All (11)' }, ...D.sites.map(s => ({ id: s.id, name: s.short }))];
+  box.innerHTML = items.map(s => `<button class="chip ${state.siteFilter === s.id ? 'active' : ''}" data-sf="${s.id}">${s.name}</button>`).join('');
+  box.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { state.siteFilter = b.dataset.sf; renderSiteFilters(); renderTypes(); });
+}
+function renderTypes() {
+  const list = state.siteFilter === 'all' ? D.coverTypes : D.coverTypes.filter(t => t.site === state.siteFilter);
+  document.getElementById('typeGrid').innerHTML = list.map(t => `<button class="type-card ${t.id === state.typeId ? 'active' : ''}" data-tid="${t.id}">
+    <div class="thumb-well">${t.refImg ? `<img src="${t.refImg}" alt="${D.esc(t.label)} sample"/>` : D.renderCoverSVG({ typeId: t.id, title: t.label, variantId: t.variants[1]?.id || 'auto' })}</div>
+    <div class="type-name">${D.esc(t.label)}</div>
+    <div class="type-meta"><span>${D.sites.find(s=>s.id===t.site)?.short||t.site}</span><span>${t.size}</span></div>
+  </button>`).join('');
+  document.querySelectorAll('[data-tid]').forEach(b => b.onclick = () => {
+    state.typeId = b.dataset.tid; const t = currentType(); state.variantId = t.variants[0].id; state.pose = t.poses[0] || '';
+    renderTypes(); renderVariants(); renderPreview();
+  });
+}
+function renderVariants() {
+  const t = currentType();
+  document.getElementById('variantGrid').innerHTML = t.variants.map(v => `<button class="var-card ${v.id === state.variantId ? 'active' : ''}" data-vid="${v.id}">
+    <div class="thumb-well">${D.renderCoverSVG({ typeId: t.id, title: document.getElementById('sTitle').value || t.label, variantId: v.id, pose: v.hasChar ? state.pose : '' })}</div>
+    <div class="var-name">${D.esc(v.name)}</div>
+    <div class="var-desc">${D.esc(v.desc)}${v.hasChar ? ' · Pose' : ''}</div>
+  </button>`).join('');
+  document.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => { state.variantId = b.dataset.vid; renderVariants(); renderPreview(); });
+  const v = currentVariant(), ps = document.getElementById('poseSection'), note = document.getElementById('poseNotice');
+  if (t.poses.length && v.hasChar) {
+    ps.style.display = 'block'; note.style.display = 'none';
+    document.getElementById('poseGrid').innerHTML = t.poses.map(p => `<button class="pose-card ${p === state.pose ? 'active' : ''}" data-pose="${D.esc(p)}">
+      <div class="pose-ill">${D.renderPoseSVG(p)}</div><span>${D.esc(p.split('—')[0].trim())}</span>
+    </button>`).join('');
+    document.querySelectorAll('[data-pose]').forEach(b => b.onclick = () => { state.pose = b.dataset.pose; renderVariants(); renderPreview(); });
+  } else {
+    ps.style.display = 'none'; note.style.display = 'block';
+    note.textContent = `No character figure in "${v.name}" — pose picker hidden so you never see contradictory hints.`;
+  }
+}
+
+['sTitle','sSub','sNotes'].forEach(id => document.getElementById(id).addEventListener('input', () => { renderPreview(); }));
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+  const p = b.dataset.preset, msg = document.getElementById('urlMsg');
+  const map = {
+    sre: ['https://www.scaler.com/blog/sre-roadmap-how-to-become-a-site-reliability-engineer/','SRE Roadmap 2026','Skills, Tools & Automation',''],
+    api: ['https://www.scaler.com/topics/what-is-api-security/','What Is API Security?','',''],
+    vibe: ['https://www.interviewbit.com/varsity/blog/vibe-coding-for-product-managers/','Vibe Coding for Product Managers','Build Prototypes Without Engineers',''],
+    ar: ['https://www.appliedroots.com/blog/agentic-ai-systems/','Building Agentic AI Systems','Practical Engineering Guide','ACCENT WORD: Agentic'],
+    bad: ['htps://not-a-valid-blog','','','']
+  };
+  const [u, ti, su, nt] = map[p]; document.getElementById('sUrl').value = u;
+  if (p === 'bad') { msg.textContent = '✗ Invalid URL scheme — must start with https://.'; msg.className = 'hint err'; return; }
+  document.getElementById('sTitle').value = ti; document.getElementById('sSub').value = su; document.getElementById('sNotes').value = nt;
+  runAutoFill();
+});
+function runAutoFill() {
+  const u = document.getElementById('sUrl').value.trim(), msg = document.getElementById('urlMsg');
+  if (!/^https?:\/\//.test(u)) { msg.textContent = '✗ URL must start with https:// (edit headline manually or fix link).'; msg.className = 'hint err'; return; }
+  const det = D.detectSiteAndType(u); state.typeId = det.type; state.variantId = 'auto';
+  msg.textContent = `✓ Suggested ${D.sites.find(s=>s.id===det.site)?.name} · ${currentType().label} (${currentType().size})`; msg.className = 'hint';
+  renderTypes(); renderVariants(); renderPreview(); toast('Auto-fill applied (simulated)');
+}
+document.getElementById('autoFillBtn').onclick = runAutoFill;
+document.getElementById('resetSingleBtn').onclick = () => {
+  document.getElementById('sUrl').value=''; document.getElementById('sTitle').value=''; document.getElementById('sSub').value=''; document.getElementById('sNotes').value='';
+  document.getElementById('urlMsg').textContent='Paste a blog link to fill copy and suggest the right publication format.'; document.getElementById('urlMsg').className='hint'; renderPreview();
+};
+function runSingleSim() {
+  if (!document.getElementById('sTitle').value.trim()) { toast('Enter a headline first'); switchCtab('preview'); return; }
+  if (credits < currentType().credits) { toast('Not enough simulated credits'); return; }
+  switchCtab('preview'); document.getElementById('genLoader').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('genLoader').classList.remove('show');
+    const t = currentType();
+    document.getElementById('outputEmpty').style.display = 'none'; document.getElementById('outputDone').style.display = 'block';
+    document.getElementById('outputFrame').innerHTML = currentSVG();
+    document.getElementById('outFileInfo').textContent = `${t.label} · ${t.size} px`;
+    setCredits(credits - t.credits); switchCtab('output'); toast(`Simulated render ready (−${t.credits} cr)`);
+  }, 650);
+}
+document.getElementById('genSingleBtn').onclick = runSingleSim;
+document.getElementById('renderFromPromptBtn').onclick = runSingleSim;
+document.getElementById('rebuildPromptBtn').onclick = () => { document.getElementById('promptBox').value = currentPrompt(); toast('Prompt rebuilt from form'); };
+document.getElementById('copyPromptBtn').onclick = () => { navigator.clipboard?.writeText(document.getElementById('promptBox').value); toast('Prompt copied to clipboard'); };
+document.getElementById('dlPngBtn').onclick = () => D.downloadSimulated(D.exportPath({ site: currentType().site, title: document.getElementById('sTitle').value }, 'svg').replace(/\//g,'-'), document.getElementById('outputFrame').innerHTML, 'image/svg+xml');
+document.getElementById('dlWebpBtn').onclick = () => D.downloadSimulated('cover-spec.json', JSON.stringify(currentOpts(), null, 2), 'application/json');
+document.getElementById('saveToLibBtn').onclick = () => {
+  const t = currentType(), title = document.getElementById('sTitle').value || 'Untitled';
+  state.projects.unshift({ id: 'sim-'+Date.now(), blogTitle: title, site: t.site, url: document.getElementById('sUrl').value || 'https://www.scaler.com/blog/', updated: 'Just now', creditsUsed: t.credits,
+    items: [{ id: 'it-'+Date.now(), title, type: t.label, variant: currentVariant().name, date: 'Just now (Simulated)', pngKB: 215, webpKB: 148, size: t.size, img: t.refImg || '../assets/roadmap_sre_gen.jpg', prompt: document.getElementById('promptBox').value || currentPrompt() }] });
+  renderLibrary(); toast('Saved campaign to My Generations');
+};
+
+// Section Illustrations
+document.getElementById('srcUrlTab').onclick = () => { document.getElementById('srcUrlTab').classList.add('active'); document.getElementById('srcBodyTab').classList.remove('active'); document.getElementById('secUrlBox').style.display='block'; document.getElementById('secBodyBox').style.display='none'; };
+document.getElementById('srcBodyTab').onclick = () => { document.getElementById('srcBodyTab').classList.add('active'); document.getElementById('srcUrlTab').classList.remove('active'); document.getElementById('secUrlBox').style.display='none'; document.getElementById('secBodyBox').style.display='block'; };
+function renderThemeCards() {
+  document.getElementById('secThemeCards').innerHTML = D.sectionThemes.map(th => `<button class="theme-card ${state.secTheme === th.id ? 'active' : ''}" data-th="${th.id}">
+    <div class="theme-prev">${D.renderThemeSVG(th.id)}</div><div><strong style="font-size:12.5px">${th.label}</strong><div style="font-size:11px;color:var(--subtle)">${th.desc}</div></div></button>`).join('');
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { state.secTheme = b.dataset.th; renderThemeCards(); });
+}
+function updateSecCredits() {
+  const sel = state.sections.filter(s => s.selected).length, ov = document.getElementById('secOverviewChk').checked ? 1 : 0;
+  document.getElementById('secCreditBadge').textContent = `Est. ${(sel + ov) * 7} cr (${sel} sec${ov ? ' + Overview' : ''})`;
+  document.getElementById('secCountLabel').textContent = `Detected Sections (${state.sections.length})`;
+}
+function renderSections() {
+  if (!state.sections.length) {
+    document.getElementById('secList').innerHTML = '<div class="empty-state">No sections left. Click <strong>+ Add Section</strong> or <strong>Extract Sections</strong>.</div>'; updateSecCredits(); return;
+  }
+  document.getElementById('secList').innerHTML = state.sections.map((s, i) => `<div class="sec-item ${s.selected ? '' : 'disabled'}">
+    <input type="checkbox" ${s.selected ? 'checked' : ''} data-sidx="${i}" aria-label="Include section ${i+1}"/>
+    <div>
+      <div style="font-size:11px;color:var(--subtle);font-weight:600">H2: ${D.esc(s.heading)}</div>
+      <label style="font-size:10.5px;font-weight:700;color:var(--primary);display:block;margin-top:4px">ILLUSTRATION CAPTION
+        <input class="input" style="padding:5px 8px;margin-top:2px;font-weight:700" value="${D.esc(s.illText)}" data-sill="${i}"/></label>
+    </div>
+    <button class="btn btn-sm" data-sdel="${i}" aria-label="Remove section">✕</button></div>`).join('');
+  document.querySelectorAll('[data-sidx]').forEach(c => c.onchange = () => { state.sections[c.dataset.sidx].selected = c.checked; renderSections(); });
+  document.querySelectorAll('[data-sill]').forEach(inp => inp.onchange = () => { state.sections[inp.dataset.sill].illText = inp.value; });
+  document.querySelectorAll('[data-sdel]').forEach(b => b.onclick = () => { state.sections.splice(+b.dataset.sdel, 1); renderSections(); });
+  updateSecCredits();
+}
+document.getElementById('secOverviewChk').onchange = updateSecCredits;
+document.getElementById('addSecBtn').onclick = () => { state.sections.push({ id: 's'+Date.now(), heading: 'Custom Section Heading', illText: 'Key Visual Takeaway', summary: '', selected: true }); renderSections(); };
+document.getElementById('extractSecBtn').onclick = () => { state.sections = JSON.parse(JSON.stringify(D.sampleSections)); renderSections(); toast('Extracted 5 sections (simulated)'); };
+document.getElementById('genSecBtn').onclick = () => {
+  const chosen = state.sections.filter(s => s.selected); if (!chosen.length) { toast('Select at least one section'); return; }
+  const th = D.sectionThemes.find(x => x.id === state.secTheme) || D.sectionThemes[0];
+  const ov = document.getElementById('secOverviewChk').checked;
+  const cost = (chosen.length + (ov ? 1 : 0)) * 7; if (credits < cost) { toast('Not enough credits'); return; }
+  setCredits(credits - cost);
+  const cards = chosen.map((s, i) => `<div class="ill-card"><div class="thumb-well" style="border:0;border-radius:0">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}</div>
+    <div class="panel-body" style="padding:9px"><strong style="font-size:12px">${D.esc(s.illText)}</strong><div class="row-inline" style="margin-top:6px"><button class="btn btn-sm" onclick="toast('Regenerated ${D.esc(s.illText)} (simulated)')">↻ Regen</button></div></div></div>`);
+  if (ov) cards.unshift(`<div class="ill-card" style="border-color:var(--primary)"><div class="thumb-well" style="border:0;border-radius:0"><img src="../assets/sec_04_overview.jpg" alt="Combined overview graph"/></div>
+    <div class="panel-body" style="padding:9px"><span class="tag blue">Overview Graph</span><strong style="display:block;font-size:12px;margin-top:3px">All ${chosen.length} Sections Combined</strong></div></div>`);
+  document.getElementById('secGallery').innerHTML = cards.join(''); document.getElementById('secGalleryWrap').style.display = 'block';
+  toast(`Generated ${chosen.length}${ov ? ' + Overview' : ''} in ${th.label} (−${cost} cr)`);
+};
+document.getElementById('secZipBtn').onclick = () => D.downloadSimulated('section-illustrations-manifest.json', JSON.stringify({ theme: state.secTheme, sections: state.sections.filter(s=>s.selected) }, null, 2), 'application/json');
+
+// My Generations
+function renderLibrary() {
+  const q = (document.getElementById('libSearch').value || '').toLowerCase();
+  const sf = document.getElementById('libSiteFilter').value, tf = document.getElementById('libTypeFilter').value;
+  let totalAssets = 0, totalCr = 0;
+  const blocks = state.projects.filter(p => sf === 'all' || p.site === sf).map(p => {
+    const items = p.items.filter(it => (tf === 'all' || it.type === tf) && (!q || (p.blogTitle + it.title + it.variant + it.type).toLowerCase().includes(q)));
+    if (!items.length) return ''; totalAssets += items.length; totalCr += p.creditsUsed;
+    const s = D.sites.find(x => x.id === p.site);
+    return `<div class="card project-block"><div class="proj-head"><div><strong>${D.esc(p.blogTitle)}</strong><div style="font-size:12px;color:var(--subtle)">${D.esc(p.url)} · ${items.length} assets · ${p.creditsUsed} cr</div></div>
+      <div class="row-inline"><span class="tag blue">${s ? s.name : p.site}</span><button class="btn btn-sm" onclick="D.downloadSimulated('${p.id}-manifest.json', JSON.stringify({blog:'${D.esc(p.blogTitle)}',url:'${D.esc(p.url)}'},null,2), 'application/json')">↓ Manifest</button></div></div>
+      <div class="gen-grid">${items.map(it => `<div class="gen-card"><div class="gen-thumb" data-open="${p.id}|${it.id}"><img src="${it.img}" alt="${D.esc(it.title)}"/></div>
+        <div class="gen-body"><strong style="font-size:13px">${D.esc(it.title)}</strong><div class="row-inline"><span class="tag">${D.esc(it.type)}</span><span class="tag amber">${D.esc(it.variant)}</span></div>
+        <div style="font-size:11px;color:var(--subtle)">${it.size} · ${it.date}</div>
+        <div class="row-inline" style="margin-top:auto"><button class="btn btn-sm" data-open="${p.id}|${it.id}">Inspect</button><button class="btn btn-sm btn-danger" data-del="${p.id}|${it.id}">Delete</button></div></div></div>`).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('libContainer').innerHTML = blocks || '<div class="empty-state">No assets match those filters. Try clearing your search.</div>';
+  document.getElementById('libAssetCount').textContent = totalAssets; document.getElementById('libCount').textContent = totalAssets;
+  document.getElementById('libProjCount').textContent = state.projects.length; document.getElementById('libSpend').textContent = `${totalCr} cr`;
+  document.querySelectorAll('[data-open]').forEach(el => el.onclick = () => {
+    const [pid, iid] = el.dataset.open.split('|'); const p = state.projects.find(x => x.id === pid); const it = p.items.find(x => x.id === iid);
+    document.getElementById('mTitle').textContent = it.title;
+    document.getElementById('mBody').innerHTML = `<img src="${it.img}" alt="${D.esc(it.title)}" style="width:100%;max-height:360px;object-fit:contain;background:#fff;border:1px solid var(--border);border-radius:10px"/>
+      <div class="qa-strip"><span class="tag blue">${D.esc(p.blogTitle)}</span><span class="tag">${D.esc(it.type)}</span><span class="tag amber">${D.esc(it.variant)}</span><span class="tag">${it.size}</span></div>
+      <pre style="white-space:pre-wrap;background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);font-size:12px;margin-top:10px">${D.esc(it.prompt)}</pre>
+      <div class="row-inline"><button class="btn btn-primary" onclick="document.getElementById('sTitle').value='${D.esc(it.title)}';document.querySelector('.nav-btn[data-screen=single]').click();document.getElementById('modalBg').classList.remove('show');renderPreview();toast('Loaded into Single Thumbnail')">Edit in Split Studio</button><button class="btn" onclick="navigator.clipboard?.writeText(${JSON.stringify(it.prompt)});toast('Prompt copied')">Copy Prompt</button></div>`;
+    document.getElementById('modalBg').classList.add('show');
+  });
+  document.querySelectorAll('[data-del]').forEach(el => el.onclick = () => {
+    const [pid, iid] = el.dataset.del.split('|'); const p = state.projects.find(x => x.id === pid); const idx = p.items.findIndex(x => x.id === iid);
+    const removed = p.items.splice(idx, 1)[0]; state.lastDeleted = { pid, idx, removed };
+    renderLibrary(); toast(`Deleted "${removed.title}"`, 'Undo', () => { const pr = state.projects.find(x => x.id === state.lastDeleted.pid); pr.items.splice(state.lastDeleted.idx, 0, state.lastDeleted.removed); renderLibrary(); });
+  });
+}
+['libSearch','libSiteFilter','libTypeFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderLibrary));
+document.getElementById('exportCsvBtn').onclick = () => {
+  const rows = [['Blog','Title','Type','Variant','Size','Date']];
+  state.projects.forEach(p => p.items.forEach(it => rows.push([p.blogTitle,it.title,it.type,it.variant,it.size,it.date])));
+  D.downloadSimulated('blogframe-generations.csv', rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'), 'text/csv');
+};
+
+// Changelog
+function renderChangelog() {
+  const q = (document.getElementById('clSearch').value || '').toLowerCase(), tag = document.getElementById('clTag').value;
+  const rows = D.changelog.filter(c => (tag === 'all' || c.tag === tag) && (!q || (c.title + c.bullets.join(' ') + c.date).toLowerCase().includes(q)));
+  document.getElementById('clNav').innerHTML = `<div style="font-weight:800;font-size:11px;text-transform:uppercase;color:var(--subtle);padding:4px 8px">Releases (${rows.length})</div>` +
+    rows.map(c => `<button class="cl-jump" title="${D.esc(c.date + ' — ' + c.title)}" onclick="document.getElementById('${c.id}').scrollIntoView({behavior:'smooth'})">${c.date} · ${D.esc(c.title)}</button>`).join('');
+  document.getElementById('clList').innerHTML = rows.map(c => `<article class="card cl-entry" id="${c.id}">
+    <div class="row-inline"><span class="tag ${c.tag==='New'?'blue':c.tag==='Fixed'?'green':c.tag==='Testing'?'amber':''}">${c.tag}</span><span style="font-size:12px;color:var(--subtle);font-weight:600">${c.date}</span></div>
+    <h3>${D.esc(c.title)}</h3><ul>${c.bullets.map(b=>`<li>${D.esc(b)}</li>`).join('')}</ul></article>`).join('') || '<div class="empty-state">No releases match this filter.</div>';
+}
+['clSearch','clTag'].forEach(id => document.getElementById(id).addEventListener('input', renderChangelog));
+
+renderSiteFilters(); renderTypes(); renderVariants(); renderPreview(); renderThemeCards(); renderSections(); renderLibrary(); renderChangelog();
+</script>
+</body>
+</html>

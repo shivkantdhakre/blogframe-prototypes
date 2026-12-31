@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Blogframe Prototypes — Designer Redesign &amp; Bulk Generation</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230052CC'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter",system-ui,sans-serif;background:#0F172A;color:#F8FAFC;padding:42px 24px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:32px;margin:0 0 8px;letter-spacing:-.02em}
+p.lead{color:#94A3B8;margin:0 0 28px;font-size:15px;max-width:760px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#F5B700;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+a.card{display:flex;flex-direction:column;gap:8px;background:#1E293B;border:1px solid #334155;border-radius:14px;padding:20px;color:#F8FAFC;text-decoration:none;transition:.16s}
+a.card:hover{border-color:#F5B700;transform:translateY(-2px)}
+.pill{width:fit-content;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(245,183,0,.15);color:#F5B700}
+.pill.b{background:rgba(56,189,248,.16);color:#38BDF8}
+a.card strong{font-size:18px}
+a.card span{font-size:13px;color:#CBD5E1;line-height:1.45}
+.open{margin-top:auto;font-weight:700;font-size:13px;color:#60A5FA;padding-top:10px}
+footer{margin-top:34px;font-size:12px;color:#64748B;border-top:1px solid #1E293B;padding-top:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Blogframe Interactive Prototypes</h1>
+  <p class="lead">Six refined, designer-first prototypes for graphic designers who create blog covers and section illustrations every day. All generation actions are clearly labelled client-side simulations — no backend or real credits are used.</p>
+
+  <h2>Blogframe UI Redesign (All 4 Screens Each)</h2>
+  <div class="grid">
+    <a class="card" href="./redesign-option-a/index.html"><span class="pill">Redesign A</span><strong>Split Studio</strong><span>Light SaaS sidebar + visual format/variant/pose grids + live artboard with A/B pin &amp; safe-margin guides.</span><div class="open">Open Prototype →</div></a>
+    <a class="card" href="./redesign-option-b/index.html"><span class="pill">Redesign B</span><strong>Guided Workspace</strong><span>Warm editorial 4-step wizard with all 5 destinations upfront, visual style cards &amp; real pre-flight QA.</span><div class="open">Open Prototype →</div></a>
+    <a class="card" href="./redesign-option-c/index.html"><span class="pill">Redesign C</span><strong>Command Canvas</strong><span>Dark obsidian 3-col IDE with visual variant filmstrip, A/B pin, scale strip &amp; keyboard Ctrl/⌘+K palette.</span><div class="open">Open Prototype →</div></a>
+  </div>
+
+  <h2>Bulk Cover Generation (All 8 Workflow Stages Each)</h2>
+  <div class="grid">
+    <a class="card" href="./bulk-option-a/index.html"><span class="pill b">Bulk A</span><strong>Guided Batch Wizard</strong><span>Issues-first validation, real CSV import, site-scoped visual defaults, free timeout retry &amp; export folder preview.</span><div class="open">Open Prototype →</div></a>
+    <a class="card" href="./bulk-option-b/index.html"><span class="pill b">Bulk B</span><strong>Batch Grid Workbench</strong><span>Editable ops table with inline micro-thumbnails, Contact Sheet toggle, undo, &amp; site-safe bulk actions.</span><div class="open">Open Prototype →</div></a>
+    <a class="card" href="./bulk-option-c/index.html"><span class="pill b">Bulk C</span><strong>Visual Batch Board</strong><span>8-state QA storyboard (Needs Review before Approve!), 5-site credit bar, Style Lock &amp; 2-up compare modal.</span><div class="open">Open Prototype →</div></a>
+  </div>
+
+  <footer>Refined from a graphic designer’s perspective · Relative asset paths verified for GitHub Pages · Demo account: designer@scaler.com</footer>
+</div>
+</body>
+</html>

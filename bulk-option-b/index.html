@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Blogframe Bulk — Option B: Batch Grid Workbench</title>
+<style>
+:root{--bg:#F1F5F9;--nav:#0F172A;--surface:#FFF;--bd:#CBD5E1;--bd2:#E2E8F0;--text:#0F172A;--muted:#475569;--accent:#047857;--accent-soft:#ECFDF5;--blue:#0052CC;--blue-soft:#EBF2FF;--warn:#B45309;--warn-soft:#FEF3C7;--err:#B91C1C;--err-soft:#FEF2F2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:12.5px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-rows:50px 54px 1fr 40px;height:100vh}
+.topbar{background:var(--nav);color:#F8FAFC;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
+.brand{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
+.tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(16,185,129,.22);color:#6EE7B7}
+.toolbar{background:var(--surface);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px;overflow-x:auto}
+.tb-group{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.btn{height:31px;padding:0 10px;border-radius:6px;border:1px solid var(--bd);background:var(--surface);color:var(--text);font-weight:600;font-size:11.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn-go{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-dark{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;text-decoration:none}
+.sel,.inp{height:30px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;font-size:12px}
+.chip{height:27px;padding:0 9px;border-radius:999px;border:1px solid var(--bd);background:#fff;font-size:11.5px;font-weight:700;color:var(--muted)}
+.chip.active{background:var(--nav);color:#fff;border-color:var(--nav)}
+
+.split{display:grid;grid-template-columns:1fr 350px;min-height:0;overflow:hidden}
+.main-pane{overflow:auto;background:#fff}
+table{width:100%;border-collapse:collapse;min-width:1120px}
+thead th{position:sticky;top:0;z-index:5;background:#F8FAFC;border-bottom:2px solid var(--bd);border-right:1px solid var(--bd2);padding:7px 8px;text-align:left;font-size:10.5px;text-transform:uppercase;color:var(--muted)}
+tbody td{border-bottom:1px solid var(--bd2);border-right:1px solid var(--bd2);padding:4px 6px;vertical-align:middle}
+tbody tr.err-row{background:#FEF2F2}tbody tr.dup-row{background:#FFFBEB}tbody tr.sel-row{background:#EFF6FF}
+.micro-thumb{width:54px;height:36px;background:#F1F5F9;border-radius:4px;overflow:hidden;border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center}
+.micro-thumb svg{max-width:100%;max-height:100%;display:block}
+.cell-inp{width:100%;border:1px solid transparent;background:transparent;padding:4px 5px;border-radius:4px;font-size:12px}
+.cell-inp:focus{border-color:var(--blue);background:#fff;outline:none}
+.pill{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;display:inline-block;white-space:nowrap}
+.p-ok{background:var(--accent-soft);color:var(--accent)}.p-err{background:var(--err-soft);color:var(--err)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-blue{background:var(--blue-soft);color:var(--blue)}
+
+/* Contact Sheet View Toggle! */
+.sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:14px;background:#F8FAFC}
+.scard{background:#fff;border:1px solid var(--bd);border-radius:9px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.scard.sel{border:2px solid var(--blue)}
+.scard-img{height:142px;background:#F1F5F9;padding:6px;display:flex;align-items:center;justify-content:center}
+.scard-img svg{max-width:100%;max-height:100%;display:block}
+
+.drawer{border-left:1px solid var(--bd);background:#F8FAFC;display:flex;flex-direction:column;min-height:0}
+.d-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bd);background:#fff}
+.d-tab{border:0;background:transparent;padding:10px 4px;font-size:11px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent}
+.d-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.d-body{padding:11px;overflow-y:auto;flex:1}
+.box{background:#fff;border:1px solid var(--bd2);border-radius:8px;padding:10px;margin-bottom:9px}
+.kv{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
+.pbar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin:7px 0}.pfill{height:100%;background:var(--accent);transition:width .2s}
+.status-bar{background:var(--surface);border-top:1px solid var(--bd);padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg.show{display:flex}.modal{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:16px}
+.toast{position:fixed;left:18px;bottom:48px;background:var(--nav);color:#fff;padding:8px 13px;border-radius:7px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:80}
+.toast.show{opacity:1}.toast button{margin-left:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FDE047;border-radius:4px;padding:1px 6px;pointer-events:auto}
+@media(max-width:960px){.app{height:auto}.split{grid-template-columns:1fr}.drawer{border-left:0;border-top:2px solid var(--bd)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="../index.html">▤ Blogframe Bulk <span class="tag">Bulk B · Grid + Contact Sheet</span></a>
+    <div class="tb-group">
+      <a class="btn btn-dark" href="../redesign-option-a/index.html">Single</a>
+      <a class="btn btn-dark" href="../bulk-option-a/index.html">Wizard (A)</a>
+      <a class="btn btn-dark" href="../bulk-option-c/index.html">Board (C)</a>
+      <span style="font-weight:700;color:#FDE68A" id="cr">🪙 448 cr</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tb-group">
+      <button class="chip active" id="viewTblBtn" onclick="view='table';renderMain()">▤ Table</button>
+      <button class="chip" id="viewShtBtn" onclick="view='sheet';renderMain()">▦ Contact Sheet</button>
+      <button class="btn" onclick="document.getElementById('pasteModal').classList.add('show')">+ Paste</button>
+      <button class="btn" onclick="fixAll()">Fix Issues</button>
+      <select class="sel" id="gType" aria-label="Apply cover format to checked rows"></select>
+      <select class="sel" id="gStyle" aria-label="Apply style to checked rows"></select>
+      <button class="btn" onclick="applyToChecked()">Apply to Checked</button>
+    </div>
+    <div class="tb-group">
+      <button class="chip active" data-f="all">All</button>
+      <button class="chip" data-f="valid">Valid</button>
+      <button class="chip" data-f="issues">Issues</button>
+      <button class="chip" data-f="override">Overrides</button>
+      <button class="btn btn-go" onclick="setDtab('credits')">Estimate &amp; Run →</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="main-pane" id="mainPane"></div>
+    <aside class="drawer">
+      <div class="d-tabs">
+        <button class="d-tab active" data-dt="preview">Preview</button>
+        <button class="d-tab" data-dt="credits">Credits</button>
+        <button class="d-tab" data-dt="progress">Run / Log</button>
+        <button class="d-tab" data-dt="saved">Jobs</button>
+      </div>
+      <div class="d-body" id="dBody"></div>
+    </aside>
+  </div>
+
+  <footer class="status-bar" id="statusBar"></footer>
+</div>
+
+<div class="modal-bg" id="pasteModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal"><h3 style="margin:0 0 8px">Bulk Paste URLs</h3><textarea class="inp" id="pTa" rows="6" style="width:100%;height:auto;padding:8px" placeholder="One URL per line…"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" onclick="document.getElementById('pasteModal').classList.remove('show')">Cancel</button><button class="btn btn-blue" onclick="pasteUrls()">Add Rows</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../shared_data.js"></script>
+<script>
+const D = window.BF_DATA;
+let rows = JSON.parse(JSON.stringify(D.bulkStarterRows)).map(r => ({ ...r, sel: false, runState: 'idle', review: 'draft', defect: '', ver: 1, altStyle: null }));
+let filter = 'all', view = 'table', dtab = 'preview', activeId = rows[0].id, credits = D.user.credits, undoSnap = null, lastLog = 'No batch executed yet.';
+
+function toast(m, uLbl, uFn) {
+  const t = document.getElementById('toast'); t.innerHTML = D.esc(m) + (uLbl ? `<button id="tu">${uLbl}</button>` : '');
+  t.classList.add('show'); if (uLbl && uFn) t.querySelector('#tu').onclick = () => { uFn(); t.classList.remove('show'); };
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), uLbl ? 4200 : 2300);
+}
+function snapshot() { undoSnap = JSON.parse(JSON.stringify(rows)); }
+function populateGlobalSelectors() {
+  document.getElementById('gType').innerHTML = D.coverTypes.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+  syncStyleSel();
+}
+function syncStyleSel() {
+  const t = D.coverTypes.find(x => x.id === document.getElementById('gType').value) || D.coverTypes[0];
+  document.getElementById('gStyle').innerHTML = t.variants.map(v => `<option value="${D.esc(v.name)}">${D.esc(v.name)}</option>`).join('');
+}
+document.getElementById('gType').onchange = syncStyleSel;
+
+function revalidate() {
+  const seen = new Map();
+  rows.forEach((r, i) => {
+    const nu = D.normUrl(r.url);
+    if (!/^https?:\/\//.test(r.url.trim())) { r.status='error'; r.issue='Invalid URL protocol (fix to https://).'; return; }
+    if (seen.has(nu)) { r.status='duplicate'; r.issue=`Duplicate of row #${seen.get(nu)+1}.`; return; }
+    seen.set(nu, i);
+    if (!r.title.trim()) { r.status='missing_title'; r.issue='Headline missing.'; return; }
+    if (/\/(pricing|academy)/i.test(r.url) && !r.verified) { r.status='warning'; r.issue='Non-blog page — verify format.'; return; }
+    r.status='valid'; r.issue='';
+  });
+}
+
+document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => { document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.remove('active')); c.classList.add('active'); filter=c.dataset.f; renderMain(); });
+document.querySelectorAll('.d-tab').forEach(b => b.onclick = () => setDtab(b.dataset.dt));
+function setDtab(t) { dtab = t; document.querySelectorAll('.d-tab').forEach(b => b.classList.toggle('active', b.dataset.dt === t)); drawDrawer(); }
+function visible() { return rows.filter(r => filter==='all' || (filter==='valid'&&r.status==='valid') || (filter==='issues'&&r.status!=='valid') || (filter==='override'&&r.overridden)); }
+
+function renderMain() {
+  document.getElementById('viewTblBtn').classList.toggle('active', view==='table');
+  document.getElementById('viewShtBtn').classList.toggle('active', view==='sheet');
+  const vis = visible();
+  const pane = document.getElementById('mainPane');
+  if (view === 'sheet') {
+    pane.innerHTML = `<div class="sheet-grid">${vis.map(r => {
+      const st = r.ver===2 && r.altStyle ? r.altStyle : r.style;
+      const t = D.coverTypes.find(x => x.id === r.type) || D.coverTypes[0];
+      return `<div class="scard ${r.id===activeId?'sel':''}" onclick="activeId='${r.id}';renderMain();drawDrawer()">
+        <div class="scard-img">${r.runState==='failed'?`<span style="color:var(--err);font-weight:800">Failed</span>`:D.renderCoverSVG({ typeId: r.type, title: r.title||'Missing', subtitle: r.subtitle, variant: st })}</div>
+        <div style="padding:8px"><strong style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${D.esc(r.title||'Missing title')}</strong>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:3px">${t.size} · ${D.esc(st)}</div>
+        <div style="margin-top:5px;display:flex;gap:4px"><span class="pill ${r.status==='valid'?'p-ok':'p-err'}">${r.review!=='draft'?r.review:r.status}</span>${r.defect?`<span class="pill p-warn">${D.esc(r.defect)}</span>`:''}</div></div></div>`;
+    }).join('')}</div>`;
+  } else {
+    const allVisChecked = vis.length > 0 && vis.every(r => r.sel);
+    pane.innerHTML = `<table><thead><tr>
+      <th style="width:28px"><input type="checkbox" ${allVisChecked?'checked':''} aria-label="Select visible rows" onchange="toggleVis(this.checked)"/></th>
+      <th style="width:30px">#</th><th style="width:66px">Art</th><th style="width:90px">Status</th>
+      <th style="width:220px">Headline</th><th style="width:170px">Subtitle</th><th style="width:200px">Issue / Note</th>
+      <th style="width:82px">Site</th><th style="width:138px">Format</th><th style="width:140px">Style</th><th style="width:46px">Cr</th><th style="width:60px"></th>
+    </tr></thead><tbody>${vis.map((r, i) => {
+      const t = D.coverTypes.find(x => x.id === r.type) || D.coverTypes[0];
+      const st = r.ver===2 && r.altStyle ? r.altStyle : r.style;
+      const cls = r.status==='error'||r.status==='missing_title'?'err-row':r.status==='duplicate'||r.status==='warning'?'dup-row':r.id===activeId?'sel-row':'';
+      return `<tr class="${cls}" onclick="activeId='${r.id}';if(dtab==='preview')drawDrawer()">
+        <td onclick="event.stopPropagation()"><input type="checkbox" ${r.sel?'checked':''} aria-label="Select row ${i+1}" onchange="rows.find(x=>x.id==='${r.id}').sel=this.checked;updateStatus()"/></td>
+        <td>${i+1}</td>
+        <td><div class="micro-thumb">${D.renderCoverSVG({ typeId: r.type, title: r.title||'?', variant: st })}</div></td>
+        <td><span class="pill ${r.runState==='failed'?'p-err':r.status==='valid'?'p-ok':r.status==='warning'||r.status==='duplicate'?'p-warn':'p-err'}">${r.runState!=='idle'?r.runState:r.review!=='draft'?r.review:r.status.replace('_',' ')}</span></td>
+        <td onclick="event.stopPropagation()"><input class="cell-inp" value="${D.esc(r.title)}" onchange="editCell('${r.id}','title',this.value)" aria-label="Headline row ${i+1}"/></td>
+        <td onclick="event.stopPropagation()"><input class="cell-inp" value="${D.esc(r.subtitle)}" placeholder="—" onchange="editCell('${r.id}','subtitle',this.value)" aria-label="Subtitle row ${i+1}"/></td>
+        <td style="font-size:11px;color:${r.issue?'var(--err)':'var(--muted)'}">${D.esc(r.issue||r.defect||'—')}</td>
+        <td><span class="pill p-blue">${D.sites.find(s=>s.id===r.site)?.short||r.site}</span></td>
+        <td onclick="event.stopPropagation()"><select class="cell-inp" aria-label="Format row ${i+1}" onchange="editCell('${r.id}','type',this.value,true)">${D.coverTypes.map(ct=>`<option value="${ct.id}" ${r.type===ct.id?'selected':''}>${ct.label}</option>`).join('')}</select></td>
+        <td onclick="event.stopPropagation()"><select class="cell-inp" aria-label="Style row ${i+1}" onchange="editCell('${r.id}','style',this.value,true)">${t.variants.map(v=>`<option value="${D.esc(v.name)}" ${r.style===v.name?'selected':''}>${D.esc(v.name)}</option>`).join('')}</select></td>
+        <td style="text-align:right;font-weight:700">${r.status==='valid'?'7':'0'}</td>
+        <td onclick="event.stopPropagation()"><button class="btn" style="height:24px;padding:0 6px" onclick="delRow('${r.id}')" aria-label="Delete row">✕</button></td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  updateStatus();
+}
+function updateStatus() {
+  const val = rows.filter(r => r.status === 'valid'), sel = rows.filter(r => r.sel);
+  const cost = val.length * 7;
+  document.getElementById('statusBar').innerHTML = `<span><strong>${val.length}</strong> valid · <strong>${rows.length-val.length}</strong> flagged · <strong>${sel.length}</strong> checked</span><span>Est. <strong>${cost} cr</strong> ($${(cost*0.01).toFixed(2)}) · Balance after run: <strong>${credits-cost} cr</strong></span>`;
+  document.getElementById('cr').textContent = `🪙 ${credits} cr`;
+}
+window.toggleVis = checked => { visible().forEach(r => r.sel = checked); renderMain(); };
+window.editCell = (id, k, v, ovr) => {
+  const r = rows.find(x => x.id === id); r[k] = v; if (ovr) r.overridden = true;
+  if (k === 'type') { const ct = D.coverTypes.find(t => t.id === v); if (ct) { r.site = ct.site; r.style = ct.variants[0].name; } }
+  revalidate(); updateStatus(); if (k==='type'||k==='style') renderMain(); drawDrawer();
+};
+window.delRow = id => { snapshot(); rows = rows.filter(x => x.id !== id); revalidate(); renderMain(); drawDrawer(); toast('Deleted row', 'Undo', () => { rows = undoSnap; renderMain(); drawDrawer(); }); };
+window.fixAll = () => {
+  snapshot(); rows = rows.filter(r => r.status !== 'duplicate');
+  rows.forEach(r => { if (r.status==='error') { r.url=r.url.replace('htps://','https://'); if(!r.title)r.title=D.slugToTitle(r.url); } if(r.status==='missing_title') r.title=D.slugToTitle(r.url); if(r.status==='warning') r.verified=true; });
+  revalidate(); renderMain(); drawDrawer(); toast('Fixed issues & skipped dup', 'Undo', () => { rows = undoSnap; renderMain(); });
+};
+window.applyToChecked = () => {
+  const picked = rows.filter(r => r.sel);
+  if (!picked.length) { toast('Check at least one row first — prevents accidental cross-site overwrites!'); return; }
+  snapshot(); const gt = document.getElementById('gType').value, gs = document.getElementById('gStyle').value;
+  const ct = D.coverTypes.find(t => t.id === gt);
+  picked.forEach(r => { r.type = gt; r.site = ct.site; r.style = gs; r.overridden = true; });
+  renderMain(); toast(`Updated ${picked.length} checked row(s)`, 'Undo', () => { rows = undoSnap; renderMain(); });
+};
+window.pasteUrls = () => {
+  const ls = document.getElementById('pTa').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  ls.forEach((u, i) => { const det = D.detectSiteAndType(u); rows.push({ id:'u'+Date.now()+i, url:u, title:/^https?:\/\//.test(u)?D.slugToTitle(u):'', subtitle:'', site:det.site, type:det.type, style:det.style, overridden:false, status:'valid', issue:'', sel:false, runState:'idle', review:'draft', defect:'', ver:1 }); });
+  revalidate(); document.getElementById('pasteModal').classList.remove('show'); renderMain(); toast(`Added ${ls.length} row(s)`);
+};
+
+function drawDrawer() {
+  const el = document.getElementById('dBody'), val = rows.filter(r => r.status === 'valid');
+  if (dtab === 'preview') {
+    const r = rows.find(x => x.id === activeId) || rows[0]; if (!r) return;
+    const t = D.coverTypes.find(x => x.id === r.type) || D.coverTypes[0];
+    const st = r.ver===2 && r.altStyle ? r.altStyle : r.style;
+    const qa = D.analyzeCover({ typeId: r.type, title: r.title, subtitle: r.subtitle });
+    el.innerHTML = `<div class="box"><strong>${D.esc(r.title||'Untitled')}</strong><div style="font-size:11px;color:var(--muted);margin-bottom:6px">${t.size} · ${D.esc(st)}${r.ver===2?' (v2)':''}</div>
+      ${D.renderCoverSVG({ typeId: r.type, title: r.title||'Missing', subtitle: r.subtitle, variant: st })}
+      ${r.issue?`<div class="pill p-err" style="margin-top:6px;white-space:normal">⚠ ${D.esc(r.issue)}</div>`:''}
+      ${qa.warnings.map(w=>`<div class="pill p-warn" style="margin-top:4px;white-space:normal">⚠ ${D.esc(w.msg)}</div>`).join('')}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn btn-go" onclick="rApprove('${r.id}')">✓ Approve</button>
+        <button class="btn" onclick="rFlag('${r.id}')">Flag</button>
+        <button class="btn" onclick="rRegen('${r.id}')">↻ v2</button>
+        <a class="btn" href="../redesign-option-a/index.html" style="text-decoration:none">Edit Solo ↗</a>
+      </div></div>
+      <div class="box"><strong style="font-size:11.5px">Export Path</strong><code style="display:block;font-size:11px;color:var(--blue);margin-top:4px">${D.esc(D.exportPath(r,'png'))}</code></div>`;
+  } else if (dtab === 'credits') {
+    const cost = val.length * 7, enough = credits >= cost;
+    el.innerHTML = `<div class="box"><strong style="font-size:13.5px">Batch Credit Gate</strong>
+      <div class="kv" style="margin-top:8px"><span>Valid rows</span><strong>${val.length}</strong></div>
+      <div class="kv"><span>Excluded (issues/dup)</span><strong>${rows.length-val.length}</strong></div>
+      <div class="kv"><span>Estimated total</span><strong style="color:var(--accent)">${cost} cr ($${(cost*0.01).toFixed(2)})</strong></div>
+      <div class="kv"><span>Balance after run</span><strong>${credits-cost} cr</strong></div>
+      <button class="btn btn-go" ${!val.length||!enough?'disabled':''} style="width:100%;margin-top:8px;justify-content:center" onclick="runAll()">⚡ Confirm &amp; Generate ${val.length}</button></div>`;
+  } else if (dtab === 'progress') {
+    const done = val.filter(r=>r.runState==='done').length, fail = val.filter(r=>r.runState==='failed').length;
+    const pct = val.length ? Math.round((done+fail)/val.length*100) : 0;
+    el.innerHTML = `<div class="box"><strong>Progress (${pct}%)</strong><div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+      <div class="kv"><span>Done</span><strong style="color:var(--accent)">${done}</strong></div>
+      <div class="kv"><span>Failed (0 cr retry)</span><strong style="color:var(--err)">${fail}</strong></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn" onclick="rows.forEach(r=>{if(r.runState==='failed'){r.runState='done';r.review='review'}});renderMain();drawDrawer();toast('Retried failed timeouts (0 cr)')">↻ Retry Failed</button>
+        <button class="btn btn-blue" onclick="exportManifest()">↓ Export Manifest</button></div></div>
+      <div class="box"><strong>Log</strong><div style="font-size:11.5px;color:var(--muted);margin-top:5px">${D.esc(lastLog)}</div></div>`;
+  } else {
+    el.innerHTML = D.savedBatches.map(b => `<div class="box"><strong>${b.id} · ${b.name}</strong><div style="font-size:11.5px;color:var(--muted)">${b.date} · ${b.approved}/${b.count} approved · ${b.credits} cr</div><button class="btn" style="margin-top:6px" onclick="toast('Loaded ${b.id} snapshot')">Open</button></div>`).join('');
+  }
+}
+window.rApprove = id => { const r = rows.find(x=>x.id===id); r.review='approved'; r.defect=''; renderMain(); drawDrawer(); };
+window.rFlag = id => { const r = rows.find(x=>x.id===id); r.review='flagged'; r.defect='Needs art tweak'; renderMain(); drawDrawer(); };
+window.rRegen = id => { const r = rows.find(x=>x.id===id), t=D.coverTypes.find(x=>x.id===r.type); const alts=t.variants.filter(v=>v.id!=='auto'&&v.name!==r.style); r.altStyle=alts[Math.floor(Math.random()*alts.length)]?.name||r.style; r.ver=2; r.review='review'; renderMain(); drawDrawer(); toast('Generated v2 preview'); };
+window.exportManifest = () => D.downloadSimulated('workbench-manifest.json', JSON.stringify(rows.filter(r=>r.status==='valid').map(r=>D.exportPath(r,'png')),null,2),'application/json');
+window.runAll = () => {
+  const val = rows.filter(r => r.status === 'valid'); if (!val.length || credits < val.length*7) return;
+  credits -= val.length * 7; val.forEach(r => { r.runState='queued'; r.review='draft'; }); setDtab('progress'); let i=0, failTitle='';
+  const iv = setInterval(() => {
+    if (i >= val.length) { clearInterval(iv); if (failTitle) { credits += 7; lastLog = `Completed ${val.length-1}/${val.length}. Timeout on "${failTitle}" (7 cr refunded).`; } else lastLog = `All ${val.length} rendered cleanly.`; updateStatus(); renderMain(); drawDrawer(); toast('Batch done — inspect Contact Sheet!'); return; }
+    if (i === 3) { val[i].runState='failed'; failTitle = val[i].title; } else { val[i].runState='done'; val[i].review='review'; }
+    i++; lastLog = `Processed ${i}/${val.length}…`; renderMain(); drawDrawer();
+  }, 170);
+};
+populateGlobalSelectors(); revalidateAll(); renderMain(); drawDrawer();
+</script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Blogframe Redesign — Option C: Command Canvas</title>
+<style>
+:root{
+  --bg:#0C0E14;--panel:#131620;--panel-2:#191D2A;--panel-3:#22283A;--border:#262D42;
+  --text:#F1F4FA;--muted:#B4BED2;--subtle:#8490AA;--amber:#F5B700;--amber-soft:rgba(245,183,0,.15);
+  --indigo:#7C98FF;--indigo-soft:rgba(124,152,255,.16);--ok:#34D399;--err:#F87171;
+}
+html[data-theme="light"]{
+  --bg:#ECEFF4;--panel:#FFFFFF;--panel-2:#F5F7FA;--panel-3:#E5E9F0;--border:#D1D7E2;
+  --text:#0F172A;--muted:#334155;--subtle:#64748B;--amber:#A16207;--amber-soft:#FEF3C7;
+  --indigo:#3B5BDB;--indigo-soft:#E7EDFF;--ok:#047857;--err:#B91C1C;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+*::-webkit-scrollbar{height:6px;width:6px}*::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}*::-webkit-scrollbar-track{background:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.ide{display:grid;grid-template-rows:48px 1fr;height:100vh;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--border);gap:10px}
+.b-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:15px;color:inherit;text-decoration:none}.logo span{color:var(--amber)}
+.seg{display:flex;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;padding:5px 10px;border-radius:6px;font-weight:600;font-size:12px;color:var(--muted)}
+.seg button.active{background:var(--panel-3);color:var(--text)}
+.cmd-btn{border:1px solid var(--border);background:var(--panel-2);padding:5px 10px;border-radius:7px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.kbd{font-size:10px;padding:1px 5px;border-radius:4px;background:var(--panel-3);border:1px solid var(--border);color:var(--subtle)}
+.cr-tag{background:var(--amber-soft);color:var(--amber);padding:4px 9px;border-radius:999px;font-weight:700;font-size:12px}
+
+.workbench{display:grid;grid-template-columns:214px 1fr 296px;min-height:0;overflow:hidden}
+.rail,.inspector{background:var(--panel);overflow-y:auto;padding:11px}
+.rail{border-right:1px solid var(--border)}.inspector{border-left:1px solid var(--border)}
+.stage{overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.r-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);font-weight:700;margin:8px 0 5px}
+.draft{width:100%;text-align:left;padding:7px 9px;border-radius:8px;border:1px solid transparent;background:transparent;margin-bottom:3px;display:flex;flex-direction:column;gap:2px}
+.draft:hover{background:var(--panel-2)}.draft.active{background:var(--indigo-soft);border-color:var(--indigo)}
+.draft strong{font-size:12px}.draft span{font-size:10.5px;color:var(--subtle)}
+
+.bento{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:11px}
+.canvas-box{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stage-pair{display:flex;gap:12px;width:100%;justify-content:center;align-items:center;flex-wrap:wrap}
+.canvas-inner{width:100%;max-width:460px;border-radius:7px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.canvas-inner.half{max-width:340px}
+.canvas-inner svg{display:block;max-height:285px;width:100%}
+.inline-edit{display:flex;gap:7px;width:100%;max-width:560px}
+.inp,.sel,.ta{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12px;outline:none;color:var(--text)}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--amber)}
+
+.filmstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.f-item{flex:0 0 132px;border:1.5px solid var(--border);border-radius:8px;padding:5px;background:var(--panel-2);text-align:left;display:flex;flex-direction:column;gap:4px}
+.f-item.active{border-color:var(--amber);background:var(--amber-soft)}
+.f-thumb{aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:#fff}
+.f-thumb svg{width:100%;height:100%;display:block}
+.f-item strong{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.scale-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scale-card{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:7px;text-align:center}
+.scale-card span{display:block;font-size:10.5px;color:var(--subtle);margin-bottom:5px}
+
+.prop{margin-bottom:10px}
+.prop label{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--subtle);margin-bottom:4px}
+.btn{border:1px solid var(--border);background:var(--panel-2);padding:6px 10px;border-radius:7px;font-weight:600;font-size:11.5px;white-space:nowrap}
+.btn:hover{background:var(--panel-3)}
+.btn.on{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.btn-go{background:var(--amber);color:#111;border-color:var(--amber);font-weight:800;width:100%;padding:9px}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pose-pop{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+.pose-mini{border:1.5px solid var(--border);border-radius:7px;padding:4px;background:var(--panel-2);font-size:10px;font-weight:700;text-align:center}
+.pose-mini.active{border-color:var(--amber);background:var(--amber-soft)}
+.pose-mini svg{height:44px;display:block;margin:0 auto}
+
+.view{display:none}.view.active{display:block}
+.single-page{padding:16px 20px;overflow-y:auto;height:calc(100vh - 48px)}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+.card-tile{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card-tile img{width:100%;aspect-ratio:3/2;object-fit:contain;background:#fff}
+.card-tile .pad{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.th-pills{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--panel-3);color:var(--muted)}
+
+.palette-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:90}
+.palette-bg.show{display:flex}
+.palette{width:500px;max-width:92vw;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.pal-item{width:100%;border:0;background:transparent;padding:10px 14px;text-align:left;display:flex;justify-content:space-between;color:var(--text)}
+.pal-item.sel,.pal-item:hover{background:var(--indigo-soft)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:85;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;max-width:680px;width:100%;padding:16px;max-height:90vh;overflow-y:auto}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--amber);color:#111;padding:9px 14px;border-radius:8px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:95}
+.toast.show{opacity:1}
+
+@media(max-width:980px){
+  .ide{height:auto;overflow:auto}
+  .workbench{display:flex;flex-direction:column;overflow:visible}
+  .stage{order:1}.inspector{order:2;border:0;border-bottom:1px solid var(--border)}.rail{order:3;border:0}
+  .single-page{height:auto}.bar{flex-wrap:wrap;padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<div class="ide">
+  <header class="bar">
+    <div class="b-left">
+      <a class="logo" href="../index.html">Blog<span>frame.</span></a>
+      <span style="font-size:10.5px;padding:2px 7px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo);font-weight:700">Option C · Canvas</span>
+      <div class="seg" role="tablist" aria-label="Workspace views">
+        <button role="tab" aria-selected="true" class="active" data-v="canvas">Studio</button>
+        <button role="tab" aria-selected="false" data-v="sections">Sections</button>
+        <button role="tab" aria-selected="false" data-v="gallery">Library</button>
+        <button role="tab" aria-selected="false" data-v="changelog">Changelog</button>
+      </div>
+      <a class="btn" href="../bulk-option-c/index.html" style="text-decoration:none">Bulk ↗</a>
+    </div>
+    <div class="b-left">
+      <button class="cmd-btn" id="openCmd">⌕ Jump… <span class="kbd">Ctrl/⌘K</span></button>
+      <span class="cr-tag" id="cr">🪙 448 cr</span>
+      <button class="btn" id="thBtn" aria-label="Toggle light or dark mode" aria-pressed="true">☀ Light</button>
+    </div>
+  </header>
+
+  <div class="view active" id="v-canvas">
+    <div class="workbench">
+      <aside class="rail">
+        <div class="r-lbl">Active Drafts (auto-saved)</div>
+        <div id="draftList"></div>
+        <div class="r-lbl" style="margin-top:12px">Recent Renders (clickable)</div>
+        <div id="recentRail"></div>
+      </aside>
+
+      <main class="stage">
+        <div class="bento">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:6px">
+            <span style="font-size:11.5px;color:var(--subtle)" id="stageMeta"></span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn" id="guideBtn">Guides</button>
+              <button class="btn" id="pinBtn">📌 Pin A/B</button>
+              <span class="badge">Simulated Artboard</span>
+            </div>
+          </div>
+          <div class="canvas-box">
+            <div class="stage-pair">
+              <div class="canvas-inner" id="cSvg"></div>
+              <div class="canvas-inner half" id="cPinSvg" style="display:none"></div>
+            </div>
+            <div class="inline-edit">
+              <input class="inp" id="cTitle" aria-label="Edit cover headline inline" placeholder="Headline…"/>
+              <input class="inp" id="cSub" aria-label="Edit cover subtitle inline" placeholder="Subtitle…"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento" style="padding:9px 11px">
+          <div class="r-lbl" style="margin-top:0">Variant Filmstrip — Visual Previews (click to swap)</div>
+          <div class="filmstrip" id="filmstrip"></div>
+        </div>
+
+        <div class="scale-strip">
+          <div class="scale-card"><span>Desktop Feed Card (280px)</span><div id="miniDesk" style="max-width:240px;margin:0 auto"></div></div>
+          <div class="scale-card"><span>Mobile Feed Card (180px)</span><div id="miniMob" style="max-width:155px;margin:0 auto"></div></div>
+        </div>
+      </main>
+
+      <aside class="inspector">
+        <div class="r-lbl" style="margin-top:0">Inspector</div>
+        <div class="prop"><label for="cUrl">Blog URL</label><div style="display:flex;gap:5px"><input class="inp" id="cUrl" placeholder="https://www.scaler.com/…"/><button class="btn" id="cFill">Fill</button></div></div>
+        <div class="prop"><label>Cover Format (11)</label><button class="btn" id="openFmtPicker" style="width:100%;justify-content:space-between;display:flex"><span id="fmtLbl">Roadmap (615×410)</span><span>▾</span></button></div>
+        <div class="prop" id="cPoseProp"><label>Character Pose</label><div class="pose-pop" id="cPoseGrid"></div></div>
+        <div class="prop"><label for="cNotes">Art-Direction Notes</label><input class="inp" id="cNotes" placeholder="Mood, props, or ACCENT WORD: …"/></div>
+        <div class="prop"><label for="cPrompt">Prompt <span style="font-weight:500"><input type="checkbox" id="cLock"/> Lock</span></label><textarea class="ta" id="cPrompt" rows="5" style="font-family:ui-monospace,Consolas,monospace;font-size:11px"></textarea></div>
+        <div class="prop"><button class="btn btn-go" id="cGen">⚡ Render Simulated (−7 cr)</button></div>
+        <div class="mini-grid">
+          <button class="btn" id="cDl">↓ SVG</button>
+          <button class="btn" id="cCopy">Copy Prompt</button>
+          <button class="btn" id="cSpec">↓ Spec JSON</button>
+          <button class="btn" id="cClrPin">Clear Pin</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- SECTIONS -->
+  <div class="view single-page" id="v-sections">
+    <div class="bento" style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div style="display:flex;gap:8px;align-items:center;flex:1;min-width:260px">
+        <input class="inp" id="cSecUrl" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/>
+        <button class="btn" onclick="toast('Extracted 5 sections (simulated)')">Extract</button>
+      </div>
+      <div class="th-pills" id="cThemePills"></div>
+      <button class="btn" style="background:var(--amber);color:#111;border-color:var(--amber);font-weight:800" id="cSecGen">Render Selected</button>
+    </div>
+    <div id="cSecGrid" class="grid-cards"></div>
+  </div>
+
+  <!-- LIBRARY -->
+  <div class="view single-page" id="v-gallery">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <h2 style="margin:0" id="cLibHeading">Library (10)</h2>
+        <button class="btn on" id="grpToggleBtn">Group by Blog: ON</button>
+      </div>
+      <input class="inp" id="cLibQ" placeholder="Quick filter…" style="max-width:260px"/>
+    </div>
+    <div id="cLibContainer"></div>
+  </div>
+
+  <!-- CHANGELOG -->
+  <div class="view single-page" id="v-changelog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">Changelog Feed</h2>
+      <div style="display:flex;gap:7px">
+        <input class="inp" id="cClQ" placeholder="Search…" style="width:180px"/>
+        <select class="sel" id="cClTag" style="width:130px"><option value="all">All Tags</option><option>New</option><option>Updated</option><option>Fixed</option><option>Testing</option><option>Initial</option></select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px" id="cClGrid"></div>
+  </div>
+</div>
+
+<!-- Format Visual Picker Modal -->
+<div class="modal-bg" id="fmtModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Choose Cover Format (11)</strong><button class="btn" onclick="document.getElementById('fmtModal').classList.remove('show')">Close</button></div>
+  <div class="grid-cards" style="grid-template-columns:repeat(3,1fr)" id="fmtModalGrid"></div></div>
+</div>
+
+<!-- Command Palette -->
+<div class="palette-bg" id="palBg" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="palette">
+    <input class="inp" id="palQ" placeholder="Search screens, formats, drafts, actions… (↑↓ Enter Esc)" style="border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 14px;font-size:13.5px"/>
+    <div id="palItems" style="max-height:320px;overflow-y:auto"></div>
+  </div>
+</div>
+<div class="toast" id="cToast"></div>
+
+<script src="../shared_data.js"></script>
+<script>
+const D = window.BF_DATA;
+let credits = D.user.credits, curType = 'roadmap', curVar = 'auto', curPose = 'Thoughtful — hand on chin', guides = false, pinned = null;
+let cTheme = 'brand_vector', groupByBlog = true, palIdx = 0;
+const drafts = [
+  { id: 'd1', title: 'SRE Roadmap 2026', sub: 'Reliability, Skills & Automation', notes: '', type: 'roadmap', site: 'Scaler Blog', dirty: false },
+  { id: 'd2', title: 'API Security & OWASP', sub: '', notes: '', type: 'tech_card', site: 'Scaler Topics', dirty: false },
+  { id: 'd3', title: 'EDR vs XDR', sub: 'Key Differences & Tools', notes: '', type: 'concept_card', site: 'Scaler Topics', dirty: false },
+  { id: 'd4', title: 'FDE Job Titles to Search', sub: '10 Names for the Role', notes: '', type: 'varsity_banner', site: 'Varsity', dirty: false }
+];
+const libProjects = JSON.parse(JSON.stringify(D.myGenerations));
+const cSecs = JSON.parse(JSON.stringify(D.sampleSections));
+let activeDraft = 'd1';
+const toast = m => { const t = document.getElementById('cToast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2300); };
+
+function showView(v) {
+  document.querySelectorAll('.seg button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => showView(b.dataset.v));
+document.getElementById('thBtn').onclick = () => { const h = document.documentElement, n = h.dataset.theme === 'dark' ? 'light' : 'dark'; h.dataset.theme = n; document.getElementById('thBtn').textContent = n === 'dark' ? '☀ Light' : '🌙 Dark'; document.getElementById('thBtn').setAttribute('aria-pressed', String(n === 'dark')); };
+
+function curOpts() {
+  const t = D.coverTypes.find(x => x.id === curType) || D.coverTypes[0];
+  const v = t.variants.find(x => x.id === curVar) || t.variants[0];
+  return { typeId: t.id, title: document.getElementById('cTitle').value, subtitle: document.getElementById('cSub').value, variantId: v.id, variant: v.name, pose: v.hasChar ? curPose : '', notes: document.getElementById('cNotes').value, guides };
+}
+function renderDrafts() {
+  document.getElementById('draftList').innerHTML = drafts.map(d => `<button class="draft ${d.id===activeDraft?'active':''}" onclick="loadDraft('${d.id}')"><strong>${D.esc(d.title)}${d.dirty?' •':''}</strong><span>${D.esc(d.site)} · ${d.type}</span></button>`).join('');
+}
+window.loadDraft = id => {
+  activeDraft = id; const d = drafts.find(x => x.id === id);
+  document.getElementById('cTitle').value = d.title; document.getElementById('cSub').value = d.sub; document.getElementById('cNotes').value = d.notes || '';
+  curType = d.type; curVar = 'auto'; renderDrafts(); syncAll();
+};
+function renderRecent() {
+  const flat = libProjects.flatMap(p => p.items.map(it => ({ ...it, site: p.site }))).slice(0, 4);
+  document.getElementById('recentRail').innerHTML = flat.map((it, i) => `<button class="draft" onclick="loadRecent(${i})"><strong>${D.esc(it.title.slice(0,22))}</strong><span>${D.esc(it.type)} · ${it.size}</span></button>`).join('');
+  window._recentFlat = flat;
+}
+window.loadRecent = i => {
+  const it = window._recentFlat[i]; const found = D.coverTypes.find(t => t.label.toLowerCase().includes(it.type.toLowerCase().split(' ')[0]));
+  document.getElementById('cTitle').value = it.title; document.getElementById('cSub').value = '';
+  if (found) curType = found.id; showView('canvas'); syncAll(); toast('Loaded "' + it.title + '" into stage');
+};
+
+function syncAll() {
+  const t = D.coverTypes.find(x => x.id === curType) || D.coverTypes[0], o = curOpts();
+  const v = t.variants.find(x => x.id === curVar) || t.variants[0];
+  document.getElementById('fmtLbl').textContent = `${t.label} (${t.size})`;
+  document.getElementById('filmstrip').innerHTML = t.variants.map(x => `<button class="f-item ${x.id===v.id?'active':''}" onclick="curVar='${x.id}';syncAll()">
+    <div class="f-thumb">${D.renderCoverSVG({ typeId: t.id, title: o.title || t.label, variantId: x.id })}</div><strong>${D.esc(x.name)}</strong></button>`).join('');
+  const pp = document.getElementById('cPoseProp');
+  if (t.poses.length && v.hasChar) {
+    pp.style.display = 'block';
+    document.getElementById('cPoseGrid').innerHTML = t.poses.map(p => `<button class="pose-mini ${curPose===p?'active':''}" onclick="curPose='${D.esc(p)}';syncAll()">${D.renderPoseSVG(p)}${D.esc(p.split('—')[0].trim())}</button>`).join('');
+  } else { pp.style.display = 'none'; }
+  const svg = D.renderCoverSVG(o);
+  document.getElementById('cSvg').innerHTML = svg;
+  document.getElementById('miniDesk').innerHTML = D.renderCoverSVG({ ...o, guides: false });
+  document.getElementById('miniMob').innerHTML = D.renderCoverSVG({ ...o, guides: false });
+  document.getElementById('stageMeta').textContent = `${t.size} · ${D.sites.find(s=>s.id===t.site)?.name||t.site} · ${v.name}`;
+  if (!document.getElementById('cLock').checked) document.getElementById('cPrompt').value = D.buildPrompt(o);
+}
+
+['cTitle','cSub','cNotes'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  const d = drafts.find(x => x.id === activeDraft);
+  if (d) { d.title = document.getElementById('cTitle').value; d.sub = document.getElementById('cSub').value; d.notes = document.getElementById('cNotes').value; d.dirty = true; renderDrafts(); }
+  syncAll();
+}));
+document.getElementById('guideBtn').onclick = e => { guides = !guides; e.target.classList.toggle('on', guides); syncAll(); };
+document.getElementById('pinBtn').onclick = () => {
+  pinned = D.renderCoverSVG(curOpts());
+  document.getElementById('cPinSvg').innerHTML = pinned; document.getElementById('cPinSvg').style.display = 'block';
+  document.getElementById('cSvg').classList.add('half'); toast('Pinned A — swap variant in filmstrip to compare B');
+};
+document.getElementById('cClrPin').onclick = () => { pinned = null; document.getElementById('cPinSvg').style.display='none'; document.getElementById('cSvg').classList.remove('half'); };
+document.getElementById('openFmtPicker').onclick = () => {
+  document.getElementById('fmtModalGrid').innerHTML = D.coverTypes.map(t => `<button class="draft ${t.id===curType?'active':''}" style="border-color:var(--border)" onclick="curType='${t.id}';curVar='auto';document.getElementById('fmtModal').classList.remove('show');syncAll()">
+    <div style="aspect-ratio:3/2;background:#fff;border-radius:5px;overflow:hidden;margin-bottom:4px">${t.refImg?`<img src="${t.refImg}" alt="" style="width:100%;height:100%;object-fit:contain"/>`:D.renderCoverSVG({typeId:t.id,title:t.label,variantId:'auto'})}</div>
+    <strong>${D.esc(t.label)}</strong><span>${t.size}</span></button>`).join('');
+  document.getElementById('fmtModal').classList.add('show');
+};
+document.getElementById('cFill').onclick = () => {
+  const u = document.getElementById('cUrl').value.trim();
+  if (!/^https?:\/\//.test(u)) { toast('Enter a valid https:// URL'); return; }
+  const det = D.detectSiteAndType(u); curType = det.type; curVar = 'auto';
+  document.getElementById('cTitle').value = D.slugToTitle(u); syncAll(); toast('Simulated auto-fill: ' + det.type);
+};
+document.getElementById('cGen').onclick = () => {
+  if (credits < 7) { toast('Not enough credits'); return; }
+  credits -= 7; document.getElementById('cr').textContent = `🪙 ${credits} cr`;
+  const o = curOpts(), t = D.coverTypes.find(x => x.id === o.typeId);
+  libProjects[0].items.unshift({ id: 'rc-'+Date.now(), title: o.title, type: t.label, variant: o.variant, date: 'Just now (Simulated)', pngKB: 220, webpKB: 150, size: t.size, img: t.refImg || '../assets/roadmap_sre_gen.jpg', prompt: document.getElementById('cPrompt').value });
+  renderRecent(); renderCLib(); toast('Rendered simulated cover & added to Library (−7 cr)');
+};
+document.getElementById('cDl').onclick = () => D.downloadSimulated('canvas-cover.svg', D.renderCoverSVG(curOpts()));
+document.getElementById('cCopy').onclick = () => { navigator.clipboard?.writeText(document.getElementById('cPrompt').value); toast('Prompt copied'); };
+document.getElementById('cSpec').onclick = () => D.downloadSimulated('canvas-spec.json', JSON.stringify(curOpts(), null, 2), 'application/json');
+
+function renderCSecs() {
+  document.getElementById('cThemePills').innerHTML = D.sectionThemes.map(th => `<button class="btn ${cTheme===th.id?'on':''}" onclick="cTheme='${th.id}';renderCSecs()">${D.esc(th.label)}</button>`).join('');
+  const th = D.sectionThemes.find(x => x.id === cTheme) || D.sectionThemes[0];
+  const selCount = cSecs.filter(s => s.selected).length;
+  document.getElementById('cSecGen').textContent = `Render ${selCount} + Overview (${(selCount+1)*7} cr)`;
+  document.getElementById('cSecGrid').innerHTML = cSecs.map((s, i) => `<div class="card-tile">
+    <div style="padding:7px;background:var(--panel-2)">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}</div>
+    <div class="pad">
+      <div style="display:flex;justify-content:space-between;align-items:center"><label style="font-size:11px;display:flex;gap:5px;align-items:center"><input type="checkbox" ${s.selected?'checked':''} onchange="cSecs[${i}].selected=this.checked;renderCSecs()"/> Include</label><span class="badge">Sec ${i+1}</span></div>
+      <input class="inp" value="${D.esc(s.illText)}" onchange="cSecs[${i}].illText=this.value;renderCSecs()" aria-label="Section caption"/>
+      <button class="btn" style="margin-top:auto" onclick="toast('Regenerated ${D.esc(s.illText)}')">↻ Regen</button>
+    </div></div>`).join('') + `<div class="card-tile" style="border-color:var(--amber)"><img src="../assets/sec_04_overview.jpg" alt="Combined overview graph"/><div class="pad"><span class="badge">Overview Graph</span><strong>All 5 Sections Combined</strong><button class="btn" style="margin-top:auto" onclick="toast('Cycled overview layout')">↻ New Layout</button></div></div>`;
+}
+document.getElementById('cSecGen').onclick = () => { const c = cSecs.filter(s=>s.selected).length + 1; if (credits < c*7) { toast('Low credits'); return; } credits -= c*7; document.getElementById('cr').textContent = `🪙 ${credits} cr`; toast(`Rendered batch in ${cTheme} (−${c*7} cr)`); };
+
+function renderCLib() {
+  const q = (document.getElementById('cLibQ').value || '').toLowerCase();
+  let total = 0;
+  const host = document.getElementById('cLibContainer');
+  if (groupByBlog) {
+    const blocks = libProjects.map(p => {
+      const items = p.items.filter(it => !q || (p.blogTitle + it.title + it.type + it.variant).toLowerCase().includes(q));
+      if (!items.length) return ''; total += items.length;
+      return `<div class="bento" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:9px"><strong>${D.esc(p.blogTitle)}</strong><span class="badge">${items.length} · ${p.creditsUsed} cr</span></div>
+        <div class="grid-cards">${items.map(it => `<div class="card-tile"><img src="${it.img}" alt="${D.esc(it.title)}"/><div class="pad"><strong>${D.esc(it.title)}</strong><div style="font-size:11px;color:var(--subtle)">${D.esc(it.variant)} · ${it.size}</div><div style="display:flex;gap:5px;margin-top:auto"><button class="btn" onclick="D.downloadSimulated('${it.id}.json',JSON.stringify(${JSON.stringify(it)},null,2),'application/json')">Spec</button><button class="btn" onclick="delCLib('${p.id}','${it.id}')">Delete</button></div></div></div>`).join('')}</div></div>`;
+    }).join('');
+    host.innerHTML = blocks || '<div class="bento">No assets match your filter.</div>';
+  } else {
+    const flat = libProjects.flatMap(p => p.items.map(it => ({ ...it, pid: p.id, blog: p.blogTitle }))).filter(it => !q || (it.title + it.blog + it.variant).toLowerCase().includes(q));
+    total = flat.length;
+    host.innerHTML = flat.length ? `<div class="grid-cards">${flat.map(it => `<div class="card-tile"><img src="${it.img}" alt="${D.esc(it.title)}"/><div class="pad"><strong>${D.esc(it.title)}</strong><div style="font-size:11px;color:var(--subtle)">${D.esc(it.blog)} · ${it.size}</div></div></div>`).join('')}</div>` : '<div class="bento">No assets match.</div>';
+  }
+  document.getElementById('cLibHeading').textContent = `Library (${total})`;
+}
+window.delCLib = (pid, iid) => { const p = libProjects.find(x => x.id === pid); p.items = p.items.filter(x => x.id !== iid); renderCLib(); toast('Removed asset (demo)'); };
+document.getElementById('grpToggleBtn').onclick = e => { groupByBlog = !groupByBlog; e.target.textContent = `Group by Blog: ${groupByBlog?'ON':'OFF'}`; e.target.classList.toggle('on', groupByBlog); renderCLib(); };
+document.getElementById('cLibQ').addEventListener('input', renderCLib);
+
+function renderCCl() {
+  const q = (document.getElementById('cClQ').value || '').toLowerCase(), tag = document.getElementById('cClTag').value;
+  const rows = D.changelog.filter(c => (tag==='all'||c.tag===tag) && (!q||(c.title+c.bullets.join(' ')).toLowerCase().includes(q)));
+  document.getElementById('cClGrid').innerHTML = rows.map(c => `<div class="card-tile"><div class="pad"><span style="color:var(--amber);font-weight:700;font-size:11px">${c.tag} · ${c.date}</span><h3 style="margin:4px 0">${D.esc(c.title)}</h3><ul style="padding-left:16px;margin:0;color:var(--muted);font-size:12px">${c.bullets.map(b=>`<li>${D.esc(b)}</li>`).join('')}</ul></div></div>`).join('') || '<div class="bento">No releases found.</div>';
+}
+['cClQ','cClTag'].forEach(id => document.getElementById(id).addEventListener('input', renderCCl));
+
+// Full Keyboard Command Palette
+function getCmds() {
+  return [
+    { label: 'Go to Studio', run: () => showView('canvas') },
+    { label: 'Go to Sections', run: () => showView('sections') },
+    { label: 'Go to Library', run: () => showView('gallery') },
+    { label: 'Go to Changelog', run: () => showView('changelog') },
+    { label: 'Toggle Light / Dark theme', run: () => document.getElementById('thBtn').click() },
+    { label: 'Pin current cover for A/B compare', run: () => document.getElementById('pinBtn').click() },
+    { label: 'Copy prompt to clipboard', run: () => document.getElementById('cCopy').click() },
+    ...D.coverTypes.map(t => ({ label: `Format → ${t.label} (${t.size})`, run: () => { curType = t.id; curVar = 'auto'; showView('canvas'); syncAll(); } }))
+  ];
+}
+function drawPal() {
+  const q = (document.getElementById('palQ').value || '').toLowerCase();
+  const list = getCmds().filter(c => c.label.toLowerCase().includes(q));
+  palIdx = Math.min(palIdx, Math.max(0, list.length - 1));
+  document.getElementById('palItems').innerHTML = list.length ? list.map((c, i) => `<button class="pal-item ${i===palIdx?'sel':''}" data-pi="${i}"><span>${D.esc(c.label)}</span><span class="kbd">↵</span></button>`).join('') : '<div style="padding:14px;color:var(--subtle)">No matching commands.</div>';
+  document.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { list[+b.dataset.pi].run(); document.getElementById('palBg').classList.remove('show'); });
+  window._palList = list;
+}
+document.getElementById('openCmd').onclick = () => { palIdx = 0; document.getElementById('palBg').classList.add('show'); document.getElementById('palQ').value=''; drawPal(); document.getElementById('palQ').focus(); };
+document.getElementById('palQ').addEventListener('input', () => { palIdx = 0; drawPal(); });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('openCmd').click(); return; }
+  const open = document.getElementById('palBg').classList.contains('show');
+  if (!open) return;
+  if (e.key === 'Escape') document.getElementById('palBg').classList.remove('show');
+  else if (e.key === 'ArrowDown') { e.preventDefault(); palIdx++; drawPal(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); palIdx = Math.max(0, palIdx - 1); drawPal(); }
+  else if (e.key === 'Enter' && window._palList?.[palIdx]) { e.preventDefault(); window._palList[palIdx].run(); document.getElementById('palBg').classList.remove('show'); }
+});
+
+renderDrafts(); renderRecent(); syncAll(); renderCSecs(); renderCLib(); renderCCl();
+</script>
+</body>
+</html>

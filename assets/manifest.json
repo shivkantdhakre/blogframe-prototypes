@@ -1,0 +1,169 @@
+{
+  "scaler_blog": [
+    {
+      "file": "scaler_blog_01.jpg",
+      "title": "Django Roadmap 2026: Learn Python Web Development, Build Projects & Become Job-Ready",
+      "url": "https://www.scaler.com/blog/django-roadmap-learn-python-web-development-build-projects/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_02.jpg",
+      "title": "LLD Roadmap 2026: Master Low-Level Design Concepts, Patterns & Interview Questions",
+      "url": "https://www.scaler.com/blog/lld-roadmap-master-low-level-design-concepts-patterns/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_04.jpg",
+      "title": "SRE Roadmap 2026: How to Become a Site Reliability Engineer with Essential Skills & Tools",
+      "url": "https://www.scaler.com/blog/sre-roadmap-how-to-become-a-site-reliability-engineer/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_05.jpg",
+      "title": "HTML & CSS Roadmap for Beginners: A Step-by-Step Guide to Building Your First Website",
+      "url": "https://www.scaler.com/blog/html-css-roadmap-for-beginners/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_06.jpg",
+      "title": "Azure Data Engineer Roadmap 2026: Skills, Certifications, Tools & Projects to Get Job-Ready",
+      "url": "https://www.scaler.com/blog/azure-data-engineer-roadmap/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_08.jpg",
+      "title": "Linux Roadmap 2026: Essential Skills, Commands & Projects for Developers and DevOps Engineers",
+      "url": "https://www.scaler.com/blog/linux-roadmap-essential-skills-commands-projects/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_10.jpg",
+      "title": "Computer Networks Syllabus 2026: Topics, Subjects & Learning Roadmap",
+      "url": "https://www.scaler.com/blog/computer-network-syllabus/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_12.jpg",
+      "title": "Operating System Syllabus 2026: Topics, Concepts & Learning Roadmap",
+      "url": "https://www.scaler.com/blog/operating-system-syllabus/",
+      "orig_w": 615,
+      "orig_h": 410
+    },
+    {
+      "file": "scaler_blog_14.jpg",
+      "title": "AI Career Path in 2026: Roles, Skills, Salary & Career Roadmap",
+      "url": "https://www.scaler.com/blog/ai-career-path/",
+      "orig_w": 615,
+      "orig_h": 410
+    }
+  ],
+  "scaler_topics": [
+    {
+      "file": "scaler_topics_01.jpg",
+      "title": "Forward Deployed Engineer Learning Path: 6-Month Roadmap",
+      "url": "https://www.scaler.com/topics/forward-deployed-engineer-learning-path/",
+      "orig_w": 868,
+      "orig_h": 800
+    },
+    {
+      "file": "scaler_topics_02.jpg",
+      "title": "FDE Tutorial: Build and Deploy Your First Client-Ready LLM App",
+      "url": "https://www.scaler.com/topics/fde-tutorial/",
+      "orig_w": 868,
+      "orig_h": 800
+    },
+    {
+      "file": "scaler_topics_03.jpg",
+      "title": "What Is API Security? OWASP API Top 10, JWT & GraphQL (2026)",
+      "url": "https://www.scaler.com/topics/what-is-api-security/",
+      "orig_w": 868,
+      "orig_h": 800
+    },
+    {
+      "file": "scaler_topics_04.jpg",
+      "title": "Identity and Access Management (IAM): Complete Guide (2026)",
+      "url": "https://www.scaler.com/topics/identity-and-access-management-guide/",
+      "orig_w": 868,
+      "orig_h": 800
+    },
+    {
+      "file": "scaler_topics_10.jpg",
+      "title": "Top 7 DevSecOps Tools in 2026: Features & Use Cases",
+      "url": "https://www.scaler.com/topics/top-devsecops-tools/",
+      "orig_w": 868,
+      "orig_h": 800
+    },
+    {
+      "file": "scaler_topics_11.jpg",
+      "title": "ElevenLabs FDE Interview: Rounds, Coding & Case Study",
+      "url": "https://www.scaler.com/topics/elevenlabs-forward-deployed-engineer-interview/",
+      "orig_w": 868,
+      "orig_h": 800
+    },
+    {
+      "file": "scaler_topics_13.jpg",
+      "title": "EDR vs XDR: Key Differences, Tools & Use Cases",
+      "url": "https://www.scaler.com/topics/edr-vs-xdr/",
+      "orig_w": 868,
+      "orig_h": 800
+    },
+    {
+      "file": "scaler_topics_14.jpg",
+      "title": "SIEM vs SOAR: Key Differences, Tools & Use Cases",
+      "url": "https://www.scaler.com/topics/siem-vs-soar/",
+      "orig_w": 868,
+      "orig_h": 800
+    }
+  ],
+  "varsity": [
+    {
+      "file": "varsity_01.jpg",
+      "title": "Vibe Coding for Product Managers: Build a Working Prototype Without Engineers (Tools, Workflow, Limits)",
+      "url": "https://www.interviewbit.com/varsity/blog/vibe-coding-for-product-managers/",
+      "orig_w": 1010,
+      "orig_h": 673
+    },
+    {
+      "file": "varsity_03.jpg",
+      "title": "Microsoft AI-901 (New Azure AI Fundamentals): Exam Guide, Syllabus and AI-900 vs AI-901",
+      "url": "https://www.interviewbit.com/varsity/blog/ai-901-exam/",
+      "orig_w": 1010,
+      "orig_h": 673
+    },
+    {
+      "file": "varsity_06.jpg",
+      "title": "Microsoft Frontier Transformation Engineer (FTE) Programme: Certifications, Exams and the Path to Microsoft FDE Roles",
+      "url": "https://www.interviewbit.com/varsity/blog/microsoft-fte-programme/",
+      "orig_w": 1010,
+      "orig_h": 673
+    },
+    {
+      "file": "varsity_07.jpg",
+      "title": "FDE Job Titles to Search: 10 Names the Forward Deployed Engineer Role Goes By",
+      "url": "https://www.interviewbit.com/varsity/blog/forward-deployed-engineer-job-titles/",
+      "orig_w": 1010,
+      "orig_h": 673
+    },
+    {
+      "file": "varsity_09.jpg",
+      "title": "Can You Learn Quantum Computing Without a Physics Background? Prerequisites and Roadmap",
+      "url": "https://www.interviewbit.com/varsity/blog/can-i-learn-quantum-computing-without-physics/",
+      "orig_w": 1010,
+      "orig_h": 673
+    },
+    {
+      "file": "varsity_13.jpg",
+      "title": "AWS Certified Generative AI Developer \u2013 Professional (AIP-C01): Exam Guide 2027",
+      "url": "https://www.interviewbit.com/varsity/blog/aws-generative-ai-certification/",
+      "orig_w": 1010,
+      "orig_h": 673
+    }
+  ]
+}
