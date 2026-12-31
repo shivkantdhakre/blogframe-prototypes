@@ -3,109 +3,191 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#FFFFFF"/>
 <title>Blogframe Bulk — Option C: Visual Batch Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234F46E5'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
 <style>
-:root{--bg:#FAF8F5;--surface:#FFF;--bd:#E5DEC9;--text:#18181B;--muted:#52525B;--indigo:#4F46E5;--indigo-s:#EEF2FF;--ok:#047857;--warn:#B45309;--err:#B91C1C}
+:root{
+  color-scheme:light;
+  --bg:#FAF8F5;--surface:#FFFFFF;--s2:#F5F2EC;--bd:#E4DDD0;--bd2:#CFC6B6;
+  --text:#18181B;--muted:#52525B;--subtle:#71717A;
+  --indigo:#4F46E5;--indigo-hover:#4338CA;--indigo-s:#EEF2FF;--indigo-ring:rgba(79,70,229,.22);
+  --ok:#047857;--ok-s:#ECFDF5;--warn:#9A4B06;--warn-s:#FEF3C7;--err:#B91C1C;--err-s:#FEF2F2;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;font-size:13px}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-.head{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--bd);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{font-weight:900;font-size:16.5px;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
-.opt{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--indigo-s);color:var(--indigo)}
-.wrap{max-width:1380px;margin:0 auto;padding:18px 20px 60px}
-.pipeline{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:14px}
-.pipe{background:var(--surface);border:1.5px solid var(--bd);border-radius:11px;padding:10px;text-align:left}
-.pipe.active{border-color:var(--indigo);background:var(--indigo-s)}
-.pipe b{font-size:20px;display:block}.pipe span{font-size:10.5px;color:var(--muted);font-weight:700}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+select,select option{background-color:#FFFFFF;color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--indigo);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{left:12px}
+.bf-ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
 
-.strip{background:var(--surface);border:1px solid var(--bd);border-radius:13px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.cost-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;width:230px;background:#E4E4E7}
-.btn{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--bd);background:#fff;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.btn:disabled{opacity:.62;cursor:not-allowed;background:#F4F4F5;color:#52525B}
+.head{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--bd);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15.5px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;white-space:nowrap}
+.brand-dot{width:10px;height:10px;border-radius:3px;background:var(--indigo)}
+.opt{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--indigo-s);color:var(--indigo);white-space:nowrap}
+.head-nav{display:flex;gap:4px;align-items:center}
+.head-nav a{font-size:12.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:7px;white-space:nowrap;transition:background-color .14s ease,color .14s ease}
+.head-nav a:hover{background:var(--s2);color:var(--text)}
+
+.wrap{max-width:1380px;margin:0 auto;padding:18px 20px 64px}
+.pipeline{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:14px}
+.pipe{background:var(--surface);border:1px solid var(--bd);border-radius:11px;padding:11px 12px;text-align:left;transition:border-color .14s ease,background-color .14s ease}
+.pipe:hover{border-color:var(--bd2)}
+.pipe.active{border-color:var(--indigo);background:var(--indigo-s);box-shadow:inset 0 0 0 1px var(--indigo)}
+.pipe b{font-size:21px;font-weight:700;letter-spacing:-.02em;display:block;font-variant-numeric:tabular-nums;line-height:1.15}
+.pipe span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+
+.strip{background:var(--surface);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cost-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;width:240px;background:#E4E4E7}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:500}
+.legend-item{display:inline-flex;align-items:center;gap:4px}
+.leg-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+.btn{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--bd2);background:#fff;color:var(--text);font-weight:600;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;text-decoration:none;transition:background-color .14s ease,border-color .14s ease}
+.btn:hover:not(:disabled){background:var(--s2);border-color:#A1A1AA}
+.btn:disabled{opacity:.52;cursor:not-allowed;background:#F4F4F5;color:#52525B;border-color:var(--bd)}
 .btn-i{background:var(--indigo);border-color:var(--indigo);color:#fff}
-.chip{border:1px solid var(--bd);background:#fff;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.btn-i:hover:not(:disabled){background:var(--indigo-hover);border-color:var(--indigo-hover)}
+.btn-sm{min-height:30px;padding:0 10px;font-size:11.5px;border-radius:7px}
+.chip{border:1px solid var(--bd);background:#fff;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.chip:hover{color:var(--text);border-color:var(--bd2)}
 .chip.active{background:var(--indigo);border-color:var(--indigo);color:#fff}
 
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--bd);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 12px rgba(24,24,27,.04)}
-.card.t-scaler_blog{border-top:4px solid #0052CC}
-.card.t-scaler_topics{border-top:4px solid #D9386C}
-.card.t-varsity{border-top:4px solid #E85D2A}
-.card.t-branded{border-top:4px solid #1E40AF}
-.card.t-applied_roots{border-top:4px solid #B45309}
-.card.t-err{border-top:4px solid #DC2626;background:#FFF7F7}
-.thumb{background:#F4F4F5;padding:8px;cursor:pointer;position:relative;height:178px;display:flex;align-items:center;justify-content:center}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(24,24,27,.035)}
+.card.t-scaler_blog{border-top:3px solid #0052CC}
+.card.t-scaler_topics{border-top:3px solid #D9386C}
+.card.t-varsity{border-top:3px solid #E85D2A}
+.card.t-branded{border-top:3px solid #1E40AF}
+.card.t-applied_roots{border-top:3px solid #B45309}
+.card.t-err{border-top:3px solid #DC2626;background:#FFF8F8}
+.thumb{background:#F4F4F5;padding:9px;width:100%;border:0;border-bottom:1px solid var(--bd);cursor:pointer;position:relative;height:178px;display:flex;align-items:center;justify-content:center;transition:background-color .14s ease}
+.thumb:hover{background:#ECECEf}
 .thumb svg{max-width:100%;max-height:100%;display:block}
-.thumb.shimmer::after{content:"Rendering…";position:absolute;inset:0;background:rgba(79,70,229,.78);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
-.chk-corner{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);padding:3px;border-radius:5px}
-.cbody{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.inp,.sel{border:1px solid var(--bd);border-radius:6px;padding:4px 6px;font-size:12px;width:100%;background:#fff}
-.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#F4F4F5;color:var(--muted);white-space:nowrap}
-.b-ok{background:#ECFDF5;color:#047857}.b-err{background:#FEE2E2;color:#B91C1C}.b-warn{background:#FEF3C7;color:#B45309}.b-i{background:var(--indigo-s);color:var(--indigo)}
-.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
-.modal-bg{position:fixed;inset:0;background:rgba(24,24,27,.65);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
-.modal-bg.show{display:flex}.modal{background:#fff;border-radius:15px;max-width:820px;width:100%;padding:18px;max-height:92vh;overflow-y:auto}
-.toast{position:fixed;right:18px;bottom:18px;background:#18181B;color:#fff;padding:10px 14px;border-radius:9px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:90}
-.toast.show{opacity:1}
-@media(max-width:980px){.pipeline{grid-template-columns:repeat(4,1fr)}.shelf{grid-template-columns:1fr}}
+.thumb.shimmer::after{content:"Rendering…";position:absolute;inset:0;background:rgba(79,70,229,.82);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.chk-corner{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.94);border:1px solid var(--bd);padding:3px 4px;border-radius:6px;display:flex;align-items:center;z-index:2}
+.cbody{padding:11px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+.c-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-actions{display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.inp,.sel{border:1px solid var(--bd2);border-radius:7px;padding:6px 9px;font-size:12.5px;width:100%;background:#fff}
+.inp:focus,.sel:focus{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-ring);outline:none}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#F4F4F5;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.b-ok{background:var(--ok-s);color:var(--ok)}.b-err{background:var(--err-s);color:var(--err)}.b-warn{background:var(--warn-s);color:var(--warn)}.b-i{background:var(--indigo-s);color:var(--indigo)}
+
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.shelf-card{background:var(--surface);border:1px solid var(--bd);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:4px}
+.mono-box{font-family:var(--mono);font-size:11px;line-height:1.5}
+.modal-bg{position:fixed;inset:0;background:rgba(24,24,27,.62);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal-bg.show{display:flex}.modal{background:#fff;border-radius:14px;max-width:820px;width:100%;padding:20px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.toast{position:fixed;right:18px;bottom:18px;background:#18181B;color:#fff;padding:10px 14px;border-radius:9px;font-weight:500;font-size:12.5px;opacity:0;transform:translateY(6px);transition:opacity .16s ease,transform .16s ease;pointer-events:none;z-index:90}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1020px){.pipeline{grid-template-columns:repeat(4,1fr)}.shelf{grid-template-columns:1fr}.head-nav{display:none}}
+@media(max-width:640px){.pipeline{grid-template-columns:repeat(2,1fr)}.modal-grid{grid-template-columns:1fr}.opt{display:none}.head{padding:10px 14px}.wrap{padding:14px 12px 48px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to content</a>
 <header class="head">
-  <a class="brand" href="../index.html">◈ Blogframe Visual Batch <span class="opt">Bulk C · Storyboard</span></a>
-  <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-    <a class="btn" href="../redesign-option-c/index.html" style="text-decoration:none">Studio ↗</a>
-    <button class="btn" onclick="document.getElementById('addBg').classList.add('show')">+ Add URLs / CSV</button>
-    <button class="btn" onclick="fixFlagged()">Fix Flagged</button>
-    <button class="btn btn-i" id="runBtn" onclick="runVisualBatch()">⚡ Generate Ready</button>
-    <span class="badge b-warn" style="font-size:12px;padding:6px 10px" id="cr">🪙 448 cr</span>
+  <div style="display:flex;align-items:center;gap:14px">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span><span>Blogframe</span><span class="opt">Bulk C · Storyboard</span></a>
+    <nav class="head-nav" aria-label="Workspace links">
+      <a href="../redesign-option-c/index.html">Studio</a>
+      <a href="../bulk-option-a/index.html">Wizard (A)</a>
+      <a href="../bulk-option-b/index.html">Grid (B)</a>
+    </nav>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button type="button" class="btn" id="addUrlsBtn"></button>
+    <button type="button" class="btn" onclick="fixFlagged()">Fix flagged</button>
+    <button type="button" class="btn btn-i" id="runBtn" onclick="runVisualBatch()"></button>
+    <span class="badge b-warn" style="font-size:12px;padding:6px 11px" id="cr" role="status" aria-atomic="true"></span>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="pipeline" id="pipeBar"></div>
+<main class="wrap" id="mainContent">
+  <div class="pipeline" id="pipeBar" role="navigation" aria-label="Pipeline stage filters"></div>
 
-  <!-- Honest Cost + Filter Strip -->
+  <!-- Credits + Actions Strip -->
   <div class="strip">
     <div>
-      <strong style="font-size:14px">Queued vs Spent (All 5 Sites)</strong>
-      <div style="font-size:12px;color:var(--muted)" id="costText"></div>
+      <strong style="font-size:13.5px">Batch budget across 5 sites</strong>
+      <div class="num" style="font-size:12px;color:var(--muted);margin-top:2px" id="costText"></div>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <div style="display:flex;flex-direction:column;gap:4px"><div class="cost-bar" id="costBar"></div><div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:var(--muted);font-weight:600"><span><i style="color:#0052CC">●</i> Blog</span><span><i style="color:#D9386C">●</i> Topics</span><span><i style="color:#E85D2A">●</i> Varsity</span><span><i style="color:#1E40AF">●</i> Branded</span><span><i style="color:#B45309">●</i> Applied Roots</span></div></div>
-      <button class="btn" id="cmpSelBtn" disabled onclick="compareSelected()">Compare Selected (0)</button>
-      <button class="btn" id="retryBtn" disabled onclick="retryAll()">↻ Retry Failed</button>
-      <button class="btn" id="expBtn" disabled onclick="openExport()">↓ Export Approved</button>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="cost-bar" id="costBar" aria-hidden="true"></div>
+        <div class="legend">
+          <span class="legend-item"><i class="leg-dot" style="background:#0052CC"></i>Blog</span>
+          <span class="legend-item"><i class="leg-dot" style="background:#D9386C"></i>Topics</span>
+          <span class="legend-item"><i class="leg-dot" style="background:#E85D2A"></i>Varsity</span>
+          <span class="legend-item"><i class="leg-dot" style="background:#1E40AF"></i>Branded</span>
+          <span class="legend-item"><i class="leg-dot" style="background:#B45309"></i>Applied Roots</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn" id="cmpSelBtn" disabled onclick="compareSelected()">Compare (0/2)</button>
+        <button type="button" class="btn" id="retryBtn" disabled onclick="retryAll()"></button>
+        <button type="button" class="btn" id="expBtn" disabled onclick="openExport()"></button>
+      </div>
     </div>
   </div>
 
-  <!-- Site Filter + Batch Style Lock -->
+  <!-- Site Filter + Style Lock -->
   <div class="strip" style="padding:10px 14px">
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center" id="siteFilters"></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <select class="sel" id="lockSite" style="width:auto"><option value="scaler_blog">Scaler Blog</option><option value="scaler_topics">Scaler Topics</option><option value="varsity">Varsity</option><option value="branded">Branded</option><option value="applied_roots">Applied Roots</option></select>
-      <select class="sel" id="lockStyle" style="width:auto"></select>
-      <button class="btn" onclick="applySiteLock()">Apply Style Lock</button>
+      <select class="sel" id="lockSite" aria-label="Target site for style lock" style="width:auto"><option value="scaler_blog">Scaler Blog</option><option value="scaler_topics">Scaler Topics</option><option value="varsity">Varsity</option><option value="branded">Branded</option><option value="applied_roots">Applied Roots</option></select>
+      <select class="sel" id="lockStyle" aria-label="Style variant to lock" style="width:auto"></select>
+      <button type="button" class="btn" id="lockBtn" onclick="applySiteLock()"></button>
     </div>
   </div>
 
   <div class="board" id="board"></div>
 
-  <h2 style="margin:28px 0 10px;font-size:17px">Saved Batch Storyboards (My Generations)</h2>
+  <h2 style="margin:30px 0 6px;font-size:16px;font-weight:700">Saved batch storyboards</h2>
+  <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted)">Previous runs stored in My Generations.</p>
   <div class="shelf" id="shelf"></div>
 </main>
 
-<div class="modal-bg" id="lbBg" onclick="if(event.target===this)this.classList.remove('show')"><div class="modal" id="lbBody"></div></div>
-<div class="modal-bg" id="addBg" onclick="if(event.target===this)this.classList.remove('show')"><div class="modal" style="max-width:520px"><h3 style="margin-top:0">Paste URLs or Drop CSV</h3><textarea id="addTa" rows="5" class="inp" placeholder="One URL per line…"></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" onclick="document.getElementById('addBg').classList.remove('show')">Cancel</button><button class="btn btn-i" onclick="addMore()">Add Cards</button></div></div></div>
-<div class="toast" id="toast"></div>
+<div class="modal-bg" id="lbBg" role="dialog" aria-modal="true" aria-label="Card inspector"><div class="modal" id="lbBody"></div></div>
+<div class="modal-bg" id="addBg" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="modal" style="max-width:520px">
+    <h3 id="addTitle" style="margin:0 0 8px;font-size:15px">Add URLs</h3>
+    <label for="addTa" style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">Paste one blog URL per line</label>
+    <textarea id="addTa" rows="5" class="inp mono-box" placeholder="https://www.scaler.com/blog/…"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button type="button" class="btn" onclick="document.getElementById('addBg').classList.remove('show')">Cancel</button>
+      <button type="button" class="btn btn-i" onclick="addMore()">Add cards</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="../shared_data.js"></script>
 <script>
 const D = window.BF_DATA;
+const ico = D.icon.bind(D);
 let items = JSON.parse(JSON.stringify(D.bulkStarterRows)).map(r => ({ ...r, stage: r.status==='valid'?'ready':'needs_fix', sel: false, ver: 1, altStyle: null, defect: '', notes: '' }));
 let saved = JSON.parse(JSON.stringify(D.savedBatches));
 let stageFilter = 'all', siteFilter = 'all', credits = D.user.credits, spent = 0;
+
+document.getElementById('addUrlsBtn').innerHTML = `${ico('plus', 13)} Add URLs`;
+document.getElementById('addUrlsBtn').onclick = () => { document.getElementById('addBg').classList.add('show'); document.getElementById('addTa').focus(); };
+document.getElementById('retryBtn').innerHTML = `${ico('refresh', 12)} Retry failed`;
+document.getElementById('lockBtn').innerHTML = `${ico('lock', 12)} Apply style lock`;
+['lbBg','addBg'].forEach(id => document.getElementById(id).addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lbBg').classList.remove('show'); document.getElementById('addBg').classList.remove('show'); } });
+
 const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); };
 
 function syncLockStyles() {
@@ -116,75 +198,78 @@ function syncLockStyles() {
 document.getElementById('lockSite').onchange = syncLockStyles;
 
 const stages = [
-  { id:'all', lbl:'All' }, { id:'needs_fix', lbl:'Needs Fix' }, { id:'ready', lbl:'Ready (Draft)' },
-  { id:'rendering', lbl:'Rendering' }, { id:'needs_review', lbl:'Needs Review' },
+  { id:'all', lbl:'All' }, { id:'needs_fix', lbl:'Needs fix' }, { id:'ready', lbl:'Ready' },
+  { id:'rendering', lbl:'Rendering' }, { id:'needs_review', lbl:'Needs review' },
   { id:'approved', lbl:'Approved' }, { id:'flagged', lbl:'Flagged' }, { id:'failed', lbl:'Failed' }
 ];
-const siteColors = { scaler_blog:'#0052CC', scaler_topics:'#D9386C', varsity:'#E85D2A', branded:'#1E40AF', applied_roots:'#B45309' };
 
 function draw() {
   document.getElementById('pipeBar').innerHTML = stages.map(s => {
     const cnt = s.id==='all'?items.length:items.filter(x=>x.stage===s.id).length;
-    return `<button class="pipe ${stageFilter===s.id?'active':''}" onclick="stageFilter='${s.id}';draw()"><b>${cnt}</b><span>${s.lbl}</span></button>`;
+    return `<button type="button" class="pipe ${stageFilter===s.id?'active':''}" onclick="stageFilter='${s.id}';draw()"><b>${cnt}</b><span>${s.lbl}</span></button>`;
   }).join('');
 
-  // Honest cost: ONLY ungenerated 'ready' cards are queued; spent tracked separately!
   const ready = items.filter(x => x.stage === 'ready');
   const approved = items.filter(x => x.stage === 'approved');
   const failed = items.filter(x => x.stage === 'failed');
   const picked = items.filter(x => x.sel);
   const totReady = ready.length * 7;
-  document.getElementById('costText').textContent = `Queued: ${ready.length} ready = ${totReady} cr ($${(totReady*0.01).toFixed(2)})  ·  Spent this session: ${spent} cr  ·  Approved: ${approved.length}`;
+  document.getElementById('costText').innerHTML = `<span style="white-space:nowrap">Queued: ${ready.length} ready (${totReady} cr · $${(totReady*0.01).toFixed(2)})</span> · <span style="white-space:nowrap">Spent: ${spent} cr</span> · <span style="white-space:nowrap">Approved: ${approved.length}</span>`;
   document.getElementById('costBar').innerHTML = D.sites.map(s => {
     const n = items.filter(x => x.site === s.id).length;
     return n ? `<div title="${s.name}: ${n}" style="width:${n/Math.max(1,items.length)*100}%;background:${s.color}"></div>` : '';
   }).join('');
-  document.getElementById('runBtn').textContent = `⚡ Generate Ready (${totReady} cr)`;
+  document.getElementById('runBtn').innerHTML = `${ico('bolt', 13)} Generate ready (${totReady} cr)`;
   document.getElementById('runBtn').disabled = !ready.length || credits < totReady;
   document.getElementById('retryBtn').disabled = !failed.length;
   document.getElementById('expBtn').disabled = !approved.length;
-  document.getElementById('expBtn').textContent = `↓ Export Approved (${approved.length})`;
+  document.getElementById('expBtn').innerHTML = `${ico('download', 12)} Export approved (${approved.length})`;
   document.getElementById('cmpSelBtn').disabled = picked.length !== 2;
   document.getElementById('cmpSelBtn').textContent = `Compare (${picked.length}/2)`;
-  document.getElementById('cr').textContent = `🪙 ${credits} cr`;
+  document.getElementById('cr').innerHTML = `${ico('coins', 13)} ${credits} cr`;
 
-  document.getElementById('siteFilters').innerHTML = [{id:'all',short:'All Sites'}, ...D.sites].map(s => `<button class="chip ${siteFilter===s.id?'active':''}" onclick="siteFilter='${s.id}';draw()">${s.short}</button>`).join('');
+  document.getElementById('siteFilters').innerHTML = [{id:'all',short:'All sites'}, ...D.sites].map(s => `<button type="button" class="chip ${siteFilter===s.id?'active':''}" onclick="siteFilter='${s.id}';draw()">${s.short}</button>`).join('');
 
   const vis = items.filter(x => (stageFilter==='all'||x.stage===stageFilter) && (siteFilter==='all'||x.site===siteFilter));
   document.getElementById('board').innerHTML = vis.length ? vis.map(it => {
     const t = D.coverTypes.find(c => c.id === it.type) || D.coverTypes[0];
     const st = it.ver===2 && it.altStyle ? it.altStyle : it.style;
     const qa = D.analyzeCover({ typeId: it.type, title: it.title, subtitle: it.subtitle });
-    return `<div class="card ${it.stage==='needs_fix'||it.stage==='failed'?'t-err':'t-'+it.site}">
-      <div class="thumb ${it.stage==='rendering'?'shimmer':''}" onclick="openLb('${it.id}')">
-        <label class="chk-corner" onclick="event.stopPropagation()"><input type="checkbox" ${it.sel?'checked':''} aria-label="Select card" onchange="items.find(a=>a.id==='${it.id}').sel=this.checked;draw()"/></label>
-        ${it.stage==='failed'?`<span style="color:var(--err);font-weight:800">⚠ Timeout — Retry Free</span>`:D.renderCoverSVG({ typeId: it.type, title: it.title||'Missing Title', subtitle: it.subtitle, variant: st })}
+    const stageLbl = it.stage.replace('_',' ');
+    return `<article class="card ${it.stage==='needs_fix'||it.stage==='failed'?'t-err':'t-'+it.site}">
+      <div style="position:relative">
+        <label class="chk-corner" title="Select for 2-up compare"><input type="checkbox" ${it.sel?'checked':''} aria-label="Select ${D.esc(it.title||'card')}" onchange="items.find(a=>a.id==='${it.id}').sel=this.checked;draw()"/></label>
+        <button type="button" class="thumb ${it.stage==='rendering'?'shimmer':''}" onclick="openLb('${it.id}')" aria-label="Inspect ${D.esc(it.title||'card')}">
+          ${it.stage==='failed'?`<span style="color:var(--err);font-weight:600;display:inline-flex;align-items:center;gap:6px">${ico('alert', 16)} Timeout — retry free</span>`:D.renderCoverSVG({ typeId: it.type, title: it.title||'Missing Title', subtitle: it.subtitle, variant: st })}
+        </button>
       </div>
       <div class="cbody">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:5px">
-          <span class="badge ${it.stage==='approved'?'b-ok':it.stage==='needs_fix'||it.stage==='failed'||it.stage==='flagged'?'b-err':it.stage==='rendering'||it.stage==='needs_review'?'b-i':'b-warn'}">${it.stage.replace('_',' ')}</span>
-          <span style="font-size:10.5px;color:var(--muted);font-weight:700">${t.size}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span class="badge ${it.stage==='approved'?'b-ok':it.stage==='needs_fix'||it.stage==='failed'||it.stage==='flagged'?'b-err':it.stage==='rendering'||it.stage==='needs_review'?'b-i':'b-warn'}">${stageLbl}</span>
+          <span class="num" style="font-size:11px;color:var(--subtle);font-weight:600">${t.size}</span>
         </div>
-        <strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${D.esc(it.title||'Missing headline')}</strong>
-        <div style="font-size:11px;color:var(--muted)">${D.esc(st)}${it.ver===2?' · v2':''}${qa.subTruncated?' · ⚠ Long sub':''}</div>
-        ${it.issue?`<div style="font-size:11px;color:var(--err)">⚠ ${D.esc(it.issue)}</div>`:''}
-        <div style="display:flex;gap:5px;margin-top:auto;flex-wrap:wrap">
-          ${it.stage==='needs_fix'?`<button class="btn" style="min-height:29px;font-size:11px" onclick="fixOne('${it.id}')">Quick Fix</button>`:''}
-          ${it.stage==='failed'?`<button class="btn btn-i" style="min-height:29px;font-size:11px" onclick="retryOne('${it.id}')">↻ Retry (0 cr)</button>`:''}
-          ${it.stage==='needs_review'||it.stage==='flagged'?`<button class="btn" style="min-height:29px;font-size:11px" onclick="setStage('${it.id}','approved')">✓ Approve</button><button class="btn" style="min-height:29px;font-size:11px" onclick="setStage('${it.id}','flagged')">Flag</button>`:''}
-          <button class="btn" style="min-height:29px;font-size:11px" onclick="openLb('${it.id}')">Inspect</button>
+        <div class="c-title" title="${D.esc(it.title||'Missing headline')}">${D.esc(it.title||'Missing headline')}</div>
+        <div style="font-size:11.5px;color:var(--muted)">${D.esc(st)}${it.ver===2?' · v2':''}${qa.subTruncated?' · Long subtitle':''}</div>
+        ${it.issue?`<div style="font-size:11.5px;color:var(--err)">${D.esc(it.issue)}</div>`:''}
+        <div class="c-actions">
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            ${it.stage==='needs_fix'?`<button type="button" class="btn btn-sm" onclick="fixOne('${it.id}')">Quick fix</button>`:''}
+            ${it.stage==='failed'?`<button type="button" class="btn btn-sm btn-i" onclick="retryOne('${it.id}')">${ico('refresh', 11)} Retry (0 cr)</button>`:''}
+            ${it.stage==='needs_review'||it.stage==='flagged'?`<button type="button" class="btn btn-sm" onclick="setStage('${it.id}','approved')">${ico('check', 11)} Approve</button><button type="button" class="btn btn-sm" onclick="setStage('${it.id}','flagged')">Flag</button>`:''}
+          </div>
+          <button type="button" class="btn btn-sm" onclick="openLb('${it.id}')">Inspect</button>
         </div>
-      </div></div>`;
-  }).join('') : `<div style="padding:36px;text-align:center;color:var(--muted);grid-column:1/-1;background:#fff;border:1px dashed var(--bd);border-radius:12px">No cards in this filter.</div>`;
+      </div></article>`;
+  }).join('') : `<div style="padding:40px;text-align:center;color:var(--muted);grid-column:1/-1;background:#fff;border:1px dashed var(--bd2);border-radius:12px">No cards match this filter.</div>`;
 
-  document.getElementById('shelf').innerHTML = saved.map(b => `<div class="card" style="padding:13px"><span class="badge b-i" style="width:fit-content">${b.id}</span><strong style="margin:6px 0 3px">${D.esc(b.name)}</strong><span style="font-size:11.5px;color:var(--muted)">${b.date} · ${b.approved}/${b.count} approved · ${b.credits} cr</span></div>`).join('');
+  document.getElementById('shelf').innerHTML = saved.map(b => `<div class="shelf-card"><span class="badge b-i" style="width:fit-content">${b.id}</span><strong style="margin-top:4px">${D.esc(b.name)}</strong><span class="num" style="font-size:12px;color:var(--muted)">${b.date} · ${b.approved}/${b.count} approved · ${b.credits} cr</span></div>`).join('');
 }
 
 window.setStage = (id, st) => { const x = items.find(a=>a.id===id); x.stage = st; draw(); };
 window.applySiteLock = () => {
   const sid = document.getElementById('lockSite').value, st = document.getElementById('lockStyle').value;
   let n = 0; items.forEach(x => { if (x.site === sid && x.stage === 'ready') { x.style = st; x.overridden = false; n++; } });
-  draw(); toast(`Applied "${st}" to ${n} Ready ${sid} card(s)`);
+  draw(); toast(`Applied “${st}” to ${n} ${sid} card(s)`);
 };
 window.fixOne = id => {
   const x = items.find(a => a.id === id);
@@ -197,12 +282,12 @@ window.fixFlagged = () => {
   items.forEach(x => { if (x.stage==='needs_fix') { x.url=x.url.replace('htps://','https://'); if(!x.title)x.title=D.slugToTitle(x.url); x.stage='ready'; x.issue=''; x.status='valid'; } });
   draw(); toast('Fixed flagged cards & removed duplicate');
 };
-window.retryOne = id => { const x=items.find(a=>a.id===id); x.stage='needs_review'; draw(); toast('Retried timeout (0 cr) — ready for Review'); };
-window.retryAll = () => { items.forEach(x=>{if(x.stage==='failed')x.stage='needs_review'}); draw(); toast('Retried failed timeouts — moved to Needs Review'); };
+window.retryOne = id => { const x=items.find(a=>a.id===id); x.stage='needs_review'; draw(); toast('Retried timeout free — moved to Needs review'); };
+window.retryAll = () => { items.forEach(x=>{if(x.stage==='failed')x.stage='needs_review'}); draw(); toast('Retried failed timeouts — moved to Needs review'); };
 window.addMore = () => {
   const ls = document.getElementById('addTa').value.split('\n').map(x=>x.trim()).filter(Boolean);
   ls.forEach((u,i)=>{ const det=D.detectSiteAndType(u), ok=/^https?:\/\//.test(u); items.unshift({ id:'n'+Date.now()+i, url:u, title:ok?D.slugToTitle(u):'', subtitle:'', site:det.site, type:det.type, style:det.style, overridden:false, stage:ok?'ready':'needs_fix', status:ok?'valid':'error', issue:ok?'':'Invalid URL protocol', sel:false, ver:1 }); });
-  document.getElementById('addBg').classList.remove('show'); draw(); toast(`Added ${ls.length} cards`);
+  document.getElementById('addBg').classList.remove('show'); draw(); toast(`Added ${ls.length} card(s)`);
 };
 window.runVisualBatch = () => {
   const rdy = items.filter(x => x.stage === 'ready'); if (!rdy.length || credits < rdy.length*7) return;
@@ -213,7 +298,7 @@ window.runVisualBatch = () => {
       const fc = rdy.filter(x=>x.stage==='failed').length;
       if (fc) { credits += fc*7; spent -= fc*7; }
       saved.unshift({ id:'JOB-'+Math.floor(210+Math.random()*90), name:'Visual Batch Run', date:'Just now', count:rdy.length, approved:0, failed:fc, credits:cost-fc*7, sites:[...new Set(rdy.map(x=>D.sites.find(s=>s.id===x.site)?.short||x.site))] });
-      draw(); toast('Render complete! Review cards before approving (never auto-approved).'); return;
+      draw(); toast('Render complete — cards wait in Needs review'); return;
     }
     rdy[i].stage = i === 2 ? 'failed' : 'needs_review'; i++; draw();
   }, 190);
@@ -221,35 +306,43 @@ window.runVisualBatch = () => {
 window.openLb = id => {
   const it = items.find(a => a.id === id), t = D.coverTypes.find(c => c.id === it.type) || D.coverTypes[0];
   const st = it.ver===2 && it.altStyle ? it.altStyle : it.style;
-  document.getElementById('lbBody').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>${D.esc(it.title||'Needs Fix')}</strong><button class="btn" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
-    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px">
-      <div style="background:#F4F4F5;padding:10px;border-radius:10px">${D.renderCoverSVG({ typeId: it.type, title: it.title||'Missing', subtitle: it.subtitle, variant: st, notes: it.notes })}</div>
+  document.getElementById('lbBody').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><strong style="font-size:15px">${D.esc(it.title||'Needs fix')}</strong><button type="button" class="btn btn-sm" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
+    <div class="modal-grid">
+      <div style="background:#F4F4F5;padding:12px;border-radius:10px">${D.renderCoverSVG({ typeId: it.type, title: it.title||'Missing', subtitle: it.subtitle, variant: st, notes: it.notes })}</div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <input class="inp" value="${D.esc(it.title)}" onchange="items.find(a=>a.id==='${id}').title=this.value;openLb('${id}');draw()" placeholder="Headline"/>
-        <input class="inp" value="${D.esc(it.subtitle)}" onchange="items.find(a=>a.id==='${id}').subtitle=this.value;openLb('${id}');draw()" placeholder="Subtitle"/>
-        <select class="sel" onchange="items.find(a=>a.id==='${id}').style=this.value;items.find(a=>a.id==='${id}').ver=1;openLb('${id}');draw()">${t.variants.map(v=>`<option value="${D.esc(v.name)}" ${it.style===v.name?'selected':''}>${D.esc(v.name)}</option>`).join('')}</select>
-        <input class="inp" value="${D.esc(it.notes||'')}" onchange="items.find(a=>a.id==='${id}').notes=this.value;openLb('${id}')" placeholder="Art notes / ACCENT WORD: …"/>
-        <pre style="background:#FAF8F5;border:1px solid var(--bd);border-radius:7px;padding:8px;font-size:10.5px;white-space:pre-wrap;margin:0">${D.esc(D.buildPrompt({ typeId: it.type, title: it.title, subtitle: it.subtitle, variant: st, notes: it.notes }))}</pre>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn" onclick="genV2('${id}')">↻ Regen v2</button>
-          ${it.stage==='needs_review'||it.stage==='flagged'?`<button class="btn btn-i" onclick="setStage('${id}','approved');document.getElementById('lbBg').classList.remove('show')">✓ Approve</button>`:''}
+        <label style="font-size:11.5px;font-weight:600;color:var(--muted)">Headline<input class="inp" id="lbTitle" style="margin-top:3px" placeholder="Headline"/></label>
+        <label style="font-size:11.5px;font-weight:600;color:var(--muted)">Subtitle<input class="inp" id="lbSub" style="margin-top:3px" placeholder="Subtitle"/></label>
+        <label style="font-size:11.5px;font-weight:600;color:var(--muted)">Style<select class="sel" id="lbStyle" style="margin-top:3px">${t.variants.map(v=>`<option value="${D.esc(v.name)}" ${it.style===v.name?'selected':''}>${D.esc(v.name)}</option>`).join('')}</select></label>
+        <label style="font-size:11.5px;font-weight:600;color:var(--muted)">Art notes<input class="inp" id="lbNotes" style="margin-top:3px" placeholder="ACCENT WORD: …"/></label>
+        <pre class="mono-box" style="background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:9px;white-space:pre-wrap;margin:0">${D.esc(D.buildPrompt({ typeId: it.type, title: it.title, subtitle: it.subtitle, variant: st, notes: it.notes }))}</pre>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+          <button type="button" class="btn btn-sm" onclick="genV2('${id}')">${ico('refresh', 12)} Regen v2</button>
+          ${it.stage==='needs_review'||it.stage==='flagged'?`<button type="button" class="btn btn-sm btn-i" onclick="setStage('${id}','approved');document.getElementById('lbBg').classList.remove('show')">${ico('check', 12)} Approve</button>`:''}
         </div>
       </div></div>`;
+  document.getElementById('lbTitle').value = it.title || '';
+  document.getElementById('lbSub').value = it.subtitle || '';
+  document.getElementById('lbNotes').value = it.notes || '';
+  document.getElementById('lbTitle').onchange = e => { it.title = e.target.value; openLb(id); draw(); };
+  document.getElementById('lbSub').onchange = e => { it.subtitle = e.target.value; openLb(id); draw(); };
+  document.getElementById('lbNotes').onchange = e => { it.notes = e.target.value; openLb(id); };
+  document.getElementById('lbStyle').onchange = e => { it.style = e.target.value; it.ver = 1; openLb(id); draw(); };
   document.getElementById('lbBg').classList.add('show');
 };
 window.genV2 = id => { const x=items.find(a=>a.id===id), t=D.coverTypes.find(c=>c.id===x.type); const alts=t.variants.filter(v=>v.id!=='auto'&&v.name!==x.style); x.altStyle=alts[Math.floor(Math.random()*alts.length)]?.name||x.style; x.ver=2; openLb(id); draw(); toast('Generated v2 variation'); };
 window.compareSelected = () => {
   const [a, b] = items.filter(x => x.sel);
-  document.getElementById('lbBody').innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong>Side-by-Side Comparison</strong><button class="btn" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${[a,b].map(x=>`<div><div style="background:#F4F4F5;padding:8px;border-radius:9px">${D.renderCoverSVG({typeId:x.type,title:x.title,subtitle:x.subtitle,variant:x.ver===2&&x.altStyle?x.altStyle:x.style})}</div><strong style="display:block;margin-top:6px">${D.esc(x.title)}</strong><span style="font-size:11.5px;color:var(--muted)">${D.esc(x.style)}</span></div>`).join('')}</div>`;
+  document.getElementById('lbBody').innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:12px"><strong style="font-size:15px">Side-by-side comparison</strong><button type="button" class="btn btn-sm" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${[a,b].map(x=>`<div><div style="background:#F4F4F5;padding:9px;border-radius:9px;border:1px solid var(--bd)">${D.renderCoverSVG({typeId:x.type,title:x.title,subtitle:x.subtitle,variant:x.ver===2&&x.altStyle?x.altStyle:x.style})}</div><strong style="display:block;margin-top:7px">${D.esc(x.title)}</strong><span style="font-size:11.5px;color:var(--muted)">${D.esc(x.style)}</span></div>`).join('')}</div>`;
   document.getElementById('lbBg').classList.add('show');
 };
 window.openExport = () => {
   const ok = items.filter(x => x.stage === 'approved');
   const paths = ok.map(r => D.exportPath(r, 'png')).join('\n');
-  document.getElementById('lbBody').innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong>Export Approved Batch (${ok.length})</strong><button class="btn" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
-    <pre style="background:#FAF8F5;border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:12px">${D.esc(paths)}</pre>
-    <button class="btn btn-i" onclick="D.downloadSimulated('visual-batch-manifest.json',JSON.stringify({files:\`${paths}\`.split('\\n')},null,2),'application/json');toast('Exported manifest')">↓ Download Manifest (JSON)</button>`;
+  document.getElementById('lbBody').innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:12px"><strong style="font-size:15px">Export approved batch (${ok.length})</strong><button type="button" class="btn btn-sm" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
+    <pre class="mono-box" style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:12px">${D.esc(paths)}</pre>
+    <button type="button" class="btn btn-i" style="margin-top:12px" id="expJsonBtn">${ico('download', 13)} Download manifest (JSON)</button>`;
+  document.getElementById('expJsonBtn').onclick = () => { D.downloadSimulated('visual-batch-manifest.json', JSON.stringify({ files: paths.split('\n') }, null, 2), 'application/json'); toast('Manifest downloaded'); };
   document.getElementById('lbBg').classList.add('show');
 };
 syncLockStyles(); draw();

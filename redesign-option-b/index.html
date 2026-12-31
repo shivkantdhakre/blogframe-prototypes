@@ -3,178 +3,227 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Blogframe Redesign — Option B: Guided Workspace</title>
+<meta name="theme-color" content="#FAF7F2" id="metaTheme"/>
+<title>Blogframe — Option B: Guided Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23D94E22'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
 <style>
 :root{
-  --bg:#FAF7F2;--surface:#FFFFFF;--surface-2:#F3EFE7;--border:#E4DDD1;--border-strong:#CFC4B2;
-  --text:#1A1D24;--muted:#524C44;--subtle:#787066;--accent:#D94E22;--accent-dark:#B33D18;--accent-soft:#FDEEE8;
-  --ok:#047857;--ok-soft:#ECFDF5;--warn:#B45309;--warn-soft:#FEF3C7;--err:#B91C1C;--err-soft:#FEF2F2;--radius:14px;--shadow:0 6px 24px rgba(26,29,36,.06);
+  color-scheme:light;
+  --bg:#FAF7F2;--surface:#FFFFFF;--surface-2:#F3EFE7;--border:#E3DCD0;--border-strong:#CBC0AE;
+  --text:#1A1D24;--muted:#524B42;--subtle:#6E665C;
+  --accent:#C8461E;--accent-dark:#A73815;--accent-soft:#FDEEE8;--accent-ring:rgba(200,70,30,.24);
+  --ok:#047857;--ok-soft:#ECFDF5;--warn:#9A4B06;--warn-soft:#FEF3C7;--err:#B91C1C;--err-soft:#FEF2F2;
+  --radius:14px;--radius-sm:9px;--shadow:0 4px 20px rgba(26,29,36,.055);
+  --serif:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 html[data-theme="dark"]{
-  --bg:#141210;--surface:#1D1A17;--surface-2:#27231E;--border:#38322B;--border-strong:#4B4339;
-  --text:#F5F0E8;--muted:#D1C9BC;--subtle:#9C9386;--accent:#F47C52;--accent-dark:#F99672;--accent-soft:rgba(244,124,82,.15);
-  --ok:#34D399;--ok-soft:rgba(52,211,153,.12);--warn:#FBBF24;--warn-soft:rgba(251,191,36,.15);--err:#F87171;--err-soft:rgba(248,113,113,.15);--shadow:0 8px 32px rgba(0,0,0,.4);
+  color-scheme:dark;
+  --bg:#141210;--surface:#1C1916;--surface-2:#25211C;--border:#363029;--border-strong:#4B4238;
+  --text:#F5F0E8;--muted:#D1C9BC;--subtle:#A49A8D;
+  --accent:#F47C52;--accent-dark:#F99672;--accent-soft:rgba(244,124,82,.15);--accent-ring:rgba(244,124,82,.32);
+  --ok:#34D399;--ok-soft:rgba(52,211,153,.13);--warn:#FBBF24;--warn-soft:rgba(251,191,36,.15);--err:#F87171;--err-soft:rgba(248,113,113,.15);
+  --shadow:0 8px 28px rgba(0,0,0,.38);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;padding-bottom:84px}
-h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.015em}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+html{scroll-padding-top:76px;scroll-padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;padding-bottom:88px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:600;letter-spacing:-.018em;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+select,select option{background-color:var(--surface);color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{left:12px}
+.bf-ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
 
-.topnav{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;color:inherit;text-decoration:none}
-.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:Georgia,serif}
-.opt-tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
-.h-nav{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;overflow-x:auto}
-.h-btn,.h-link{border:0;background:transparent;padding:7px 13px;border-radius:7px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
-.h-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.topnav{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--border);padding:8px 24px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:17px}
+.opt-tag{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.h-nav{display:flex;gap:3px;background:var(--surface-2);padding:4px;border-radius:10px;overflow-x:auto;max-width:100%}
+.h-btn,.h-link{border:0;background:transparent;padding:7px 13px;border-radius:7px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:background-color .14s ease,color .14s ease}
+.h-btn:hover,.h-link:hover{color:var(--text)}
+.h-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .nav-right{display:flex;align-items:center;gap:8px}
-.pill{padding:5px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-weight:700;font-size:12.5px;white-space:nowrap}
-.container{max-width:1100px;margin:0 auto;padding:24px 20px}
-.screen{display:none}.screen.active{display:block}
-.hero{text-align:center;max-width:680px;margin:0 auto 20px}
-.hero h1{margin:0 0 6px;font-size:32px}.hero p{margin:0;color:var(--muted)}
-.wizard-bar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
-.wstep{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--subtle)}
-.wstep .num{width:22px;height:22px;border-radius:50%;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
-.wstep.active{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
-.wstep.active .num{background:var(--accent);color:#fff}
-.wstep.done .num{background:var(--ok);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-weight:600;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.container{max-width:1100px;margin:0 auto;padding:28px 20px}
+.screen{display:none}.screen.active{display:block}
+.hero{text-align:center;max-width:600px;margin:0 auto 22px}
+.hero h1{margin:0 0 8px;font-size:clamp(28px,3.2vw,34px);text-wrap:balance}
+.hero p{margin:0;color:var(--muted);font-size:14.5px}
+.hero.left{text-align:left;max-width:none;margin-bottom:18px}
+.wizard-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.wstep{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);padding:7px 13px;border-radius:999px;font-weight:600;font-size:13px;color:var(--subtle);transition:border-color .14s ease,color .14s ease,background-color .14s ease}
+.wstep:hover{border-color:var(--border-strong);color:var(--text)}
+.wstep .step-num{width:21px;height:21px;border-radius:50%;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.wstep.active{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
+.wstep.active .step-num{background:var(--accent);color:#fff}
+.wstep.done .step-num{background:var(--ok);color:#fff}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
 .w-pane{display:none}.w-pane.active{display:block}
-.field{margin-bottom:15px}
-.field label{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12.5px;margin-bottom:5px}
-.input,.textarea,.select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);outline:none}
-.input:focus,.textarea:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn{min-height:40px;padding:0 15px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
-.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}.btn-accent:hover{background:var(--accent-dark)}
-.btn-sm{min-height:32px;padding:0 11px;font-size:12px}
+.w-pane h2{margin:0 0 6px;font-size:21px}
+.pane-sub{color:var(--muted);margin:0 0 18px;font-size:13.5px}
+.field{margin-bottom:16px}
+.field-label{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:12.5px;color:var(--text);margin-bottom:6px}
+.label-opt{font-weight:400;color:var(--subtle)}
+.input,.textarea,.select{width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);font-size:13.5px;min-height:40px;transition:border-color .14s ease,box-shadow .14s ease}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);outline:none}
+.textarea{resize:vertical;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{min-height:38px;padding:0 14px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex-shrink:0;transition:background-color .14s ease,border-color .14s ease}
+.btn:hover:not(:disabled){background:var(--surface-2)}
+.btn:disabled{opacity:.48;cursor:not-allowed}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-accent:hover:not(:disabled){background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn-sm{min-height:32px;padding:0 11px;font-size:12px;border-radius:8px}
 .btn.active-filter{background:var(--accent);border-color:var(--accent);color:#fff}
 
-.site-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
-.site-card{border:2px solid var(--border);border-radius:12px;padding:8px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:5px}
-.site-card.active{border-color:var(--accent);background:var(--accent-soft)}
-.thumb-well{aspect-ratio:3/2;background:#F1F5F9;border-radius:7px;overflow:hidden;border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.site-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.site-card{border:1px solid var(--border);border-radius:12px;padding:9px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:6px;transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease}
+.site-card:hover{border-color:var(--border-strong)}
+.site-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.thumb-well{aspect-ratio:3/2;background:#F1F5F9;border-radius:7px;overflow:hidden;border:1px solid var(--border);display:block}
 .thumb-well img,.thumb-well svg{width:100%;height:100%;object-fit:contain;display:block}
-.site-card strong{font-size:12.5px}.site-card span{font-size:11px;color:var(--muted);line-height:1.25}
+.site-card strong{font-size:13px;line-height:1.25}.site-card span{font-size:11.5px;color:var(--muted);line-height:1.35}
 
 .format-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.fmt-row{border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;text-align:left;background:var(--surface);display:grid;grid-template-columns:88px 1fr auto;gap:10px;align-items:center}
-.fmt-row.active{border-color:var(--accent);background:var(--accent-soft)}
+.fmt-row{border:1px solid var(--border);border-radius:10px;padding:9px 11px;text-align:left;background:var(--surface);display:grid;grid-template-columns:88px 1fr auto;gap:12px;align-items:center;transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease}
+.fmt-row:hover{border-color:var(--border-strong)}
+.fmt-row.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 
-.two-col{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
-.var-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.v-card{border:1.5px solid var(--border);border-radius:10px;padding:6px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:4px}
-.v-card.active{border-color:var(--accent);background:var(--accent-soft)}
-.pose-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.pose-card{border:1.5px solid var(--border);border-radius:9px;padding:5px;background:var(--surface);text-align:center;font-size:10.5px;font-weight:700}
-.pose-card.active{border-color:var(--accent);background:var(--accent-soft)}
-.pose-card svg{height:54px;display:block;margin:0 auto 3px}
+.two-col{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}
+.var-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.v-card{border:1px solid var(--border);border-radius:10px;padding:7px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:5px;transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease}
+.v-card:hover{border-color:var(--border-strong)}
+.v-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.pose-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pose-card{border:1px solid var(--border);border-radius:9px;padding:6px;background:var(--surface);text-align:center;font-size:11px;font-weight:600;transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease}
+.pose-card:hover{border-color:var(--border-strong)}
+.pose-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.pose-card svg{height:52px;display:block;margin:0 auto 4px}
 
 .preview-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px}
-.qa-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
-.qa-item{padding:8px 10px;border-radius:8px;display:flex;align-items:center;gap:8px;font-weight:600}
+.preview-svg-wrap{background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.qa-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.qa-item{border-radius:8px;font-weight:500}
+.qa-item label{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer}
 .qa-item.ok{background:var(--ok-soft);color:var(--ok)}.qa-item.warn{background:var(--warn-soft);color:var(--warn)}.qa-item.err{background:var(--err-soft);color:var(--err)}
 
-.theme-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
-.th-card{border:1.5px solid var(--border);border-radius:9px;padding:5px;background:var(--surface);text-align:center;font-size:11px;font-weight:700}
-.th-card.active{border-color:var(--accent);background:var(--accent-soft)}
-.th-card svg{height:40px;display:block;margin-bottom:3px;border-radius:4px}
+.theme-row{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:16px}
+.th-card{border:1px solid var(--border);border-radius:9px;padding:6px;background:var(--surface);text-align:center;font-size:11.5px;font-weight:600;transition:border-color .14s ease,background-color .14s ease}
+.th-card:hover{border-color:var(--border-strong)}
+.th-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.th-card svg{height:40px;display:block;margin-bottom:4px;border-radius:4px}
 
 .table-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}
-th{font-size:11px;text-transform:uppercase;color:var(--subtle);background:var(--surface-2)}
-.arch-thumb{width:128px;height:86px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--border)}
-.folder-btn{width:100%;border:0;background:var(--surface-2);padding:12px 14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;text-align:left}
+th,td{padding:10px 11px;border-bottom:1px solid var(--border);text-align:left;font-size:13px;vertical-align:middle}
+th{font-size:11.5px;font-weight:600;color:var(--subtle);background:var(--surface-2)}
+.arch-thumb{width:124px;height:82px;object-fit:contain;background:#fff;padding:3px;border-radius:6px;border:1px solid var(--border);display:block}
+.folder-btn{width:100%;border:0;background:var(--surface-2);padding:12px 14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-weight:600;text-align:left;font-size:13.5px;transition:background-color .14s ease}
+.folder-btn:hover{background:var(--border)}
 
-.tl{border-left:2px solid var(--accent);padding-left:20px;margin-left:8px;display:flex;flex-direction:column;gap:14px}
-.tl-item{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
-.tl-item::before{content:"";position:absolute;left:-27px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--surface-2);color:var(--muted)}
+.tl{border-left:2px solid var(--accent);padding-left:22px;margin-left:8px;display:flex;flex-direction:column;gap:14px}
+.tl-item{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px}
+.tl-item::before{content:"";position:absolute;left:-29px;top:22px;width:11px;height:11px;border-radius:50%;background:var(--accent);border:2.5px solid var(--bg)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--surface-2);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .badge.new{background:var(--accent-soft);color:var(--accent)}.badge.fixed{background:var(--ok-soft);color:var(--ok)}.badge.warn{background:var(--warn-soft);color:var(--warn)}
-.sticky-foot{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--surface);border-top:1px solid var(--border);padding:11px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.empty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed var(--border-strong);border-radius:10px}
-.toast{position:fixed;bottom:78px;right:22px;background:#1A1D24;color:#fff;padding:10px 15px;border-radius:9px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:80}
-.toast.show{opacity:1}
+.mono-box{font-family:var(--mono);font-size:12px;line-height:1.5}
 
-@media(max-width:960px){.site-grid{grid-template-columns:repeat(2,1fr)}.theme-row{grid-template-columns:repeat(2,1fr)}.two-col,.format-list{grid-template-columns:1fr}.pose-grid{grid-template-columns:repeat(2,1fr)}}
+.sticky-foot{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--surface);border-top:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1.5px dashed var(--border-strong);border-radius:10px;background:var(--surface-2)}
+.toast{position:fixed;bottom:78px;right:22px;background:#1A1D24;color:#FAF7F2;padding:10px 15px;border-radius:9px;font-weight:500;font-size:13px;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;pointer-events:none;z-index:80}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:980px){.site-grid{grid-template-columns:repeat(2,1fr)}.theme-row{grid-template-columns:repeat(2,1fr)}.two-col,.format-list{grid-template-columns:1fr}.pose-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.topnav{padding:10px 14px}.opt-tag{display:none}.container{padding:18px 14px}.card{padding:16px}.sticky-foot{padding:10px 14px}#wFootInfo{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to content</a>
 <header class="topnav">
-  <a class="brand" href="../index.html"><span class="brand-mark">B</span><span>Blogframe</span><span class="opt-tag">Option B · Guided</span></a>
-  <nav class="h-nav" aria-label="Primary">
-    <button class="h-btn active" data-sc="single">Create Cover</button>
-    <button class="h-btn" data-sc="sections">Section Art</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">B</span><span>Blogframe</span><span class="opt-tag">Option B · Guided</span></a>
+  <nav class="h-nav" aria-label="Primary navigation">
+    <button class="h-btn active" data-sc="single">Create cover</button>
+    <button class="h-btn" data-sc="sections">Section art</button>
     <button class="h-btn" data-sc="library">Archive</button>
     <button class="h-btn" data-sc="changelog">Releases</button>
-    <a class="h-link" href="../bulk-option-a/index.html">Bulk ↗</a>
+    <a class="h-link" href="../bulk-option-a/index.html" id="bulkNavLink">Bulk</a>
   </nav>
   <div class="nav-right">
-    <span class="pill" id="crPill">🪙 448 cr</span>
-    <button class="btn btn-sm" id="themeToggle" aria-label="Toggle light or dark theme" aria-pressed="false">🌙 Dark</button>
+    <span class="pill" id="crPill" role="status" aria-atomic="true"></span>
+    <button class="btn btn-sm" id="themeToggle" aria-label="Toggle light or dark theme" aria-pressed="false"></button>
   </div>
 </header>
 
-<main class="container">
+<main class="container" id="mainContent">
   <section class="screen active" id="sc-single">
     <div class="hero">
-      <h1 class="serif">Create a cover, one guided decision at a time.</h1>
-      <p>Start with the publication, pick layouts visually, and clear a real pre-flight QA check before downloading.</p>
+      <h1 class="serif">Create a cover, step by step.</h1>
+      <p>Pick your publication first, choose a layout visually, and review fit before downloading.</p>
     </div>
-    <div class="wizard-bar" id="wizBar"></div>
+    <div class="wizard-bar" id="wizBar" role="navigation" aria-label="Wizard steps"></div>
 
     <div class="card">
       <div class="w-pane active" id="wp-0">
-        <h2 class="serif" style="margin-top:0">1. Start from a blog link or headline</h2>
+        <h2>Start from a link or headline</h2>
+        <p class="pane-sub">Paste a live blog URL to pre-fill copy, or write the headline directly.</p>
         <div class="field">
-          <label for="wUrl">Live blog URL (optional)</label>
-          <div class="row" style="flex-wrap:nowrap"><input class="input" id="wUrl" placeholder="https://www.scaler.com/blog/…"/><button class="btn" id="wAuto">Auto-fill</button></div>
-          <div class="row" style="margin-top:8px">
+          <label class="field-label" for="wUrl"><span>Live blog URL <span class="label-opt">(optional)</span></span></label>
+          <div class="row" style="flex-wrap:nowrap"><input class="input" id="wUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://www.scaler.com/blog/…"/><button class="btn" id="wAuto">Auto-fill</button></div>
+          <div class="row" style="margin-top:9px">
             <button class="btn btn-sm" onclick="fillPreset('https://www.scaler.com/blog/sre-roadmap-how-to-become-a-site-reliability-engineer/','SRE Roadmap 2026','Skills, Tools & Reliability','scaler_blog','roadmap')">Scaler Blog</button>
             <button class="btn btn-sm" onclick="fillPreset('https://www.scaler.com/topics/edr-vs-xdr/','EDR vs XDR Explained','Key Differences & Use Cases','scaler_topics','concept_card')">Scaler Topics</button>
             <button class="btn btn-sm" onclick="fillPreset('https://www.interviewbit.com/varsity/blog/vibe-coding-for-product-managers/','Vibe Coding for Product Managers','Build Prototypes Without Engineers','varsity','varsity_banner')">Varsity</button>
             <button class="btn btn-sm" onclick="fillPreset('https://www.appliedroots.com/blog/agentic-ai/','Agentic AI Systems','Engineering Guide','applied_roots','applied_roots')">Applied Roots</button>
           </div>
-          <div id="wUrlErr" style="color:var(--err);font-size:12.5px;margin-top:5px"></div>
+          <div id="wUrlErr" style="color:var(--err);font-size:12.5px;margin-top:6px" role="alert"></div>
         </div>
         <div class="two-col">
-          <div class="field"><label for="wTitle">Headline on cover *</label><input class="input" id="wTitle" value="Vibe Coding for Product Managers"/></div>
-          <div class="field"><label for="wSub">Subtitle (optional)</label><input class="input" id="wSub" value="Build Prototypes Without Engineers"/></div>
+          <div class="field"><label class="field-label" for="wTitle">Headline on cover</label><input class="input" id="wTitle" autocomplete="off" value="Vibe Coding for Product Managers" placeholder="e.g. SRE Roadmap 2026…"/></div>
+          <div class="field"><label class="field-label" for="wSub"><span>Subtitle <span class="label-opt">(optional)</span></span></label><input class="input" id="wSub" autocomplete="off" value="Build Prototypes Without Engineers" placeholder="Short supporting line…"/></div>
         </div>
-        <div class="field"><label for="wNotes">Art-direction notes (optional)</label><input class="input" id="wNotes" placeholder="e.g. hoodie, prop tweak, or ACCENT WORD: Agentic"/></div>
+        <div class="field" style="margin-bottom:0"><label class="field-label" for="wNotes"><span>Art-direction notes <span class="label-opt">(optional)</span></span></label><input class="input" id="wNotes" autocomplete="off" placeholder="Mood, props, or “ACCENT WORD: Agentic”…"/></div>
       </div>
 
       <div class="w-pane" id="wp-1">
-        <h2 class="serif" style="margin-top:0">2. Where will this cover go live?</h2>
-        <p style="color:var(--muted);margin-top:-8px">All 5 destinations shown upfront so editors never hunt inside the wrong site bucket.</p>
+        <h2>Where will this cover live?</h2>
+        <p class="pane-sub">Choose a publication to load its exact dimensions and formats.</p>
         <div class="site-grid" id="wSiteGrid"></div>
-        <h3 class="serif" style="margin:8px 0 10px">Formats for <span id="wSelSiteName">Varsity</span></h3>
+        <h3 style="margin:6px 0 12px;font-size:17px">Formats for <span id="wSelSiteName">Varsity</span></h3>
         <div class="format-list" id="wFormatList"></div>
       </div>
 
       <div class="w-pane" id="wp-2">
-        <h2 class="serif" style="margin-top:0">3. Pick a look visually &amp; refine copy</h2>
+        <h2>Pick a look and refine copy</h2>
+        <p class="pane-sub">Preview changes live before spending credits on a simulated render.</p>
         <div class="two-col">
           <div>
-            <div class="field"><label>Visual Style Variants</label><div class="var-grid" id="wVarGrid"></div></div>
-            <div class="field" id="wPoseWrap"><label>Character Pose</label><div class="pose-grid" id="wPoseGrid"></div></div>
-            <div class="field">
-              <label for="wPrompt">Editable Prompt <span style="font-weight:500"><input type="checkbox" id="wLock"/> Lock edits</span></label>
-              <textarea class="textarea" id="wPrompt" style="min-height:110px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
+            <div class="field"><div class="field-label">Style variants</div><div class="var-grid" id="wVarGrid"></div></div>
+            <div class="field" id="wPoseWrap"><div class="field-label">Character pose</div><div class="pose-grid" id="wPoseGrid"></div></div>
+            <div class="field" style="margin-bottom:0">
+              <div class="field-label">
+                <label for="wPrompt">Prompt</label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--muted);cursor:pointer"><input type="checkbox" id="wLock"/> Lock edits</label>
+              </div>
+              <textarea class="textarea mono-box" id="wPrompt" style="min-height:118px"></textarea>
             </div>
           </div>
           <div>
             <div class="preview-box">
-              <div id="wLiveSvg"></div>
-              <div class="row" style="justify-content:space-between;margin-top:8px"><span class="badge">Simulated Artboard</span><button class="btn btn-sm" id="wPinBtn">Pin to Compare</button></div>
+              <div class="preview-svg-wrap" id="wLiveSvg"></div>
+              <div class="row" style="justify-content:space-between;margin-top:10px"><span class="badge">Live preview · Simulated</span><button class="btn btn-sm" id="wPinBtn"></button></div>
             </div>
-            <div id="wQuickCopy" style="margin-top:12px;display:grid;gap:8px">
-              <input class="input" id="wTitle2" aria-label="Adjust headline while previewing" placeholder="Tweak headline live…"/>
-              <input class="input" id="wSub2" aria-label="Adjust subtitle while previewing" placeholder="Tweak subtitle live…"/>
+            <div style="margin-top:14px;display:grid;gap:10px">
+              <div><label class="field-label" for="wTitle2">Headline</label><input class="input" id="wTitle2" placeholder="Adjust headline live…"/></div>
+              <div><label class="field-label" for="wSub2">Subtitle</label><input class="input" id="wSub2" placeholder="Adjust subtitle live…"/></div>
             </div>
             <div id="wCmpBox" style="display:none;margin-top:12px" class="preview-box"></div>
           </div>
@@ -182,16 +231,22 @@ th{font-size:11px;text-transform:uppercase;color:var(--subtle);background:var(--
       </div>
 
       <div class="w-pane" id="wp-3">
-        <h2 class="serif" style="margin-top:0">4. Simulated Output &amp; Live Pre-Flight QA</h2>
+        <h2>Review output and pre-flight QA</h2>
+        <p class="pane-sub">Confirm each automated check before exporting.</p>
         <div class="two-col">
-          <div class="preview-box"><div id="wOutBox"></div><div style="margin-top:10px;max-width:240px" id="wOutSmall"></div></div>
+          <div class="preview-box">
+            <div class="preview-svg-wrap" id="wOutBox"></div>
+            <div style="margin-top:12px;max-width:240px">
+              <div style="font-size:11.5px;color:var(--subtle);margin-bottom:5px;font-weight:500">Feed check · 240px wide</div>
+              <div class="preview-svg-wrap" id="wOutSmall"></div>
+            </div>
+          </div>
           <div>
-            <p style="margin-top:0;color:var(--muted)">Automated checks based on your actual copy and format (tick each item to sign off before export):</p>
-            <ul class="qa-list" id="wQaList"></ul>
-            <div class="row" style="margin-top:16px">
-              <button class="btn btn-accent" id="wDlBtn">↓ Download Mockup (SVG)</button>
+            <ul class="qa-list" id="wQaList" style="margin-top:0"></ul>
+            <div class="row" style="margin-top:18px">
+              <button class="btn btn-accent" id="wDlBtn"></button>
               <button class="btn" id="wSaveBtn">Save to Archive</button>
-              <button class="btn" onclick="resetWizard()">↺ New Cover</button>
+              <button class="btn" id="wResetBtn"></button>
             </div>
           </div>
         </div>
@@ -199,28 +254,28 @@ th{font-size:11px;text-transform:uppercase;color:var(--subtle);background:var(--
     </div>
   </section>
 
-  <!-- SECTION ART (True 2-Step Wizard) -->
+  <!-- SECTION ART -->
   <section class="screen" id="sc-sections">
     <div class="hero">
-      <h1 class="serif">Section illustrations in one cohesive visual family.</h1>
-      <p>Step 1: Paste URL or draft body → Step 2: Review captions, pick a visual theme, and generate.</p>
+      <h1 class="serif">Section art in one visual family.</h1>
+      <p>Import a URL or draft, review captions, pick a theme, and render together.</p>
     </div>
     <div class="card">
-      <div class="row" style="margin-bottom:12px">
-        <button class="btn btn-sm active-filter" id="bsStep1Btn">1. Source</button>
-        <button class="btn btn-sm" id="bsStep2Btn">2. Captions &amp; Theme</button>
+      <div class="row" style="margin-bottom:16px">
+        <button class="btn btn-sm active-filter" id="bsStep1Btn">Source</button>
+        <button class="btn btn-sm" id="bsStep2Btn">Captions &amp; theme</button>
       </div>
       <div id="bsPane1">
-        <div class="field"><label for="bsUrl">Live Blog URL</label><input class="input" id="bsUrl" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/></div>
-        <div class="field"><label for="bsBody">Or paste unpublished draft body</label><textarea class="textarea" id="bsBody" rows="4" placeholder="Paste headings + key paragraphs…"></textarea></div>
-        <button class="btn btn-accent" onclick="showBs(2);toast('Extracted 5 sections (simulated)')">Extract Sections →</button>
+        <div class="field"><label class="field-label" for="bsUrl">Live blog URL</label><input class="input" id="bsUrl" type="url" autocomplete="off" spellcheck="false" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/></div>
+        <div class="field"><label class="field-label" for="bsBody"><span>Draft body <span class="label-opt">(for unpublished articles)</span></span></label><textarea class="textarea" id="bsBody" rows="4" placeholder="Paste headings and key paragraphs…"></textarea></div>
+        <button class="btn btn-accent" id="bsExtractBtn">Extract sections</button>
       </div>
       <div id="bsPane2" style="display:none">
         <div class="theme-row" id="bsThemes"></div>
         <div class="table-scroll"><table id="bsTbl"></table></div>
-        <div class="row" style="justify-content:space-between;margin-top:14px">
-          <label style="font-weight:600;display:flex;align-items:center;gap:7px"><input type="checkbox" id="bsOv" checked onchange="drawBSecs()"/> Include Overview Graph (+7 cr)</label>
-          <button class="btn btn-accent" id="bSecRun">Generate Selected</button>
+        <div class="row" style="justify-content:space-between;margin-top:16px">
+          <label style="font-weight:500;display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="bsOv" checked onchange="drawBSecs()"/> Include overview graph (+7 cr)</label>
+          <button class="btn btn-accent" id="bSecRun">Generate selected</button>
         </div>
         <div id="bSecOut" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px"></div>
       </div>
@@ -229,25 +284,25 @@ th{font-size:11px;text-transform:uppercase;color:var(--subtle);background:var(--
 
   <!-- ARCHIVE -->
   <section class="screen" id="sc-library">
-    <div class="hero" style="text-align:left;max-width:none;margin-bottom:14px">
+    <div class="hero left">
       <h1 class="serif">Generations Archive</h1>
-      <p>Collapsible blog folders with larger visual review thumbnails, bulk selection, and export manifests.</p>
+      <p>Collapsible blog folders with uncropped artwork and spec downloads.</p>
     </div>
-    <div class="row" style="margin-bottom:14px;justify-content:space-between">
-      <div class="row"><input class="input" id="bLibQ" placeholder="Search blogs, titles, variants…" style="max-width:290px"/><span class="pill" id="bLibStats"></span></div>
-      <button class="btn btn-sm" id="bZipSel">↓ Export Selected Manifest</button>
+    <div class="row" style="margin-bottom:16px;justify-content:space-between">
+      <div class="row"><input class="input" id="bLibQ" aria-label="Search archive" placeholder="Search blogs, titles, variants…" style="max-width:290px"/><span class="pill" id="bLibStats"></span></div>
+      <button class="btn btn-sm" id="bZipSel"></button>
     </div>
     <div id="bLibFolders"></div>
   </section>
 
   <!-- RELEASES -->
   <section class="screen" id="sc-changelog">
-    <div class="hero" style="text-align:left;max-width:none;margin-bottom:14px">
+    <div class="hero left">
       <h1 class="serif">Product Changelog</h1>
-      <p>Chronological release notes from June to October 2026.</p>
+      <p>Release notes from June to October 2026.</p>
     </div>
-    <div class="row" style="margin-bottom:14px">
-      <input class="input" id="clQ" placeholder="Search releases…" style="max-width:240px"/>
+    <div class="row" style="margin-bottom:16px">
+      <input class="input" id="clQ" aria-label="Search releases" placeholder="Search releases…" style="max-width:240px"/>
       <div class="row" id="clFilters"></div>
     </div>
     <div class="tl" id="bCl"></div>
@@ -255,20 +310,39 @@ th{font-size:11px;text-transform:uppercase;color:var(--subtle);background:var(--
 </main>
 
 <div class="sticky-foot" id="stickyFoot">
-  <button class="btn" id="wBackBtn">← Back</button>
-  <span style="font-weight:700;color:var(--muted)" id="wFootInfo">Step 1 of 4 · Free preview until Generate</span>
-  <button class="btn btn-accent" id="wNextBtn">Continue →</button>
+  <button class="btn" id="wBackBtn"></button>
+  <span style="font-weight:500;font-size:13px;color:var(--muted)" id="wFootInfo"></span>
+  <button class="btn btn-accent" id="wNextBtn"></button>
 </div>
-<div class="toast" id="bToast"></div>
+<div class="toast" id="bToast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="../shared_data.js"></script>
 <script>
 const D = window.BF_DATA;
+const ico = D.icon.bind(D);
 let credits = D.user.credits, step = 0, selSite = 'varsity', selType = 'varsity_banner', selVar = 'auto', selPose = 'Pointing at panel', generated = false, pinnedSvg = null;
 let bTheme = 'brand_vector', clTag = 'all';
 const archive = JSON.parse(JSON.stringify(D.myGenerations));
 const bSecs = JSON.parse(JSON.stringify(D.sampleSections));
-const labels = ['Source Copy','Destination','Style & Prompt','Output & QA'];
+const labels = ['Source copy','Destination','Style & prompt','Output & QA'];
+
+document.getElementById('bulkNavLink').innerHTML = `Bulk ${ico('arrowUpRight', 13)}`;
+document.getElementById('wPinBtn').innerHTML = `${ico('pin', 13)} Pin to compare`;
+document.getElementById('wDlBtn').innerHTML = `${ico('download', 14)} Download SVG`;
+document.getElementById('wResetBtn').innerHTML = `${ico('refresh', 14)} New cover`;
+document.getElementById('wBackBtn').innerHTML = `${ico('arrowLeft', 14)} Back`;
+document.getElementById('bZipSel').innerHTML = `${ico('download', 13)} Export selected`;
+document.getElementById('bsExtractBtn').innerHTML = `Extract sections ${ico('arrowRight', 14)}`;
+function syncCr() { document.getElementById('crPill').innerHTML = `${ico('coins', 13)} <span>${credits}</span> cr`; }
+function syncTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const btn = document.getElementById('themeToggle');
+  btn.innerHTML = `${ico(dark ? 'sun' : 'moon', 13)} ${dark ? 'Light' : 'Dark'}`;
+  btn.setAttribute('aria-pressed', String(dark));
+  document.getElementById('metaTheme').setAttribute('content', dark ? '#141210' : '#FAF7F2');
+}
+syncCr(); syncTheme();
+
 const toast = m => { const t = document.getElementById('bToast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); };
 
 document.querySelectorAll('.h-btn').forEach(b => b.onclick = () => {
@@ -278,13 +352,13 @@ document.querySelectorAll('.h-btn').forEach(b => b.onclick = () => {
   document.getElementById('stickyFoot').style.display = b.dataset.sc === 'single' ? 'flex' : 'none';
 });
 document.getElementById('themeToggle').onclick = () => {
-  const h = document.documentElement, n = h.dataset.theme === 'dark' ? 'light' : 'dark';
-  h.dataset.theme = n; document.getElementById('themeToggle').textContent = n === 'dark' ? '☀️ Light' : '🌙 Dark';
-  document.getElementById('themeToggle').setAttribute('aria-pressed', String(n === 'dark'));
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  syncTheme();
 };
 
+function currentTypeObj() { return D.coverTypes.find(x => x.id === selType) || D.coverTypes[0]; }
 function getOpts() {
-  const t = D.coverTypes.find(x => x.id === selType) || D.coverTypes[0];
+  const t = currentTypeObj();
   const v = t.variants.find(x => x.id === selVar) || t.variants[0];
   return { typeId: t.id, title: document.getElementById('wTitle').value, subtitle: document.getElementById('wSub').value, variantId: v.id, variant: v.name, pose: v.hasChar ? selPose : '', notes: document.getElementById('wNotes').value };
 }
@@ -293,27 +367,28 @@ function getSvg() { return D.renderCoverSVG(getOpts()); }
 function setStep(n) {
   step = Math.max(0, Math.min(3, n));
   document.querySelectorAll('.w-pane').forEach((p, i) => p.classList.toggle('active', i === step));
-  document.getElementById('wizBar').innerHTML = labels.map((l, i) => `<button class="wstep ${i===step?'active':i<step?'done':''}" onclick="setStep(${i})"><span class="num">${i<step?'✓':i+1}</span>${l}</button>`).join('');
+  document.getElementById('wizBar').innerHTML = labels.map((l, i) => `<button type="button" class="wstep ${i===step?'active':i<step?'done':''}" ${i===step?'aria-current="step"':''} onclick="setStep(${i})"><span class="step-num">${i<step?ico('check', 12):i+1}</span>${l}</button>`).join('');
   document.getElementById('wBackBtn').disabled = step === 0;
   const nxt = document.getElementById('wNextBtn');
-  if (step === 2) { nxt.textContent = '⚡ Generate Cover (~7 cr)'; document.getElementById('wFootInfo').textContent = 'Step 3 of 4 · Free preview until Generate'; }
-  else if (step === 3) { nxt.textContent = '↺ Create Another Cover'; document.getElementById('wFootInfo').textContent = generated ? 'Simulated cover rendered · 7 cr deducted' : 'Preview only (click Generate on Step 3 to deduct credits)'; }
-  else { nxt.textContent = 'Continue to ' + labels[step + 1] + ' →'; document.getElementById('wFootInfo').textContent = `Step ${step + 1} of 4 · Free preview until Generate`; }
+  if (step === 2) { nxt.innerHTML = `${ico('bolt', 14)} Generate cover (7 cr)`; document.getElementById('wFootInfo').textContent = 'Step 3 of 4 · Free preview until Generate'; }
+  else if (step === 3) { nxt.innerHTML = `${ico('refresh', 14)} Create another`; document.getElementById('wFootInfo').textContent = generated ? 'Simulated render complete · 7 cr deducted' : 'Preview only'; }
+  else { nxt.innerHTML = `Continue to ${labels[step + 1]} ${ico('arrowRight', 14)}`; document.getElementById('wFootInfo').textContent = `Step ${step + 1} of 4 · Free preview`; }
   if (step === 1) renderSites();
   if (step === 2) renderStyleStep();
   if (step === 3) renderOutputQA();
 }
 function resetWizard() {
   generated = false; pinnedSvg = null; document.getElementById('wCmpBox').style.display = 'none';
-  document.getElementById('wUrl').value = ''; document.getElementById('wTitle').value = ''; document.getElementById('wSub').value = ''; document.getElementById('wNotes').value = '';
-  setStep(0); toast('Started fresh cover');
+  ['wUrl','wTitle','wSub','wNotes'].forEach(id => document.getElementById(id).value = '');
+  setStep(0); toast('Started a new cover');
 }
 document.getElementById('wBackBtn').onclick = () => setStep(step - 1);
+document.getElementById('wResetBtn').onclick = resetWizard;
 document.getElementById('wNextBtn').onclick = () => {
-  if (step === 0 && !document.getElementById('wTitle').value.trim()) { toast('Enter a headline first'); return; }
+  if (step === 0 && !document.getElementById('wTitle').value.trim()) { toast('Enter a headline first'); document.getElementById('wTitle').focus(); return; }
   if (step === 2) {
-    if (credits < 7) { toast('Insufficient simulated credits'); return; }
-    credits -= 7; generated = true; document.getElementById('crPill').textContent = `🪙 ${credits} cr`;
+    if (credits < 7) { toast('Not enough simulated credits'); return; }
+    credits -= 7; generated = true; syncCr();
     toast('Simulated cover generated (−7 cr)'); setStep(3); return;
   }
   if (step === 3) { resetWizard(); return; }
@@ -321,43 +396,43 @@ document.getElementById('wNextBtn').onclick = () => {
 };
 window.fillPreset = (u, t, s, site, tid) => {
   document.getElementById('wUrl').value = u; document.getElementById('wTitle').value = t; document.getElementById('wSub').value = s;
-  selSite = site; selType = tid; selVar = 'auto'; document.getElementById('wUrlErr').textContent = ''; toast('Loaded preset for ' + site);
+  selSite = site; selType = tid; selVar = 'auto'; document.getElementById('wUrlErr').textContent = ''; toast('Preset loaded');
 };
 document.getElementById('wAuto').onclick = () => {
   const u = document.getElementById('wUrl').value.trim();
   if (!/^https?:\/\//.test(u)) { document.getElementById('wUrlErr').textContent = 'URL must start with https://.'; return; }
   const d = D.detectSiteAndType(u); selSite = d.site; selType = d.type; selVar = 'auto'; document.getElementById('wUrlErr').textContent = '';
-  toast('Auto-detected ' + d.site + ' / ' + d.type);
+  toast('Detected ' + (D.sites.find(s=>s.id===d.site)?.name || d.site));
 };
 
 function renderSites() {
   document.getElementById('wSiteGrid').innerHTML = D.sites.map(s => {
     const first = D.coverTypes.find(t => t.site === s.id);
-    return `<button class="site-card ${selSite === s.id ? 'active' : ''}" onclick="pickSite('${s.id}')">
-      <div class="thumb-well">${first?.refImg ? `<img src="${first.refImg}" alt="${D.esc(s.name)}"/>` : D.renderCoverSVG({ typeId: first?.id || 'roadmap', title: s.short, variantId: first?.variants[2]?.id || 'auto' })}</div>
+    return `<button type="button" class="site-card ${selSite === s.id ? 'active' : ''}" onclick="pickSite('${s.id}')">
+      <div class="thumb-well">${first?.refImg ? `<img src="${first.refImg}" alt="${D.esc(s.name)}" width="240" height="160"/>` : D.renderCoverSVG({ typeId: first?.id || 'roadmap', title: s.short, variantId: first?.variants[2]?.id || 'auto' })}</div>
       <strong>${D.esc(s.name)}</strong><span>${D.esc(s.note)}</span></button>`;
   }).join('');
   document.getElementById('wSelSiteName').textContent = D.sites.find(s => s.id === selSite)?.name || '';
   const fmts = D.coverTypes.filter(t => t.site === selSite);
-  document.getElementById('wFormatList').innerHTML = fmts.map(t => `<button class="fmt-row ${selType === t.id ? 'active' : ''}" onclick="selType='${t.id}';selVar='auto';renderSites()">
-    <div class="thumb-well">${t.refImg ? `<img src="${t.refImg}" alt=""/>` : D.renderCoverSVG({ typeId: t.id, title: t.label, variantId: 'auto' })}</div>
-    <div><strong>${D.esc(t.label)}</strong><div style="font-size:12px;color:var(--muted)">${D.esc(t.usage)}</div></div>
+  document.getElementById('wFormatList').innerHTML = fmts.map(t => `<button type="button" class="fmt-row ${selType === t.id ? 'active' : ''}" onclick="selType='${t.id}';selVar='auto';renderSites()">
+    <div class="thumb-well">${t.refImg ? `<img src="${t.refImg}" alt="" width="120" height="80"/>` : D.renderCoverSVG({ typeId: t.id, title: t.label, variantId: 'auto' })}</div>
+    <div style="min-width:0"><strong>${D.esc(t.label)}</strong><div style="font-size:12px;color:var(--muted)">${D.esc(t.usage)}</div></div>
     <span class="badge">${t.size}</span></button>`).join('');
 }
 window.pickSite = id => { selSite = id; const f = D.coverTypes.find(t => t.site === id); if (f) selType = f.id; selVar = 'auto'; renderSites(); };
 
 function renderStyleStep() {
-  const t = D.coverTypes.find(x => x.id === selType) || D.coverTypes[0];
+  const t = currentTypeObj();
   document.getElementById('wTitle2').value = document.getElementById('wTitle').value;
   document.getElementById('wSub2').value = document.getElementById('wSub').value;
-  document.getElementById('wVarGrid').innerHTML = t.variants.map(v => `<button class="v-card ${selVar === v.id ? 'active' : ''}" onclick="selVar='${v.id}';renderStyleStep()">
+  document.getElementById('wVarGrid').innerHTML = t.variants.map(v => `<button type="button" class="v-card ${selVar === v.id ? 'active' : ''}" onclick="selVar='${v.id}';renderStyleStep()">
     <div class="thumb-well">${D.renderCoverSVG({ typeId: t.id, title: document.getElementById('wTitle').value || t.label, variantId: v.id })}</div>
-    <strong style="font-size:11.5px">${D.esc(v.name)}</strong></button>`).join('');
+    <strong style="font-size:12px;line-height:1.25">${D.esc(v.name)}</strong></button>`).join('');
   const v = t.variants.find(x => x.id === selVar) || t.variants[0];
   const pw = document.getElementById('wPoseWrap');
   if (t.poses.length && v.hasChar) {
     pw.style.display = 'block';
-    document.getElementById('wPoseGrid').innerHTML = t.poses.map(p => `<button class="pose-card ${selPose === p ? 'active' : ''}" onclick="selPose='${D.esc(p)}';renderStyleStep()">${D.renderPoseSVG(p)}${D.esc(p.split('—')[0].trim())}</button>`).join('');
+    document.getElementById('wPoseGrid').innerHTML = t.poses.map(p => `<button type="button" class="pose-card ${selPose === p ? 'active' : ''}" onclick="selPose='${D.esc(p)}';renderStyleStep()">${D.renderPoseSVG(p)}${D.esc(p.split('—')[0].trim())}</button>`).join('');
   } else { pw.style.display = 'none'; selPose = ''; }
   if (!document.getElementById('wLock').checked) document.getElementById('wPrompt').value = D.buildPrompt(getOpts());
   document.getElementById('wLiveSvg').innerHTML = getSvg();
@@ -366,31 +441,30 @@ document.getElementById('wTitle2').addEventListener('input', e => { document.get
 document.getElementById('wSub2').addEventListener('input', e => { document.getElementById('wSub').value = e.target.value; document.getElementById('wLiveSvg').innerHTML = getSvg(); });
 document.getElementById('wPinBtn').onclick = () => {
   pinnedSvg = getSvg(); const box = document.getElementById('wCmpBox');
-  box.innerHTML = `<div style="font-size:11px;font-weight:700;margin-bottom:6px">Pinned Variation (A)</div>` + pinnedSvg; box.style.display = 'block'; toast('Pinned current look — pick another variant to compare');
+  box.innerHTML = `<div style="font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:6px">Pinned comparison (A)</div><div class="preview-svg-wrap">${pinnedSvg}</div>`; box.style.display = 'block'; toast('Pinned as A — pick another variant to compare');
 };
 
 function renderOutputQA() {
   const o = getOpts(), t = currentTypeObj(), svg = getSvg(), qa = D.analyzeCover(o);
   document.getElementById('wOutBox').innerHTML = svg;
-  document.getElementById('wOutSmall').innerHTML = `<div style="font-size:11px;color:var(--subtle);margin-bottom:4px">Feed legibility check (240px)</div>` + svg;
+  document.getElementById('wOutSmall').innerHTML = svg;
   const checks = [
-    qa.titleTruncated ? { c:'err', t:`Headline may wrap/clip (${o.title.length}/${t.maxTitleChars} chars)` } : { c:'ok', t:`Headline length fits cleanly (${o.title.length} chars)` },
-    qa.subTruncated ? { c:'err', t:`Subtitle exceeds ${t.maxSubChars} chars — shorten to prevent truncation` } : { c:'ok', t: t.noSubtitle && o.subtitle ? 'Note: format usually omits subtitles' : 'Subtitle fits target safe area' },
+    qa.titleTruncated ? { c:'err', t:`Headline may wrap or clip (${o.title.length}/${t.maxTitleChars} chars)` } : { c:'ok', t:`Headline length fits cleanly (${o.title.length} chars)` },
+    qa.subTruncated ? { c:'err', t:`Subtitle exceeds ${t.maxSubChars} chars — shorten to prevent clipping` } : { c:'ok', t: t.noSubtitle && o.subtitle ? 'This format usually omits subtitles' : 'Subtitle fits target safe area' },
     { c:'ok', t:`Exact target aspect ratio: ${t.size} px` },
-    { c:'ok', t:'Logo composited on transparent layer (confirm visually)' }
+    { c:'ok', t:'Logo composited on transparent layer' }
   ];
-  document.getElementById('wQaList').innerHTML = checks.map(ch => `<li class="qa-item ${ch.c}"><input type="checkbox" ${ch.c==='ok'?'checked':''}/><span>${D.esc(ch.t)}</span></li>`).join('');
+  document.getElementById('wQaList').innerHTML = checks.map((ch, i) => `<li class="qa-item ${ch.c}"><label for="qachk-${i}"><input id="qachk-${i}" type="checkbox" ${ch.c==='ok'?'checked':''}/><span>${D.esc(ch.t)}</span></label></li>`).join('');
 }
-function currentTypeObj() { return D.coverTypes.find(x => x.id === selType) || D.coverTypes[0]; }
 document.getElementById('wDlBtn').onclick = () => D.downloadSimulated('guided-cover.svg', getSvg());
 document.getElementById('wSaveBtn').onclick = () => {
   const o = getOpts(), t = currentTypeObj();
   archive.unshift({ id: 'ar-'+Date.now(), blogTitle: o.title || 'Untitled', site: t.site, url: document.getElementById('wUrl').value || 'https://www.scaler.com/blog/', updated: 'Just now', creditsUsed: 7,
     items: [{ id: 'ai-'+Date.now(), title: o.title || 'Untitled', type: t.label, variant: o.variant, date: 'Just now (Simulated)', pngKB: 220, webpKB: 150, size: t.size, img: t.refImg || '../assets/varsity_vibe_gen.jpg', prompt: document.getElementById('wPrompt').value }] });
-  drawLib(); toast('Saved cover into Archive');
+  drawLib(); toast('Saved to Archive');
 };
 
-// Section Art 2-Step
+// Section Art
 window.showBs = n => {
   document.getElementById('bsPane1').style.display = n === 1 ? 'block' : 'none';
   document.getElementById('bsPane2').style.display = n === 2 ? 'block' : 'none';
@@ -400,48 +474,55 @@ window.showBs = n => {
 };
 document.getElementById('bsStep1Btn').onclick = () => showBs(1);
 document.getElementById('bsStep2Btn').onclick = () => showBs(2);
+document.getElementById('bsExtractBtn').onclick = () => { showBs(2); toast('Extracted 5 sections (simulated)'); };
 function drawBSecs() {
-  document.getElementById('bsThemes').innerHTML = D.sectionThemes.map(th => `<button class="th-card ${bTheme===th.id?'active':''}" onclick="bTheme='${th.id}';drawBSecs()">${D.renderThemeSVG(th.id)}${D.esc(th.label)}</button>`).join('');
-  if (!bSecs.length) { document.getElementById('bsTbl').innerHTML = '<tr><td class="empty">No sections left. Go back to extract again.</td></tr>'; return; }
-  document.getElementById('bsTbl').innerHTML = `<thead><tr><th>Use</th><th>H2 Heading</th><th>Illustration Caption</th><th></th></tr></thead><tbody>` +
-    bSecs.map((s, i) => `<tr><td><input type="checkbox" ${s.selected?'checked':''} onchange="bSecs[${i}].selected=this.checked;drawBSecs()"/></td>
-      <td style="font-size:12px;color:var(--muted)">${D.esc(s.heading)}</td>
-      <td><input class="input" style="padding:5px 8px" value="${D.esc(s.illText)}" onchange="bSecs[${i}].illText=this.value"/></td>
-      <td><button class="btn btn-sm" onclick="bSecs.splice(${i},1);drawBSecs()">Remove</button></td></tr>`).join('') + `</tbody>`;
+  document.getElementById('bsThemes').innerHTML = D.sectionThemes.map(th => `<button type="button" class="th-card ${bTheme===th.id?'active':''}" onclick="bTheme='${th.id}';drawBSecs()">${D.renderThemeSVG(th.id)}${D.esc(th.label)}</button>`).join('');
+  if (!bSecs.length) { document.getElementById('bsTbl').innerHTML = '<tbody><tr><td class="empty">No sections left. Re-extract from Source to start over.</td></tr></tbody>'; return; }
+  document.getElementById('bsTbl').innerHTML = `<thead><tr><th>Use</th><th>H2 heading</th><th>Illustration caption</th><th></th></tr></thead><tbody>` +
+    bSecs.map((s, i) => `<tr><td><input type="checkbox" aria-label="Include section ${i+1}" ${s.selected?'checked':''} onchange="bSecs[${i}].selected=this.checked;drawBSecs()"/></td>
+      <td style="font-size:12.5px;color:var(--muted)">${D.esc(s.heading)}</td>
+      <td><input class="input" style="min-height:34px;padding:6px 9px" aria-label="Caption for section ${i+1}" value="${D.esc(s.illText)}" onchange="bSecs[${i}].illText=this.value"/></td>
+      <td><button type="button" class="btn btn-sm" aria-label="Remove section ${i+1}" onclick="bSecs.splice(${i},1);drawBSecs()">${ico('x', 13)}</button></td></tr>`).join('') + `</tbody>`;
   const sel = bSecs.filter(s => s.selected).length, ov = document.getElementById('bsOv').checked ? 1 : 0;
-  document.getElementById('bSecRun').textContent = `Generate ${sel}${ov?' + Overview':''} (${(sel+ov)*7} cr)`;
+  document.getElementById('bSecRun').innerHTML = `${ico('bolt', 14)} Generate ${sel}${ov?' + overview':''} (${(sel+ov)*7} cr)`;
 }
 document.getElementById('bSecRun').onclick = () => {
   const sel = bSecs.filter(s => s.selected), th = D.sectionThemes.find(x => x.id === bTheme) || D.sectionThemes[0];
   const ov = document.getElementById('bsOv').checked, cost = (sel.length + (ov ? 1 : 0)) * 7;
   if (!sel.length || credits < cost) { toast('Select sections and ensure enough credits'); return; }
-  credits -= cost; document.getElementById('crPill').textContent = `🪙 ${credits} cr`;
-  const out = sel.map(s => `<div style="border:1px solid var(--border);border-radius:10px;padding:7px;background:var(--surface)">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}<div style="font-weight:700;font-size:12px;margin-top:5px">${D.esc(s.illText)}</div><button class="btn btn-sm" style="margin-top:5px" onclick="toast('Regenerated ${D.esc(s.illText)}')">↻ Regen</button></div>`);
-  if (ov) out.unshift(`<div style="border:1.5px solid var(--accent);border-radius:10px;padding:7px;background:var(--surface)"><img src="../assets/sec_04_overview.jpg" alt="Overview graph" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:6px"/><div style="font-weight:700;font-size:12px;margin-top:5px">Combined Overview Graph</div></div>`);
+  credits -= cost; syncCr();
+  const out = sel.map(s => `<div style="border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface)">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}<div style="font-weight:600;font-size:12.5px;margin-top:6px">${D.esc(s.illText)}</div><button type="button" class="btn btn-sm" style="margin-top:6px" onclick="toast('Regenerated ${D.esc(s.illText)}')">${ico('refresh', 12)} Regen</button></div>`);
+  if (ov) out.unshift(`<div style="border:1.5px solid var(--accent);border-radius:10px;padding:8px;background:var(--surface)"><img src="../assets/sec_04_overview.jpg" alt="Overview graph" width="280" height="210" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:6px"/><div style="font-weight:600;font-size:12.5px;margin-top:6px">Combined overview graph</div></div>`);
   document.getElementById('bSecOut').innerHTML = out.join(''); toast(`Generated in ${th.label} (−${cost} cr)`);
 };
 
-// Archive
+// Archive (safe data-attribute lookup, no inline JSON.stringify inside HTML attributes)
 function drawLib() {
   const q = (document.getElementById('bLibQ').value || '').toLowerCase();
   let count = 0, cr = 0;
   const html = archive.map((p, idx) => {
     const items = p.items.filter(it => !q || (p.blogTitle + it.title + it.type + it.variant).toLowerCase().includes(q));
     if (!items.length) return ''; count += items.length; cr += p.creditsUsed;
-    return `<div class="card" style="padding:10px;margin-bottom:12px">
-      <button class="folder-btn" aria-expanded="${idx===0?'true':'false'}" onclick="const t=this.nextElementSibling,exp=this.getAttribute('aria-expanded')==='true';t.style.display=exp?'none':'block';this.setAttribute('aria-expanded',String(!exp))">
-        <span>📁 ${D.esc(p.blogTitle)} <span class="badge">${items.length} assets</span></span><span style="font-size:12px;color:var(--muted)">${p.creditsUsed} cr ▾</span></button>
-      <div class="table-scroll" style="display:${idx===0?'block':'none'};margin-top:8px"><table><thead><tr><th>Pick</th><th>Preview</th><th>Asset</th><th>Format &amp; Variant</th><th>Size</th><th>Actions</th></tr></thead><tbody>
-        ${items.map(it => `<tr><td><input type="checkbox" class="arch-chk" data-a="${D.esc(it.title)}"/></td>
-          <td><img class="arch-thumb" src="${it.img}" alt="${D.esc(it.title)}"/></td>
+    return `<div class="card" style="padding:12px;margin-bottom:12px">
+      <button type="button" class="folder-btn" aria-expanded="${idx===0?'true':'false'}" onclick="const t=this.nextElementSibling,exp=this.getAttribute('aria-expanded')==='true';t.style.display=exp?'none':'block';this.setAttribute('aria-expanded',String(!exp))">
+        <span style="display:inline-flex;align-items:center;gap:8px">${ico('folder', 15)} ${D.esc(p.blogTitle)} <span class="badge">${items.length} assets</span></span>
+        <span class="num" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)">${p.creditsUsed} cr ${ico('chevronDown', 14)}</span></button>
+      <div class="table-scroll" style="display:${idx===0?'block':'none'};margin-top:10px"><table><thead><tr><th>Pick</th><th>Preview</th><th>Asset</th><th>Format &amp; variant</th><th>Size</th><th>Export</th></tr></thead><tbody>
+        ${items.map(it => `<tr><td><input type="checkbox" class="arch-chk" aria-label="Select ${D.esc(it.title)}" data-a="${D.esc(it.title)}"/></td>
+          <td><img class="arch-thumb" src="${it.img}" alt="${D.esc(it.title)}" width="124" height="82"/></td>
           <td><strong>${D.esc(it.title)}</strong></td>
-          <td>${D.esc(it.type)} · <span class="badge">${D.esc(it.variant)}</span></td>
-          <td>${it.size}</td>
-          <td><button class="btn btn-sm" onclick="D.downloadSimulated('${D.esc(it.id)}.json', JSON.stringify(${JSON.stringify(it)},null,2),'application/json')">↓ Spec</button></td></tr>`).join('')}
+          <td>${D.esc(it.type)} <span class="badge" style="margin-left:4px">${D.esc(it.variant)}</span></td>
+          <td class="num">${it.size}</td>
+          <td><button type="button" class="btn btn-sm" data-spec="${p.id}|${it.id}">${ico('download', 12)} Spec</button></td></tr>`).join('')}
       </tbody></table></div></div>`;
   }).join('');
   document.getElementById('bLibFolders').innerHTML = html || '<div class="empty">No matching assets found.</div>';
   document.getElementById('bLibStats').textContent = `${cr} cr · ${count} assets`;
+  document.querySelectorAll('[data-spec]').forEach(btn => btn.onclick = () => {
+    const [pid, iid] = btn.dataset.spec.split('|');
+    const it = archive.find(x => x.id === pid)?.items.find(x => x.id === iid);
+    if (it) D.downloadSimulated(`${it.id}.json`, JSON.stringify(it, null, 2), 'application/json');
+  });
 }
 document.getElementById('bLibQ').addEventListener('input', drawLib);
 document.getElementById('bZipSel').onclick = () => {
@@ -453,10 +534,10 @@ document.getElementById('bZipSel').onclick = () => {
 // Changelog
 function drawCl() {
   const tags = ['all','New','Updated','Fixed','Testing','Initial'];
-  document.getElementById('clFilters').innerHTML = tags.map(t => `<button class="btn btn-sm ${clTag===t?'active-filter':''}" onclick="clTag='${t}';drawCl()">${t==='all'?'All (15)':t}</button>`).join('');
+  document.getElementById('clFilters').innerHTML = tags.map(t => `<button type="button" class="btn btn-sm ${clTag===t?'active-filter':''}" onclick="clTag='${t}';drawCl()">${t==='all'?'All (15)':t}</button>`).join('');
   const q = (document.getElementById('clQ').value || '').toLowerCase();
   const rows = D.changelog.filter(c => (clTag === 'all' || c.tag === clTag) && (!q || (c.title + c.bullets.join(' ')).toLowerCase().includes(q)));
-  document.getElementById('bCl').innerHTML = rows.map(c => `<div class="tl-item"><span class="badge ${c.tag==='New'?'new':c.tag==='Fixed'?'fixed':c.tag==='Testing'?'warn':''}">${c.tag}</span> <span style="font-size:12px;color:var(--subtle);margin-left:6px">${c.date}</span><h3 class="serif" style="margin:6px 0">${D.esc(c.title)}</h3><ul style="margin:0;padding-left:18px;color:var(--muted)">${c.bullets.map(b=>`<li>${D.esc(b)}</li>`).join('')}</ul></div>`).join('') || '<div class="empty">No releases match.</div>';
+  document.getElementById('bCl').innerHTML = rows.map(c => `<article class="tl-item"><span class="badge ${c.tag==='New'?'new':c.tag==='Fixed'?'fixed':c.tag==='Testing'?'warn':''}">${c.tag}</span> <span class="num" style="font-size:12px;color:var(--subtle);margin-left:6px">${c.date}</span><h3 style="margin:7px 0 6px;font-size:16px">${D.esc(c.title)}</h3><ul style="margin:0;padding-left:18px;color:var(--muted);line-height:1.55">${c.bullets.map(b=>`<li>${D.esc(b)}</li>`).join('')}</ul></article>`).join('') || '<div class="empty">No releases match.</div>';
 }
 document.getElementById('clQ').addEventListener('input', drawCl);
 

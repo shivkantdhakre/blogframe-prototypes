@@ -3,211 +3,253 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Blogframe Redesign — Option A: Split Studio</title>
+<meta name="theme-color" content="#FFFFFF" id="metaTheme"/>
+<title>Blogframe — Option A: Split Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230052CC'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
 <style>
 :root{
+  color-scheme:light;
   --bg:#F4F6FA;--surface:#FFFFFF;--surface-2:#F8FAFC;--surface-3:#EEF2F7;
-  --border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#475569;--subtle:#64748B;
-  --primary:#0052CC;--primary-hover:#003E99;--primary-soft:#EBF2FF;--amber:#B45309;--amber-soft:#FEF3C7;
-  --ok:#047857;--ok-soft:#ECFDF5;--err:#B91C1C;--err-soft:#FEF2F2;--shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.05);
-  --radius:12px;--sidebar-w:236px;--topbar-h:56px;
+  --border:#E2E8F0;--border-strong:#CBD5E1;
+  --text:#0F172A;--muted:#475569;--subtle:#64748B;
+  --primary:#0052CC;--primary-hover:#003E99;--primary-soft:#EBF2FF;--primary-ring:rgba(0,82,204,.22);
+  --amber:#9A4B06;--amber-soft:#FEF3C7;--ok:#047857;--ok-soft:#ECFDF5;--err:#B91C1C;--err-soft:#FEF2F2;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow:0 1px 3px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.04);
+  --radius:12px;--radius-sm:8px;--sidebar-w:248px;--topbar-h:56px;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 html[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#0B0F17;--surface:#111827;--surface-2:#161E2E;--surface-3:#1E293B;
-  --border:#263248;--border-strong:#334155;--text:#F1F5F9;--muted:#CBD5E1;--subtle:#94A3B8;
-  --primary:#5BA3FF;--primary-hover:#85BBFF;--primary-soft:rgba(91,163,255,.16);--amber:#FBBF24;--amber-soft:rgba(251,191,36,.15);
-  --ok:#34D399;--ok-soft:rgba(52,211,153,.14);--err:#F87171;--err-soft:rgba(248,113,113,.15);--shadow:0 4px 24px rgba(0,0,0,.35);
+  --border:#243044;--border-strong:#334155;
+  --text:#F1F5F9;--muted:#CBD5E1;--subtle:#94A3B8;
+  --primary:#5BA3FF;--primary-hover:#85BBFF;--primary-soft:rgba(91,163,255,.15);--primary-ring:rgba(91,163,255,.32);
+  --amber:#FBBF24;--amber-soft:rgba(251,191,36,.14);--ok:#34D399;--ok-soft:rgba(52,211,153,.14);--err:#F87171;--err-soft:rgba(248,113,113,.14);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);--shadow:0 4px 20px rgba(0,0,0,.32);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+html{scroll-padding-top:calc(var(--topbar-h) + 16px)}
+html,body{margin:0;height:100%;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+select{background-color:var(--surface);color:var(--text)}
+select option{background-color:var(--surface);color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--primary);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{left:12px}
+.bf-ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
 .app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--topbar-h) 1fr;min-height:100vh}
-.topbar{grid-column:1/-1;position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);gap:10px}
-.brand-row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
-.brand-row a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:9px}
-.brand-dot{width:10px;height:10px;border-radius:3px;background:var(--primary)}
-.opt-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.topbar{grid-column:1/-1;position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);gap:12px}
+.brand-row{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;letter-spacing:-.02em}
+.brand-row a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand-dot{width:10px;height:10px;border-radius:3px;background:var(--primary);flex-shrink:0}
+.opt-badge{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--primary-soft);color:var(--primary);white-space:nowrap}
 .top-right{display:flex;align-items:center;gap:8px}
-.credit-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-weight:700;font-size:12.5px;white-space:nowrap}
-.icon-btn{min-height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
-.icon-btn:hover{border-color:var(--border-strong);color:var(--text)}
-.user-chip{font-size:12px;color:var(--muted);padding:5px 10px;border-radius:999px;background:var(--surface-3);white-space:nowrap}
+.credit-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-weight:600;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.icon-btn{min-height:34px;padding:0 11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);transition:border-color .15s ease,color .15s ease,background-color .15s ease}
+.icon-btn:hover{border-color:var(--border-strong);color:var(--text);background:var(--surface-2)}
+.user-chip{font-size:12px;font-weight:500;color:var(--muted);padding:5px 10px;border-radius:999px;background:var(--surface-3);white-space:nowrap}
 .mobile-menu-btn{display:none}
+.sidebar-scrim{display:none;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(15,23,42,.42);z-index:45}
+.sidebar-scrim.open{display:block}
 
-.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));overflow-y:auto}
-.nav-group-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);padding:10px 10px 4px}
-.nav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;min-height:42px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-weight:600;text-align:left}
-.nav-btn:hover{background:var(--surface-3);color:var(--text)}
-.nav-btn.active{background:var(--primary-soft);color:var(--primary)}
-.nav-pill{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--surface-3);color:var(--subtle)}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));overflow-y:auto;overscroll-behavior:contain}
+.nav-group-label{font-size:11.5px;font-weight:600;color:var(--subtle);padding:14px 10px 6px}
+.nav-group-label:first-child{padding-top:4px}
+.nav-btn,.nav-link-ext{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;min-height:38px;border-radius:var(--radius-sm);border:0;background:transparent;color:var(--muted);font-weight:500;font-size:13.5px;text-align:left;text-decoration:none;transition:background-color .14s ease,color .14s ease}
+.nav-btn-main{display:inline-flex;align-items:center;gap:9px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-btn:hover,.nav-link-ext:hover{background:var(--surface-3);color:var(--text)}
+.nav-btn.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.nav-pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--surface-3);color:var(--subtle);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
 .nav-btn.active .nav-pill{background:var(--primary);color:#fff}
-.nav-link-ext{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 11px;min-height:42px;border-radius:9px;color:var(--muted);font-weight:600;text-decoration:none;font-size:13.5px}
-.nav-link-ext:hover{background:var(--surface-3);color:var(--text)}
 
-.main{padding:18px 22px 36px;max-width:1460px;width:100%;margin:0 auto}
+.main{padding:20px 24px 40px;max-width:1440px;width:100%;margin:0 auto;min-width:0}
 .screen{display:none}.screen.active{display:block}
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
-.page-head h1{margin:0;font-size:21px;letter-spacing:-.02em}
-.page-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.25;text-wrap:balance}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:64ch}
 
-.studio-grid{display:grid;grid-template-columns:minmax(420px,500px) 1fr;gap:18px;align-items:start}
+.studio-grid{display:grid;grid-template-columns:minmax(400px,480px) 1fr;gap:20px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-.panel-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap}
-.panel-body{padding:14px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
+.panel-body{padding:16px}
 .step-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0}
-.step-tab{border:0;background:transparent;padding:11px 8px;font-size:12.5px;font-weight:700;color:var(--subtle);border-bottom:2px solid transparent}
+.step-tab{border:0;background:transparent;padding:11px 8px;font-size:13px;font-weight:600;color:var(--subtle);border-bottom:2px solid transparent;transition:color .14s ease,border-color .14s ease,background-color .14s ease}
+.step-tab:hover{color:var(--text)}
 .step-tab.active{color:var(--primary);border-bottom-color:var(--primary);background:var(--surface)}
-.step-pane{display:none;padding:14px;max-height:calc(100vh - 235px);overflow-y:auto}.step-pane.active{display:block}
+.step-pane{display:none;padding:16px;max-height:calc(100vh - 238px);overflow-y:auto;overscroll-behavior:contain}.step-pane.active{display:block}
 
-.field{margin-bottom:13px}
-.field label{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
-.input,.textarea,.select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);outline:none}
-.input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
-.textarea{resize:vertical;min-height:66px}
-.hint{font-size:12px;color:var(--subtle);margin-top:4px}
-.hint.warn{color:var(--amber);font-weight:600}.hint.err{color:var(--err);font-weight:600}
-.row-inline{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.btn{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.btn:hover{background:var(--surface-3)}
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:6px}
+.label-opt{font-weight:400;color:var(--subtle);font-size:12px}
+.input,.textarea,.select{width:100%;padding:8px 11px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13.5px;transition:border-color .14s ease,box-shadow .14s ease;min-height:38px}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring);outline:none}
+.textarea{resize:vertical;min-height:70px;line-height:1.5}
+.hint{font-size:12px;color:var(--subtle);margin-top:5px;line-height:1.4}
+.hint.warn{color:var(--amber);font-weight:500}.hint.err{color:var(--err);font-weight:500}
+.row-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.btn{min-height:36px;padding:0 13px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.btn:hover{background:var(--surface-3);border-color:var(--subtle)}
 .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
-.btn-primary:hover{background:var(--primary-hover)}
-.btn-danger{color:var(--err);border-color:rgba(185,28,28,.35);background:var(--err-soft)}
-.btn-sm{min-height:30px;padding:0 9px;font-size:12px}
+.btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn-danger{color:var(--err);border-color:rgba(185,28,28,.3);background:var(--surface)}
+.btn-danger:hover{background:var(--err-soft);border-color:var(--err)}
+.btn-sm{min-height:31px;padding:0 10px;font-size:12px;border-radius:7px}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn-ghost:hover{background:var(--surface-3);color:var(--text);border-color:transparent}
 
-.site-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
-.chip{border:1px solid var(--border);background:var(--surface-2);color:var(--muted);padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.site-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--border);background:var(--surface-2);color:var(--muted);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.chip:hover{color:var(--text);border-color:var(--border-strong)}
 .chip.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
-.preset{font-size:11.5px;padding:4px 8px;border-radius:6px;border:1px dashed var(--border-strong);background:var(--surface-2);color:var(--muted)}
-.preset:hover{color:var(--primary);border-color:var(--primary)}
+.preset{font-size:11.5px;font-weight:500;padding:3px 7.5px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);transition:border-color .14s ease,color .14s ease,background-color .14s ease;white-space:nowrap}
+.preset:hover{color:var(--primary);border-color:var(--primary);background:var(--primary-soft)}
 
-/* Visual Format, Variant & Pose Grids (Designer-first!) */
-.type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.type-card{border:1.5px solid var(--border);border-radius:10px;padding:7px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:5px}
-.type-card:hover{border-color:var(--border-strong)}
-.type-card.active{border-color:var(--primary);background:var(--primary-soft)}
-.thumb-well{aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:#F1F5F9;display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+/* Visual Format, Variant & Pose Grids */
+.type-grid,.variant-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.type-card,.var-card{border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:6px;transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease}
+.type-card:hover,.var-card:hover{border-color:var(--border-strong)}
+.type-card.active,.var-card.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+.thumb-well{aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:#F1F5F9;display:block;border:1px solid var(--border)}
 .thumb-well svg,.thumb-well img{width:100%;height:100%;object-fit:contain;display:block}
-.type-name{font-weight:700;font-size:12.5px}
-.type-meta{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--subtle);font-weight:600}
+.type-name,.var-name{font-weight:600;font-size:12.5px;color:var(--text);line-height:1.25}
+.type-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--subtle);font-weight:500;font-variant-numeric:tabular-nums}
+.var-desc{font-size:11.5px;color:var(--subtle);line-height:1.3}
 
-.variant-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.var-card{border:1.5px solid var(--border);border-radius:10px;padding:7px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:5px}
-.var-card.active{border-color:var(--primary);background:var(--primary-soft)}
-.var-name{font-weight:700;font-size:12px}
-.var-desc{font-size:11px;color:var(--subtle);line-height:1.25}
+.pose-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.pose-card{border:1px solid var(--border);border-radius:10px;padding:7px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease}
+.pose-card:hover{border-color:var(--border-strong)}
+.pose-card.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+.pose-ill{width:100%;aspect-ratio:80/72;max-height:74px;border-radius:6px;overflow:hidden}
+.pose-card span{font-size:11.5px;font-weight:600;color:var(--text)}
 
-.pose-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.pose-card{border:1.5px solid var(--border);border-radius:10px;padding:6px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.pose-card.active{border-color:var(--primary);background:var(--primary-soft)}
-.pose-ill{width:100%;aspect-ratio:80/72;max-height:76px;border-radius:6px;overflow:hidden}
-.pose-card span{font-size:11px;font-weight:700}
+.inspector-foot{padding:12px 16px;border-top:1px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:0 0 var(--radius) var(--radius)}
+.disclosure{border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;background:var(--surface-2)}
+.disclosure summary{font-weight:600;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.disclosure summary:hover{color:var(--text)}
 
-.inspector-foot{padding:11px 14px;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:0 0 var(--radius) var(--radius)}
-
-/* Right Live Canvas (NO fake checkerboard!) */
-.canvas-wrap{position:sticky;top:calc(var(--topbar-h) + 14px)}
-.canvas-tabs{display:flex;align-items:center;gap:3px}
-.ctab{border:0;background:transparent;padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+/* Right Sticky Artboard */
+.canvas-wrap{position:sticky;top:calc(var(--topbar-h) + 16px)}
+.canvas-tabs{display:flex;align-items:center;gap:2px}
+.ctab{border:0;background:transparent;padding:6px 11px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);transition:background-color .14s ease,color .14s ease}
+.ctab:hover{color:var(--text);background:var(--surface-3)}
 .ctab.active{background:var(--primary-soft);color:var(--primary)}
-.preview-stage{background:var(--surface-3);border-radius:10px;border:1px solid var(--border);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px;position:relative;gap:10px}
-.preview-stage.compare-mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
-.preview-frame{background:#fff;border-radius:8px;box-shadow:0 12px 30px rgba(15,23,42,.14);overflow:hidden;width:100%;max-width:580px;transition:max-width .2s}
+.preview-stage{background:var(--surface-3);border-radius:10px;border:1px solid var(--border);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px;position:relative;gap:12px}
+.preview-stage.compare-mode{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+.preview-frame{background:#fff;border-radius:8px;box-shadow:0 10px 28px rgba(15,23,42,.12);overflow:hidden;width:100%;max-width:560px;transition:max-width .18s ease}
 .preview-frame.card-size{max-width:280px}.preview-frame.mobile-size{max-width:185px}
-.sim-chip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--subtle);text-transform:uppercase;letter-spacing:.05em}
-.qa-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
-.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--surface-3);color:var(--muted)}
+.frame-cap{padding:5px 10px;font-size:11px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.sim-note{font-size:12px;font-weight:500;color:var(--subtle)}
+.qa-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--surface-3);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag.blue{background:var(--primary-soft);color:var(--primary)}
 .tag.green{background:var(--ok-soft);color:var(--ok)}
 .tag.amber{background:var(--amber-soft);color:var(--amber)}
 .tag.red{background:var(--err-soft);color:var(--err)}
-.loading-overlay{position:absolute;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#fff;font-weight:700;border-radius:10px;z-index:5}
+.loading-overlay{position:absolute;inset:0;background:rgba(15,23,42,.56);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#fff;font-weight:600;border-radius:10px;z-index:5}
 .loading-overlay.show{display:flex}
-.spinner{width:28px;height:28px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.spinner{width:26px;height:26px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .75s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.mono-box{font-family:var(--mono);font-size:12px;line-height:1.55}
 
 /* Sections */
-.sec-layout{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}
-.theme-cards{display:grid;grid-template-columns:1fr;gap:7px}
-.theme-card{border:1.5px solid var(--border);border-radius:9px;padding:6px;display:grid;grid-template-columns:110px 1fr;gap:9px;align-items:center;background:var(--surface);text-align:left}
-.theme-card.active{border-color:var(--primary);background:var(--primary-soft)}
-.theme-prev{height:44px;border-radius:5px;overflow:hidden;border:1px solid var(--border)}
+.sec-layout{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+.theme-cards{display:grid;grid-template-columns:1fr;gap:8px}
+.theme-card{border:1px solid var(--border);border-radius:10px;padding:7px;display:grid;grid-template-columns:108px 1fr;gap:10px;align-items:center;background:var(--surface);text-align:left;transition:border-color .14s ease,background-color .14s ease}
+.theme-card:hover{border-color:var(--border-strong)}
+.theme-card.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+.theme-prev{height:44px;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
 .sec-list{display:flex;flex-direction:column;gap:9px}
-.sec-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface);display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
-.sec-item.disabled{opacity:.55}
+.sec-item{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.sec-item.disabled{opacity:.58}
 .sec-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
 .ill-card{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
 
 /* Library */
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
-.kpi{padding:13px 15px}.kpi .val{font-size:22px;font-weight:800}.kpi .lbl{font-size:11px;font-weight:700;color:var(--subtle);text-transform:uppercase}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}.kpi .val{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi .lbl{font-size:12px;font-weight:500;color:var(--subtle);margin-bottom:3px}
 .project-block{margin-bottom:18px}
-.proj-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0}
-.gen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:14px}
+.proj-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0}
+.gen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px;padding:16px}
 .gen-card{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
-.gen-thumb{aspect-ratio:3/2;background:#fff;border-bottom:1px solid var(--border);cursor:pointer;overflow:hidden}
-.gen-thumb img{width:100%;height:100%;object-fit:contain;display:block}
-.gen-body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.gen-thumb{width:100%;aspect-ratio:3/2;padding:6px;background:#fff;border:0;border-bottom:1px solid var(--border);display:block;overflow:hidden}
+.gen-thumb:hover img{transform:scale(1.02)}
+.gen-thumb img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .18s ease}
+.gen-body{padding:11px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
 
 /* Changelog */
-.cl-layout{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
-.cl-nav{position:sticky;top:calc(var(--topbar-h)+14px);padding:10px;display:flex;flex-direction:column;gap:3px;max-height:70vh;overflow-y:auto}
-.cl-jump{border:0;background:transparent;padding:6px 8px;border-radius:6px;text-align:left;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-layout{display:grid;grid-template-columns:236px 1fr;gap:20px;align-items:start}
+.cl-nav{position:sticky;top:calc(var(--topbar-h) + 16px);padding:10px;display:flex;flex-direction:column;gap:2px;max-height:72vh;overflow-y:auto;overscroll-behavior:contain}
+.cl-jump{border:0;background:transparent;padding:6px 9px;border-radius:6px;text-align:left;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .14s ease,color .14s ease}
 .cl-jump:hover{background:var(--surface-3);color:var(--text)}
-.cl-entry{padding:14px 18px;margin-bottom:10px}
-.cl-entry h3{margin:5px 0 6px;font-size:15.5px}
-.cl-entry ul{margin:0;padding-left:18px;color:var(--muted)}
+.cl-entry{padding:16px 20px;margin-bottom:12px;scroll-margin-top:calc(var(--topbar-h) + 16px)}
+.cl-entry h3{margin:7px 0 8px;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.cl-entry ul{margin:0;padding-left:18px;color:var(--muted);line-height:1.55;font-size:13.5px}
+.cl-entry li+li{margin-top:3px}
 
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+/* Modal & Toast */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.56);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
 .modal-bg.show{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:780px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.empty-state{padding:32px;text-align:center;color:var(--muted);border:1.5px dashed var(--border-strong);border-radius:10px;background:var(--surface-2)}
-.toast{position:fixed;right:20px;bottom:20px;background:#0F172A;color:#fff;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:600;z-index:90;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:780px;width:100%;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 60px rgba(0,0,0,.32)}
+.empty-state{padding:36px 24px;text-align:center;color:var(--muted);border:1.5px dashed var(--border-strong);border-radius:10px;background:var(--surface-2)}
+.toast{position:fixed;right:20px;bottom:20px;background:#0F172A;color:#F8FAFC;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:500;z-index:90;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;pointer-events:none;box-shadow:0 10px 28px rgba(15,23,42,.28);display:flex;align-items:center;gap:10px}
 .toast.show{opacity:1;transform:translateY(0)}
-.toast button{margin-left:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FDE047;border-radius:5px;padding:2px 7px;font-weight:700;pointer-events:auto}
+.toast button{border:1px solid rgba(255,255,255,.32);background:transparent;color:#FDE047;border-radius:5px;padding:3px 8px;font-weight:600;font-size:12px;pointer-events:auto}
 
-@media(max-width:1060px){.studio-grid,.sec-layout,.cl-layout{grid-template-columns:1fr}.step-pane{max-height:none}.canvas-wrap,.cl-nav{position:static}.kpi-row{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:760px){.app{grid-template-columns:1fr}.topbar{padding:0 10px;gap:6px}.opt-badge,.user-chip{display:none}.credit-pill{padding:4px 8px;font-size:11.5px}.mobile-menu-btn{display:inline-flex}.sidebar{display:none;position:fixed;left:0;top:var(--topbar-h);width:260px;z-index:50;box-shadow:0 16px 40px rgba(0,0,0,.25)}.sidebar.open{display:flex}.main{padding:12px;overflow-x:hidden}.type-grid,.variant-grid,.pose-grid,.kpi-row{grid-template-columns:1fr}.preview-stage.compare-mode{grid-template-columns:1fr}}
+@media(max-width:1080px){.studio-grid,.sec-layout,.cl-layout{grid-template-columns:1fr}.step-pane{max-height:none}.canvas-wrap,.cl-nav{position:static}.kpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.topbar{padding:0 12px;gap:8px}.opt-badge,.user-chip{display:none}.credit-pill{padding:4px 9px;font-size:12px}.mobile-menu-btn{display:inline-flex}.sidebar{display:none;position:fixed;left:0;top:var(--topbar-h);width:264px;z-index:50;box-shadow:0 16px 40px rgba(0,0,0,.25)}.sidebar.open{display:flex}.main{padding:14px 12px 32px;overflow-x:hidden}.type-grid,.variant-grid,.pose-grid,.kpi-row{grid-template-columns:1fr}.preview-stage{padding:14px}.preview-stage.compare-mode{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to content</a>
 <div class="app">
   <header class="topbar">
     <div class="brand-row">
-      <button class="icon-btn mobile-menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
-      <a href="../index.html"><span class="brand-dot"></span><span>Blogframe</span></a>
+      <button class="icon-btn mobile-menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"></button>
+      <a href="../index.html"><span class="brand-dot" aria-hidden="true"></span><span>Blogframe</span></a>
       <span class="opt-badge">Option A · Split Studio</span>
     </div>
     <div class="top-right">
-      <span class="credit-pill" id="creditPill" title="1 credit = $0.01">🪙 <span>448</span> credits</span>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle color theme" aria-pressed="false">🌙 Dark</button>
-      <span class="user-chip" id="userChip">designer@scaler.com</span>
+      <span class="credit-pill" id="creditPill" title="1 credit equals $0.01" role="status" aria-atomic="true"><span id="crIco"></span><span id="crVal" class="num">448</span> credits</span>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle color theme" aria-pressed="false"></button>
+      <span class="user-chip" id="userChip" translate="no">designer@scaler.com</span>
     </div>
   </header>
 
+  <div class="sidebar-scrim" id="scrim"></div>
   <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
     <div class="nav-group-label">Create</div>
-    <button class="nav-btn active" data-screen="single"><span>✦ Single Thumbnail</span><span class="nav-pill">11</span></button>
-    <button class="nav-btn" data-screen="sections"><span>▦ Section Illustrations</span><span class="nav-pill">5 Themes</span></button>
-    <a class="nav-link-ext" href="../bulk-option-a/index.html"><span>⧉ Bulk Covers</span><span class="nav-pill">Batch</span></a>
+    <button class="nav-btn active" data-screen="single"><span class="nav-btn-main" data-ico="sparkles">Single Thumbnail</span><span class="nav-pill">11</span></button>
+    <button class="nav-btn" data-screen="sections"><span class="nav-btn-main" data-ico="grid">Section Illustrations</span><span class="nav-pill">5</span></button>
+    <a class="nav-link-ext" href="../bulk-option-a/index.html"><span class="nav-btn-main" data-ico="layers">Bulk Covers</span><span class="nav-pill">Batch</span></a>
     <div class="nav-group-label">Library &amp; Updates</div>
-    <button class="nav-btn" data-screen="library"><span>▤ My Generations</span><span class="nav-pill" id="libCount">10</span></button>
-    <button class="nav-btn" data-screen="changelog"><span>☉ Changelog</span><span class="nav-pill">15</span></button>
-    <div class="nav-group-label">Switch Direction</div>
-    <a class="nav-link-ext" href="../redesign-option-b/index.html"><span>Option B · Guided</span></a>
-    <a class="nav-link-ext" href="../redesign-option-c/index.html"><span>Option C · Canvas</span></a>
+    <button class="nav-btn" data-screen="library"><span class="nav-btn-main" data-ico="folder">My Generations</span><span class="nav-pill" id="libCount">10</span></button>
+    <button class="nav-btn" data-screen="changelog"><span class="nav-btn-main" data-ico="clock">Changelog</span><span class="nav-pill">15</span></button>
+    <div class="nav-group-label">Other Options</div>
+    <a class="nav-link-ext" href="../redesign-option-b/index.html"><span class="nav-btn-main">Option B · Guided</span></a>
+    <a class="nav-link-ext" href="../redesign-option-c/index.html"><span class="nav-btn-main">Option C · Canvas</span></a>
   </aside>
 
-  <main class="main">
+  <main class="main" id="mainContent">
     <!-- SCREEN 1: SINGLE THUMBNAIL -->
     <section class="screen active" id="screen-single">
       <div class="page-head">
         <div>
           <h1>Single Thumbnail</h1>
-          <p>Visual format, style, and pose pickers beside a live aspect-ratio artboard with honest pre-flight checks.</p>
+          <p>Set copy, pick a visual layout, and verify fit before rendering.</p>
         </div>
         <div class="row-inline">
-          <button class="btn btn-sm" id="pinBtn" title="Pin current style for A/B comparison">📌 Pin A/B</button>
+          <button class="btn btn-sm" id="pinBtn" title="Pin current look for A/B comparison"></button>
           <button class="btn btn-sm" id="resetSingleBtn">Reset</button>
           <span class="tag blue" id="activeSpecTag">Scaler Blog · 615×410</span>
         </div>
@@ -215,46 +257,46 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
       <div class="studio-grid">
         <div class="card">
-          <div class="step-tabs" role="tablist">
-            <button class="step-tab active" role="tab" aria-selected="true" data-stab="source">1. Copy</button>
-            <button class="step-tab" role="tab" aria-selected="false" data-stab="format">2. Format (11)</button>
-            <button class="step-tab" role="tab" aria-selected="false" data-stab="style">3. Style &amp; Pose</button>
+          <div class="step-tabs" role="tablist" aria-label="Thumbnail settings">
+            <button class="step-tab active" role="tab" aria-selected="true" data-stab="source">Copy</button>
+            <button class="step-tab" role="tab" aria-selected="false" data-stab="format">Format (11)</button>
+            <button class="step-tab" role="tab" aria-selected="false" data-stab="style">Style &amp; Pose</button>
           </div>
 
           <div class="step-pane active" id="stab-source">
             <div class="field">
-              <label for="sUrl">Blog URL <span style="font-weight:500;text-transform:none">(optional auto-fill)</span></label>
+              <label class="field-label" for="sUrl"><span>Blog URL <span class="label-opt">(optional)</span></span></label>
               <div class="row-inline" style="flex-wrap:nowrap">
-                <input class="input" id="sUrl" placeholder="https://www.scaler.com/blog/..."/>
+                <input class="input" id="sUrl" name="blog_url" type="url" autocomplete="off" spellcheck="false" placeholder="https://www.scaler.com/blog/…"/>
                 <button class="btn" id="autoFillBtn">Auto-fill</button>
               </div>
-              <div class="row-inline" style="margin-top:6px">
+              <div class="row-inline" style="margin-top:8px;gap:5px">
                 <button class="preset" data-preset="sre">SRE Roadmap</button>
                 <button class="preset" data-preset="api">API Security</button>
                 <button class="preset" data-preset="vibe">Vibe Coding</button>
                 <button class="preset" data-preset="ar">Applied Roots</button>
                 <button class="preset" data-preset="bad">Invalid URL</button>
               </div>
-              <div class="hint" id="urlMsg">Paste a blog link to fill copy and suggest the right publication format.</div>
+              <div class="hint" id="urlMsg">Paste a link to populate copy and suggest the matching format.</div>
             </div>
             <div class="field">
-              <label for="sTitle">Cover Headline <span class="tag" id="titleLenTag">0 chars</span></label>
-              <input class="input" id="sTitle" value="SRE Roadmap 2026" placeholder="e.g. Kubernetes Roadmap 2026"/>
+              <label class="field-label" for="sTitle"><span>Cover headline</span><span class="tag" id="titleLenTag">0 chars</span></label>
+              <input class="input" id="sTitle" name="headline" autocomplete="off" value="SRE Roadmap 2026" placeholder="e.g. Kubernetes Roadmap 2026…"/>
               <div class="hint" id="titleHint"></div>
             </div>
             <div class="field">
-              <label for="sSub">Subtitle <span style="font-weight:500;text-transform:none">(optional)</span></label>
-              <input class="input" id="sSub" value="Essential Skills, Tools & Automation" placeholder="Short supporting line"/>
+              <label class="field-label" for="sSub"><span>Subtitle <span class="label-opt">(optional)</span></span></label>
+              <input class="input" id="sSub" name="subtitle" autocomplete="off" value="Essential Skills, Tools &amp; Automation" placeholder="Short supporting line…"/>
               <div class="hint" id="subHint"></div>
             </div>
             <div class="field">
-              <label for="sNotes">Art-Direction Notes</label>
-              <textarea class="textarea" id="sNotes" placeholder="Wardrobe, mood, prop tweak — or 'ACCENT WORD: Agentic' for Applied Roots."></textarea>
+              <label class="field-label" for="sNotes">Art-direction notes</label>
+              <textarea class="textarea" id="sNotes" name="notes" placeholder="Mood, props, or “ACCENT WORD: Agentic” for Applied Roots…"></textarea>
             </div>
-            <details style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface-2)">
-              <summary style="font-weight:700;font-size:12px;cursor:pointer">Blog Body Context (for step labels &amp; drafts)</summary>
-              <label for="sContext" style="position:absolute;left:-9999px">Blog body context</label>
-              <textarea class="textarea" id="sContext" style="margin-top:8px" placeholder="Paste article headings or script. Overrides URL text when provided."></textarea>
+            <details class="disclosure">
+              <summary>Blog body context</summary>
+              <label class="sr-only" for="sContext">Blog body context</label>
+              <textarea class="textarea" id="sContext" style="margin-top:8px" placeholder="Paste headings or article text. Overrides URL copy when filled…"></textarea>
             </details>
           </div>
 
@@ -265,32 +307,32 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
           <div class="step-pane" id="stab-style">
             <div class="field">
-              <label>Visual Style Variant <span class="tag blue" id="variantActiveTag">Auto</span></label>
+              <div class="field-label"><span>Style variant</span><span class="tag blue" id="variantActiveTag">Auto</span></div>
               <div class="variant-grid" id="variantGrid"></div>
             </div>
             <div class="field" id="poseSection">
-              <label>Character Pose</label>
+              <div class="field-label">Character pose</div>
               <div class="pose-grid" id="poseGrid"></div>
             </div>
-            <div class="hint" id="poseNotice" style="display:none;padding:9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border)"></div>
+            <div class="hint" id="poseNotice" style="display:none;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border)"></div>
           </div>
 
           <div class="inspector-foot">
             <div>
-              <div style="font-weight:800;font-size:13px">Est. <span id="estCost">~7 credits</span></div>
-              <div style="font-size:11px;color:var(--subtle)">Prompt review is free before render</div>
+              <div style="font-weight:700;font-size:13.5px" class="num">Est. <span id="estCost">7 credits</span></div>
+              <div style="font-size:11.5px;color:var(--subtle)">Prompt review is free</div>
             </div>
-            <button class="btn btn-primary" id="genSingleBtn">⚡ Generate Cover</button>
+            <button class="btn btn-primary" id="genSingleBtn"></button>
           </div>
         </div>
 
-        <!-- Right Sticky Live Artboard -->
+        <!-- Sticky Live Artboard -->
         <div class="card canvas-wrap">
           <div class="panel-head">
-            <div class="canvas-tabs" role="tablist">
-              <button class="ctab active" data-ctab="preview">Artboard</button>
-              <button class="ctab" data-ctab="prompt">Prompt</button>
-              <button class="ctab" data-ctab="output">Output</button>
+            <div class="canvas-tabs" role="tablist" aria-label="Artboard views">
+              <button class="ctab active" role="tab" aria-selected="true" data-ctab="preview">Artboard</button>
+              <button class="ctab" role="tab" aria-selected="false" data-ctab="prompt">Prompt</button>
+              <button class="ctab" role="tab" aria-selected="false" data-ctab="output">Output</button>
             </div>
             <div class="row-inline" id="artControls">
               <button class="chip" id="guidesBtn" aria-pressed="false">Guides</button>
@@ -302,43 +344,50 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
           <div class="panel-body">
             <div id="ctab-preview">
               <div class="preview-stage" id="previewStage">
-                <div class="loading-overlay" id="genLoader"><div class="spinner"></div><span>Simulating render (~7 credits)…</span></div>
+                <div class="loading-overlay" id="genLoader"><div class="spinner" aria-hidden="true"></div><span>Rendering preview…</span></div>
                 <div class="preview-frame" id="previewFrame"></div>
                 <div class="preview-frame" id="compareFrame" style="display:none"></div>
               </div>
               <div class="qa-strip" id="qaStrip"></div>
-              <div class="row-inline" style="justify-content:space-between;margin-top:8px">
-                <span class="sim-chip">Simulated Live Artboard — No Credits Spent</span>
-                <button class="btn btn-sm" id="clearPinBtn" style="display:none">Clear A/B Pin</button>
+              <div class="row-inline" style="justify-content:space-between;margin-top:10px">
+                <span class="sim-note">Simulated live preview · no credits spent</span>
+                <button class="btn btn-sm" id="clearPinBtn" style="display:none">Clear A/B pin</button>
               </div>
             </div>
 
             <div id="ctab-prompt" style="display:none">
               <div class="field">
-                <label for="promptBox">Editable Generation Prompt <span class="row-inline"><label style="text-transform:none;font-weight:600;margin:0;cursor:pointer"><input type="checkbox" id="lockPromptChk"/> Lock manual edits</label></span></label>
-                <textarea class="textarea" id="promptBox" style="min-height:230px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></textarea>
-                <div class="hint">Locking prevents variant/copy changes from overwriting your custom prompt tweaks.</div>
+                <div class="field-label">
+                  <label for="promptBox">Generation prompt</label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:12px;color:var(--muted);cursor:pointer"><input type="checkbox" id="lockPromptChk"/> Lock edits</label>
+                </div>
+                <textarea class="textarea mono-box" id="promptBox" style="min-height:220px"></textarea>
+                <div class="hint">Locking prevents form changes from overwriting manual edits.</div>
               </div>
+              <details class="disclosure" style="margin-bottom:14px">
+                <summary>Planner output (JSON)</summary>
+                <pre class="mono-box" id="plannerJsonBox" style="margin:8px 0 0;white-space:pre-wrap;color:var(--muted);font-size:11.5px;max-height:180px;overflow:auto"></pre>
+              </details>
               <div class="row-inline">
-                <button class="btn" id="rebuildPromptBtn">↻ Rebuild</button>
-                <button class="btn" id="copyPromptBtn">Copy Prompt</button>
-                <button class="btn btn-primary" id="renderFromPromptBtn">⚡ Render Simulated (~7 cr)</button>
+                <button class="btn" id="rebuildPromptBtn"></button>
+                <button class="btn" id="copyPromptBtn"></button>
+                <button class="btn btn-primary" id="renderFromPromptBtn"></button>
               </div>
             </div>
 
             <div id="ctab-output" style="display:none">
               <div id="outputEmpty" class="empty-state">
-                <strong>No simulated render yet</strong>
-                <p style="margin:6px 0 12px">Click <em>Generate Cover</em> to simulate rendering and unlock export controls.</p>
-                <button class="btn btn-primary btn-sm" onclick="runSingleSim()">Run Simulated Render</button>
+                <strong style="color:var(--text)">No render yet</strong>
+                <p style="margin:6px 0 14px;font-size:13px">Run a simulated render to unlock SVG and spec downloads.</p>
+                <button class="btn btn-primary btn-sm" id="emptyRenderBtn">Render preview</button>
               </div>
               <div id="outputDone" style="display:none">
                 <div class="preview-stage" style="min-height:280px"><div class="preview-frame" id="outputFrame"></div></div>
-                <div class="qa-strip" style="margin-top:10px"><span class="tag green">✓ Simulated Render Complete</span><span class="tag" id="outFileInfo"></span><span class="tag amber">−7 simulated credits</span></div>
-                <div class="row-inline" style="margin-top:12px">
-                  <button class="btn btn-primary" id="dlPngBtn">↓ Download Mockup (SVG)</button>
-                  <button class="btn" id="dlWebpBtn">↓ Download Spec (JSON)</button>
-                  <button class="btn" id="saveToLibBtn">Save to My Generations</button>
+                <div class="qa-strip" id="outTags"></div>
+                <div class="row-inline" style="margin-top:14px">
+                  <button class="btn btn-primary" id="dlPngBtn"></button>
+                  <button class="btn" id="dlWebpBtn"></button>
+                  <button class="btn" id="saveToLibBtn">Save to Library</button>
                 </div>
               </div>
             </div>
@@ -352,47 +401,47 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
       <div class="page-head">
         <div>
           <h1>Section Illustrations</h1>
-          <p>Paste a live URL or draft article body, tweak each Illustration Text separately from its H2, and pick a visual family.</p>
+          <p>Extract sections from a link or draft, edit each caption, and render in one family.</p>
         </div>
         <span class="tag amber" id="secCreditBadge">Est. 28 credits</span>
       </div>
       <div class="sec-layout">
         <div class="card panel-body">
-          <div class="row-inline" style="margin-bottom:10px">
+          <div class="row-inline" style="margin-bottom:12px">
             <button class="chip active" id="srcUrlTab">Blog URL</button>
-            <button class="chip" id="srcBodyTab">Paste Draft Body</button>
+            <button class="chip" id="srcBodyTab">Draft text</button>
           </div>
           <div class="field" id="secUrlBox">
-            <label for="secUrl">Live Blog URL</label>
-            <input class="input" id="secUrl" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/>
+            <label class="field-label" for="secUrl">Live blog URL</label>
+            <input class="input" id="secUrl" type="url" autocomplete="off" spellcheck="false" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/>
           </div>
           <div class="field" id="secBodyBox" style="display:none">
-            <label for="secBodyTa">Article Headings / Body</label>
-            <textarea class="textarea" id="secBodyTa" placeholder="Paste H2 headings + paragraphs for unpublished drafts…"></textarea>
+            <label class="field-label" for="secBodyTa">Article headings or body</label>
+            <textarea class="textarea" id="secBodyTa" placeholder="Paste H2 headings and paragraphs for an unpublished draft…"></textarea>
           </div>
           <div class="field">
-            <label>Illustration Family (Visual Previews)</label>
+            <div class="field-label">Illustration family</div>
             <div class="theme-cards" id="secThemeCards"></div>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:12px;cursor:pointer">
-            <input type="checkbox" id="secOverviewChk" checked/> Include Combined Overview Graph (+7 cr)
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;margin-bottom:14px;cursor:pointer">
+            <input type="checkbox" id="secOverviewChk" checked/> Include combined overview graph (+7 cr)
           </label>
           <div class="row-inline">
-            <button class="btn" id="extractSecBtn">↻ Extract Sections</button>
-            <button class="btn btn-primary" id="genSecBtn">⚡ Generate Selected</button>
+            <button class="btn" id="extractSecBtn"></button>
+            <button class="btn btn-primary" id="genSecBtn"></button>
           </div>
         </div>
 
         <div class="card panel-body">
-          <div class="row-inline" style="justify-content:space-between;margin-bottom:10px">
-            <strong id="secCountLabel">Detected Sections (5)</strong>
-            <button class="btn btn-sm" id="addSecBtn">+ Add Section</button>
+          <div class="row-inline" style="justify-content:space-between;margin-bottom:12px">
+            <strong id="secCountLabel" class="num">Detected sections (5)</strong>
+            <button class="btn btn-sm" id="addSecBtn"></button>
           </div>
           <div class="sec-list" id="secList"></div>
-          <div id="secGalleryWrap" style="margin-top:18px;display:none">
+          <div id="secGalleryWrap" style="margin-top:20px;display:none">
             <div class="row-inline" style="justify-content:space-between">
-              <strong>Generated Series (Simulated)</strong>
-              <button class="btn btn-sm" id="secZipBtn">↓ Export Manifest (JSON)</button>
+              <strong>Generated series (simulated)</strong>
+              <button class="btn btn-sm" id="secZipBtn"></button>
             </div>
             <div class="sec-gallery" id="secGallery"></div>
           </div>
@@ -405,23 +454,23 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
       <div class="page-head">
         <div>
           <h1>My Generations</h1>
-          <p>Grouped by true blog campaign with uncropped thumbnails, variant badges, A/B pin compare, and safe delete + undo.</p>
+          <p>Campaign folders with uncropped artwork, prompt specs, and undoable delete.</p>
         </div>
-        <button class="btn btn-sm" id="exportCsvBtn">↓ Export Index CSV</button>
+        <button class="btn btn-sm" id="exportCsvBtn"></button>
       </div>
       <div class="kpi-row">
-        <div class="card kpi"><div class="lbl">Credits Remaining</div><div class="val" id="libCredits">448</div></div>
-        <div class="card kpi"><div class="lbl">Campaign Spend</div><div class="val" id="libSpend">70 cr</div></div>
-        <div class="card kpi"><div class="lbl">Blog Campaigns</div><div class="val" id="libProjCount">3</div></div>
-        <div class="card kpi"><div class="lbl">Rendered Assets</div><div class="val" id="libAssetCount">10</div></div>
+        <div class="card kpi"><div class="lbl">Credits remaining</div><div class="val" id="libCredits">448</div></div>
+        <div class="card kpi"><div class="lbl">Campaign spend</div><div class="val" id="libSpend">70 cr</div></div>
+        <div class="card kpi"><div class="lbl">Blog campaigns</div><div class="val" id="libProjCount">3</div></div>
+        <div class="card kpi"><div class="lbl">Rendered assets</div><div class="val" id="libAssetCount">10</div></div>
       </div>
       <div class="row-inline" style="margin-bottom:14px">
-        <input class="input" id="libSearch" placeholder="Search blog, headline, variant…" style="max-width:290px"/>
-        <select class="select" id="libSiteFilter" aria-label="Filter by site" style="max-width:190px">
-          <option value="all">All Publications</option><option value="scaler_blog">Scaler Blog</option><option value="scaler_topics">Scaler Topics</option><option value="varsity">Varsity</option>
+        <input class="input" id="libSearch" aria-label="Search generations" placeholder="Search blog, headline, or variant…" style="max-width:290px"/>
+        <select class="select" id="libSiteFilter" aria-label="Filter by publication" style="max-width:190px">
+          <option value="all">All publications</option><option value="scaler_blog">Scaler Blog</option><option value="scaler_topics">Scaler Topics</option><option value="varsity">Varsity</option>
         </select>
-        <select class="select" id="libTypeFilter" aria-label="Filter by asset type" style="max-width:190px">
-          <option value="all">All Formats</option><option value="Roadmap">Roadmap</option><option value="Syllabus">Syllabus</option><option value="Tech Card">Tech Card</option><option value="Concept Card">Concept Card</option><option value="Varsity Banner">Varsity Banner</option><option value="Section Illustration">Section Illustration</option>
+        <select class="select" id="libTypeFilter" aria-label="Filter by format" style="max-width:190px">
+          <option value="all">All formats</option><option value="Roadmap">Roadmap</option><option value="Syllabus">Syllabus</option><option value="Tech Card">Tech Card</option><option value="Concept Card">Concept Card</option><option value="Varsity Banner">Varsity Banner</option><option value="Section Illustration">Section Illustration</option>
         </select>
       </div>
       <div id="libContainer"></div>
@@ -430,27 +479,31 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <!-- SCREEN 4: CHANGELOG -->
     <section class="screen" id="screen-changelog">
       <div class="page-head">
-        <div><h1>Changelog</h1><p>15 shipped releases from Blogframe, filterable by type and keyword.</p></div>
+        <div><h1>Changelog</h1><p>15 shipped updates, filterable by type or keyword.</p></div>
         <div class="row-inline">
-          <input class="input" id="clSearch" placeholder="Search releases…" aria-label="Search releases" style="width:200px"/>
+          <input class="input" id="clSearch" aria-label="Search releases" placeholder="Search releases…" style="width:210px"/>
           <select class="select" id="clTag" aria-label="Filter release tag" style="width:140px">
-            <option value="all">All Tags</option><option value="New">New</option><option value="Updated">Updated</option><option value="Fixed">Fixed</option><option value="Testing">Testing</option><option value="Initial">Initial</option>
+            <option value="all">All tags</option><option value="New">New</option><option value="Updated">Updated</option><option value="Fixed">Fixed</option><option value="Testing">Testing</option><option value="Initial">Initial</option>
           </select>
         </div>
       </div>
-      <div class="cl-layout"><div class="card cl-nav" id="clNav"></div><div id="clList"></div></div>
+      <div class="cl-layout"><nav class="card cl-nav" id="clNav" aria-label="Release jump links"></nav><div id="clList"></div></div>
     </section>
   </main>
 </div>
 
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="modal"><div class="panel-head"><strong id="mTitle">Asset</strong><button class="btn btn-sm" onclick="document.getElementById('modalBg').classList.remove('show')">Close</button></div><div class="panel-body" id="mBody"></div></div>
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <div class="panel-head"><strong id="mTitle">Asset</strong><button class="btn btn-sm" id="modalCloseBtn">Close</button></div>
+    <div class="panel-body" id="mBody"></div>
+  </div>
 </div>
-<div class="toast" id="toastEl"></div>
+<div class="toast" id="toastEl" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="../shared_data.js"></script>
 <script>
 const D = window.BF_DATA;
+const ico = D.icon.bind(D);
 let credits = D.user.credits;
 let state = {
   siteFilter: 'all', typeId: 'roadmap', variantId: 'auto', pose: D.coverTypes[0].poses[0],
@@ -458,29 +511,74 @@ let state = {
   sections: JSON.parse(JSON.stringify(D.sampleSections)),
   projects: JSON.parse(JSON.stringify(D.myGenerations)), lastDeleted: null
 };
+
+// Mount static icons
 document.getElementById('userChip').textContent = D.user.email;
+document.getElementById('menuBtn').innerHTML = ico('menu', 16);
+document.getElementById('crIco').innerHTML = ico('coins', 14);
+document.getElementById('pinBtn').innerHTML = `${ico('pin', 14)} Pin A/B`;
+document.getElementById('genSingleBtn').innerHTML = `${ico('bolt', 14)} Generate Cover`;
+document.getElementById('rebuildPromptBtn').innerHTML = `${ico('refresh', 14)} Rebuild`;
+document.getElementById('copyPromptBtn').innerHTML = `${ico('copy', 14)} Copy prompt`;
+document.getElementById('renderFromPromptBtn').innerHTML = `${ico('bolt', 14)} Render preview`;
+document.getElementById('dlPngBtn').innerHTML = `${ico('download', 14)} Download SVG`;
+document.getElementById('dlWebpBtn').innerHTML = `${ico('download', 14)} Download Spec`;
+document.getElementById('extractSecBtn').innerHTML = `${ico('refresh', 14)} Extract sections`;
+document.getElementById('genSecBtn').innerHTML = `${ico('bolt', 14)} Generate selected`;
+document.getElementById('addSecBtn').innerHTML = `${ico('plus', 14)} Add section`;
+document.getElementById('secZipBtn').innerHTML = `${ico('download', 14)} Export manifest`;
+document.getElementById('exportCsvBtn').innerHTML = `${ico('download', 14)} Export CSV`;
+document.querySelectorAll('[data-ico]').forEach(el => { el.insertAdjacentHTML('afterbegin', ico(el.dataset.ico, 15)); });
+function syncThemeBtn() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const btn = document.getElementById('themeBtn');
+  btn.innerHTML = `${ico(dark ? 'sun' : 'moon', 14)} ${dark ? 'Light' : 'Dark'}`;
+  btn.setAttribute('aria-pressed', String(dark));
+  document.getElementById('metaTheme').setAttribute('content', dark ? '#111827' : '#FFFFFF');
+}
+syncThemeBtn();
 
 function toast(msg, actionLbl, onAction) {
   const t = document.getElementById('toastEl');
-  t.innerHTML = D.esc(msg) + (actionLbl ? `<button id="tAct">${D.esc(actionLbl)}</button>` : '');
+  t.innerHTML = `<span>${D.esc(msg)}</span>` + (actionLbl ? `<button id="tAct" type="button">${D.esc(actionLbl)}</button>` : '');
   t.classList.add('show');
   if (actionLbl && onAction) t.querySelector('#tAct').onclick = () => { onAction(); t.classList.remove('show'); };
-  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), actionLbl ? 4200 : 2500);
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), actionLbl ? 4400 : 2500);
 }
-function setCredits(v) { credits = Math.max(0, v); document.querySelector('#creditPill span').textContent = credits; document.getElementById('libCredits').textContent = credits; }
+function setCredits(v) {
+  credits = Math.max(0, v);
+  document.getElementById('crVal').textContent = credits;
+  document.getElementById('libCredits').textContent = credits;
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+document.getElementById('modalCloseBtn').onclick = closeModal;
+document.getElementById('modalBg').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('scrim').classList.remove('open');
+    document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
+  }
+});
 
 // Navigation
+function toggleSidebar(open) {
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('scrim').classList.toggle('open', open);
+  document.getElementById('menuBtn').setAttribute('aria-expanded', String(open));
+}
 document.querySelectorAll('.nav-btn[data-screen]').forEach(b => b.onclick = () => {
   document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + b.dataset.screen).classList.add('active');
-  document.getElementById('sidebar').classList.remove('open');
+  toggleSidebar(false);
 });
-document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('menuBtn').onclick = () => toggleSidebar(!document.getElementById('sidebar').classList.contains('open'));
+document.getElementById('scrim').onclick = () => toggleSidebar(false);
 document.getElementById('themeBtn').onclick = () => {
-  const h = document.documentElement, n = h.dataset.theme === 'dark' ? 'light' : 'dark';
-  h.dataset.theme = n; document.getElementById('themeBtn').textContent = n === 'dark' ? '☀️ Light' : '🌙 Dark';
-  document.getElementById('themeBtn').setAttribute('aria-pressed', String(n === 'dark'));
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  syncThemeBtn();
 };
 
 // Tabs
@@ -492,10 +590,17 @@ document.querySelectorAll('.step-tab').forEach(t => t.onclick = () => {
 });
 document.querySelectorAll('.ctab').forEach(t => t.onclick = () => switchCtab(t.dataset.ctab));
 function switchCtab(id) {
-  document.querySelectorAll('.ctab').forEach(x => x.classList.toggle('active', x.dataset.ctab === id));
+  document.querySelectorAll('.ctab').forEach(x => {
+    const on = x.dataset.ctab === id;
+    x.classList.toggle('active', on);
+    x.setAttribute('aria-selected', String(on));
+  });
   ['preview','prompt','output'].forEach(k => document.getElementById('ctab-' + k).style.display = k === id ? 'block' : 'none');
   document.getElementById('artControls').style.display = id === 'preview' ? 'flex' : 'none';
-  if (id === 'prompt' && !document.getElementById('lockPromptChk').checked) document.getElementById('promptBox').value = currentPrompt();
+  if (id === 'prompt') {
+    if (!document.getElementById('lockPromptChk').checked) document.getElementById('promptBox').value = currentPrompt();
+    document.getElementById('plannerJsonBox').textContent = D.plannerJSON(currentOpts());
+  }
 }
 document.querySelectorAll('[data-psize]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-psize]').forEach(x => x.classList.remove('active')); b.classList.add('active');
@@ -507,15 +612,17 @@ document.getElementById('guidesBtn').onclick = e => {
 };
 document.getElementById('pinBtn').onclick = () => {
   state.pinned = { svg: currentSVG(), label: `${currentType().label} · ${currentVariant().name}` };
-  document.getElementById('compareFrame').innerHTML = `<div style="padding:5px 8px;font-size:11px;font-weight:700;background:#0F172A;color:#fff">PINNED A: ${D.esc(state.pinned.label)}</div>` + state.pinned.svg;
+  document.getElementById('compareFrame').innerHTML = `<div class="frame-cap" style="background:#0F172A"><span>A · ${D.esc(state.pinned.label)}</span></div>` + state.pinned.svg;
   document.getElementById('compareFrame').style.display = 'block';
   document.getElementById('previewStage').classList.add('compare-mode');
   document.getElementById('clearPinBtn').style.display = 'inline-flex';
-  toast('Pinned current look as A — change style/variant to compare B side-by-side');
+  renderPreview();
+  toast('Pinned as A — change variant to compare B');
 };
 document.getElementById('clearPinBtn').onclick = () => {
   state.pinned = null; document.getElementById('compareFrame').style.display = 'none';
   document.getElementById('previewStage').classList.remove('compare-mode'); document.getElementById('clearPinBtn').style.display = 'none';
+  renderPreview();
 };
 
 function currentType() { return D.coverTypes.find(t => t.id === state.typeId) || D.coverTypes[0]; }
@@ -529,19 +636,20 @@ function currentPrompt() { return D.buildPrompt(currentOpts()); }
 
 function renderPreview() {
   const o = currentOpts(), t = currentType(), s = D.sites.find(x => x.id === t.site);
-  document.getElementById('previewFrame').innerHTML = (state.pinned ? `<div style="padding:5px 8px;font-size:11px;font-weight:700;background:var(--primary);color:#fff">LIVE B: ${D.esc(currentVariant().name)}</div>` : '') + currentSVG();
+  document.getElementById('previewFrame').innerHTML = (state.pinned ? `<div class="frame-cap" style="background:var(--primary)"><span>B · ${D.esc(currentVariant().name)}</span></div>` : '') + currentSVG();
   document.getElementById('activeSpecTag').textContent = `${s ? s.name : t.site} · ${t.size}`;
   document.getElementById('titleHint').textContent = t.titleHint;
   document.getElementById('subHint').textContent = t.subtitleHint;
   document.getElementById('titleLenTag').textContent = `${o.title.trim().length} chars`;
-  document.getElementById('estCost').textContent = `~${t.credits} credits`;
+  document.getElementById('estCost').textContent = `${t.credits} credits`;
   document.getElementById('variantActiveTag').textContent = currentVariant().name;
   const qa = D.analyzeCover(o);
   const pills = [`<span class="tag blue">${D.esc(s ? s.short : t.site)} · ${t.size}</span>`];
-  if (qa.ok) pills.push('<span class="tag green">✓ Copy fits target ratio</span>');
-  else qa.warnings.forEach(w => pills.push(`<span class="tag ${w.lvl==='err'?'red':'amber'}">⚠ ${D.esc(w.msg)}</span>`));
+  if (qa.ok) pills.push(`<span class="tag green">${ico('check', 12)} Copy fits ratio</span>`);
+  else qa.warnings.forEach(w => pills.push(`<span class="tag ${w.lvl==='err'?'red':'amber'}">${ico('alert', 12)} ${D.esc(w.msg)}</span>`));
   document.getElementById('qaStrip').innerHTML = pills.join('');
   if (!document.getElementById('lockPromptChk').checked) document.getElementById('promptBox').value = currentPrompt();
+  document.getElementById('plannerJsonBox').textContent = D.plannerJSON(o);
 }
 
 function renderSiteFilters() {
@@ -553,7 +661,7 @@ function renderSiteFilters() {
 function renderTypes() {
   const list = state.siteFilter === 'all' ? D.coverTypes : D.coverTypes.filter(t => t.site === state.siteFilter);
   document.getElementById('typeGrid').innerHTML = list.map(t => `<button class="type-card ${t.id === state.typeId ? 'active' : ''}" data-tid="${t.id}">
-    <div class="thumb-well">${t.refImg ? `<img src="${t.refImg}" alt="${D.esc(t.label)} sample"/>` : D.renderCoverSVG({ typeId: t.id, title: t.label, variantId: t.variants[1]?.id || 'auto' })}</div>
+    <div class="thumb-well">${t.refImg ? `<img src="${t.refImg}" alt="${D.esc(t.label)} sample" width="300" height="200"/>` : D.renderCoverSVG({ typeId: t.id, title: t.label, variantId: t.variants[1]?.id || 'auto' })}</div>
     <div class="type-name">${D.esc(t.label)}</div>
     <div class="type-meta"><span>${D.sites.find(s=>s.id===t.site)?.short||t.site}</span><span>${t.size}</span></div>
   </button>`).join('');
@@ -579,11 +687,11 @@ function renderVariants() {
     document.querySelectorAll('[data-pose]').forEach(b => b.onclick = () => { state.pose = b.dataset.pose; renderVariants(); renderPreview(); });
   } else {
     ps.style.display = 'none'; note.style.display = 'block';
-    note.textContent = `No character figure in "${v.name}" — pose picker hidden so you never see contradictory hints.`;
+    note.textContent = `“${v.name}” has no character figure — pose options aren’t needed.`;
   }
 }
 
-['sTitle','sSub','sNotes'].forEach(id => document.getElementById(id).addEventListener('input', () => { renderPreview(); }));
+['sTitle','sSub','sNotes'].forEach(id => document.getElementById(id).addEventListener('input', renderPreview));
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
   const p = b.dataset.preset, msg = document.getElementById('urlMsg');
   const map = {
@@ -594,24 +702,26 @@ document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
     bad: ['htps://not-a-valid-blog','','','']
   };
   const [u, ti, su, nt] = map[p]; document.getElementById('sUrl').value = u;
-  if (p === 'bad') { msg.textContent = '✗ Invalid URL scheme — must start with https://.'; msg.className = 'hint err'; return; }
+  if (p === 'bad') { msg.textContent = 'Invalid URL scheme — start with https://.'; msg.className = 'hint err'; return; }
   document.getElementById('sTitle').value = ti; document.getElementById('sSub').value = su; document.getElementById('sNotes').value = nt;
   runAutoFill();
 });
 function runAutoFill() {
   const u = document.getElementById('sUrl').value.trim(), msg = document.getElementById('urlMsg');
-  if (!/^https?:\/\//.test(u)) { msg.textContent = '✗ URL must start with https:// (edit headline manually or fix link).'; msg.className = 'hint err'; return; }
+  if (!/^https?:\/\//.test(u)) { msg.textContent = 'URL must start with https:// — fix the link or enter copy manually.'; msg.className = 'hint err'; return; }
   const det = D.detectSiteAndType(u); state.typeId = det.type; state.variantId = 'auto';
-  msg.textContent = `✓ Suggested ${D.sites.find(s=>s.id===det.site)?.name} · ${currentType().label} (${currentType().size})`; msg.className = 'hint';
+  msg.textContent = `Detected ${D.sites.find(s=>s.id===det.site)?.name} · ${currentType().label} (${currentType().size})`; msg.className = 'hint';
   renderTypes(); renderVariants(); renderPreview(); toast('Auto-fill applied (simulated)');
 }
 document.getElementById('autoFillBtn').onclick = runAutoFill;
 document.getElementById('resetSingleBtn').onclick = () => {
-  document.getElementById('sUrl').value=''; document.getElementById('sTitle').value=''; document.getElementById('sSub').value=''; document.getElementById('sNotes').value='';
-  document.getElementById('urlMsg').textContent='Paste a blog link to fill copy and suggest the right publication format.'; document.getElementById('urlMsg').className='hint'; renderPreview();
+  ['sUrl','sTitle','sSub','sNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('urlMsg').textContent = 'Paste a link to populate copy and suggest the matching format.';
+  document.getElementById('urlMsg').className = 'hint';
+  renderPreview();
 };
 function runSingleSim() {
-  if (!document.getElementById('sTitle').value.trim()) { toast('Enter a headline first'); switchCtab('preview'); return; }
+  if (!document.getElementById('sTitle').value.trim()) { toast('Enter a headline first'); document.getElementById('sTitle').focus(); return; }
   if (credits < currentType().credits) { toast('Not enough simulated credits'); return; }
   switchCtab('preview'); document.getElementById('genLoader').classList.add('show');
   setTimeout(() => {
@@ -619,21 +729,22 @@ function runSingleSim() {
     const t = currentType();
     document.getElementById('outputEmpty').style.display = 'none'; document.getElementById('outputDone').style.display = 'block';
     document.getElementById('outputFrame').innerHTML = currentSVG();
-    document.getElementById('outFileInfo').textContent = `${t.label} · ${t.size} px`;
-    setCredits(credits - t.credits); switchCtab('output'); toast(`Simulated render ready (−${t.credits} cr)`);
-  }, 650);
+    document.getElementById('outTags').innerHTML = `<span class="tag green">${ico('check', 12)} Render ready (simulated)</span><span class="tag">${D.esc(t.label)} · ${t.size} px</span><span class="tag amber">−${t.credits} credits</span>`;
+    setCredits(credits - t.credits); switchCtab('output'); toast(`Render ready (−${t.credits} cr)`);
+  }, 600);
 }
 document.getElementById('genSingleBtn').onclick = runSingleSim;
 document.getElementById('renderFromPromptBtn').onclick = runSingleSim;
+document.getElementById('emptyRenderBtn').onclick = runSingleSim;
 document.getElementById('rebuildPromptBtn').onclick = () => { document.getElementById('promptBox').value = currentPrompt(); toast('Prompt rebuilt from form'); };
-document.getElementById('copyPromptBtn').onclick = () => { navigator.clipboard?.writeText(document.getElementById('promptBox').value); toast('Prompt copied to clipboard'); };
+document.getElementById('copyPromptBtn').onclick = () => { navigator.clipboard?.writeText(document.getElementById('promptBox').value); toast('Prompt copied'); };
 document.getElementById('dlPngBtn').onclick = () => D.downloadSimulated(D.exportPath({ site: currentType().site, title: document.getElementById('sTitle').value }, 'svg').replace(/\//g,'-'), document.getElementById('outputFrame').innerHTML, 'image/svg+xml');
 document.getElementById('dlWebpBtn').onclick = () => D.downloadSimulated('cover-spec.json', JSON.stringify(currentOpts(), null, 2), 'application/json');
 document.getElementById('saveToLibBtn').onclick = () => {
   const t = currentType(), title = document.getElementById('sTitle').value || 'Untitled';
   state.projects.unshift({ id: 'sim-'+Date.now(), blogTitle: title, site: t.site, url: document.getElementById('sUrl').value || 'https://www.scaler.com/blog/', updated: 'Just now', creditsUsed: t.credits,
     items: [{ id: 'it-'+Date.now(), title, type: t.label, variant: currentVariant().name, date: 'Just now (Simulated)', pngKB: 215, webpKB: 148, size: t.size, img: t.refImg || '../assets/roadmap_sre_gen.jpg', prompt: document.getElementById('promptBox').value || currentPrompt() }] });
-  renderLibrary(); toast('Saved campaign to My Generations');
+  renderLibrary(); toast('Saved to My Generations');
 };
 
 // Section Illustrations
@@ -641,33 +752,33 @@ document.getElementById('srcUrlTab').onclick = () => { document.getElementById('
 document.getElementById('srcBodyTab').onclick = () => { document.getElementById('srcBodyTab').classList.add('active'); document.getElementById('srcUrlTab').classList.remove('active'); document.getElementById('secUrlBox').style.display='none'; document.getElementById('secBodyBox').style.display='block'; };
 function renderThemeCards() {
   document.getElementById('secThemeCards').innerHTML = D.sectionThemes.map(th => `<button class="theme-card ${state.secTheme === th.id ? 'active' : ''}" data-th="${th.id}">
-    <div class="theme-prev">${D.renderThemeSVG(th.id)}</div><div><strong style="font-size:12.5px">${th.label}</strong><div style="font-size:11px;color:var(--subtle)">${th.desc}</div></div></button>`).join('');
+    <div class="theme-prev">${D.renderThemeSVG(th.id)}</div><div><strong style="font-size:13px">${th.label}</strong><div style="font-size:11.5px;color:var(--subtle)">${th.desc}</div></div></button>`).join('');
   document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { state.secTheme = b.dataset.th; renderThemeCards(); });
 }
 function updateSecCredits() {
   const sel = state.sections.filter(s => s.selected).length, ov = document.getElementById('secOverviewChk').checked ? 1 : 0;
-  document.getElementById('secCreditBadge').textContent = `Est. ${(sel + ov) * 7} cr (${sel} sec${ov ? ' + Overview' : ''})`;
-  document.getElementById('secCountLabel').textContent = `Detected Sections (${state.sections.length})`;
+  document.getElementById('secCreditBadge').textContent = `Est. ${(sel + ov) * 7} cr (${sel} sec${ov ? ' + overview' : ''})`;
+  document.getElementById('secCountLabel').textContent = `Detected sections (${state.sections.length})`;
 }
 function renderSections() {
   if (!state.sections.length) {
-    document.getElementById('secList').innerHTML = '<div class="empty-state">No sections left. Click <strong>+ Add Section</strong> or <strong>Extract Sections</strong>.</div>'; updateSecCredits(); return;
+    document.getElementById('secList').innerHTML = '<div class="empty-state">No sections left. Add one or re-extract from the blog.</div>'; updateSecCredits(); return;
   }
   document.getElementById('secList').innerHTML = state.sections.map((s, i) => `<div class="sec-item ${s.selected ? '' : 'disabled'}">
-    <input type="checkbox" ${s.selected ? 'checked' : ''} data-sidx="${i}" aria-label="Include section ${i+1}"/>
-    <div>
-      <div style="font-size:11px;color:var(--subtle);font-weight:600">H2: ${D.esc(s.heading)}</div>
-      <label style="font-size:10.5px;font-weight:700;color:var(--primary);display:block;margin-top:4px">ILLUSTRATION CAPTION
-        <input class="input" style="padding:5px 8px;margin-top:2px;font-weight:700" value="${D.esc(s.illText)}" data-sill="${i}"/></label>
+    <input type="checkbox" style="margin-top:4px" ${s.selected ? 'checked' : ''} data-sidx="${i}" aria-label="Include section ${i+1}"/>
+    <div style="min-width:0">
+      <div style="font-size:12px;color:var(--subtle);font-weight:500;margin-bottom:5px">H2: ${D.esc(s.heading)}</div>
+      <label class="field-label" style="font-size:11.5px;color:var(--primary);margin-bottom:3px" for="sill-${i}">Illustration caption</label>
+      <input class="input" id="sill-${i}" style="min-height:34px;font-weight:600" value="${D.esc(s.illText)}" data-sill="${i}"/>
     </div>
-    <button class="btn btn-sm" data-sdel="${i}" aria-label="Remove section">✕</button></div>`).join('');
+    <button class="btn btn-sm btn-ghost" data-sdel="${i}" aria-label="Remove section ${i+1}">${ico('x', 14)}</button></div>`).join('');
   document.querySelectorAll('[data-sidx]').forEach(c => c.onchange = () => { state.sections[c.dataset.sidx].selected = c.checked; renderSections(); });
   document.querySelectorAll('[data-sill]').forEach(inp => inp.onchange = () => { state.sections[inp.dataset.sill].illText = inp.value; });
   document.querySelectorAll('[data-sdel]').forEach(b => b.onclick = () => { state.sections.splice(+b.dataset.sdel, 1); renderSections(); });
   updateSecCredits();
 }
 document.getElementById('secOverviewChk').onchange = updateSecCredits;
-document.getElementById('addSecBtn').onclick = () => { state.sections.push({ id: 's'+Date.now(), heading: 'Custom Section Heading', illText: 'Key Visual Takeaway', summary: '', selected: true }); renderSections(); };
+document.getElementById('addSecBtn').onclick = () => { state.sections.push({ id: 's'+Date.now(), heading: 'Custom section heading', illText: 'Key visual takeaway', summary: '', selected: true }); renderSections(); };
 document.getElementById('extractSecBtn').onclick = () => { state.sections = JSON.parse(JSON.stringify(D.sampleSections)); renderSections(); toast('Extracted 5 sections (simulated)'); };
 document.getElementById('genSecBtn').onclick = () => {
   const chosen = state.sections.filter(s => s.selected); if (!chosen.length) { toast('Select at least one section'); return; }
@@ -675,12 +786,12 @@ document.getElementById('genSecBtn').onclick = () => {
   const ov = document.getElementById('secOverviewChk').checked;
   const cost = (chosen.length + (ov ? 1 : 0)) * 7; if (credits < cost) { toast('Not enough credits'); return; }
   setCredits(credits - cost);
-  const cards = chosen.map((s, i) => `<div class="ill-card"><div class="thumb-well" style="border:0;border-radius:0">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}</div>
-    <div class="panel-body" style="padding:9px"><strong style="font-size:12px">${D.esc(s.illText)}</strong><div class="row-inline" style="margin-top:6px"><button class="btn btn-sm" onclick="toast('Regenerated ${D.esc(s.illText)} (simulated)')">↻ Regen</button></div></div></div>`);
-  if (ov) cards.unshift(`<div class="ill-card" style="border-color:var(--primary)"><div class="thumb-well" style="border:0;border-radius:0"><img src="../assets/sec_04_overview.jpg" alt="Combined overview graph"/></div>
-    <div class="panel-body" style="padding:9px"><span class="tag blue">Overview Graph</span><strong style="display:block;font-size:12px;margin-top:3px">All ${chosen.length} Sections Combined</strong></div></div>`);
+  const cards = chosen.map(s => `<div class="ill-card"><div class="thumb-well" style="border:0;border-radius:0">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}</div>
+    <div class="panel-body" style="padding:10px 12px"><strong style="font-size:12.5px">${D.esc(s.illText)}</strong><div class="row-inline" style="margin-top:8px"><button class="btn btn-sm" onclick="toast('Regenerated ${D.esc(s.illText)} (simulated)')">${ico('refresh', 12)} Regen</button></div></div></div>`);
+  if (ov) cards.unshift(`<div class="ill-card" style="border-color:var(--primary)"><div class="thumb-well" style="border:0;border-radius:0"><img src="../assets/sec_04_overview.jpg" alt="Combined overview graph" width="320" height="240"/></div>
+    <div class="panel-body" style="padding:10px 12px"><span class="tag blue">Overview graph</span><strong style="display:block;font-size:12.5px;margin-top:4px">All ${chosen.length} sections combined</strong></div></div>`);
   document.getElementById('secGallery').innerHTML = cards.join(''); document.getElementById('secGalleryWrap').style.display = 'block';
-  toast(`Generated ${chosen.length}${ov ? ' + Overview' : ''} in ${th.label} (−${cost} cr)`);
+  toast(`Generated ${chosen.length}${ov ? ' + overview' : ''} in ${th.label} (−${cost} cr)`);
 };
 document.getElementById('secZipBtn').onclick = () => D.downloadSimulated('section-illustrations-manifest.json', JSON.stringify({ theme: state.secTheme, sections: state.sections.filter(s=>s.selected) }, null, 2), 'application/json');
 
@@ -693,29 +804,39 @@ function renderLibrary() {
     const items = p.items.filter(it => (tf === 'all' || it.type === tf) && (!q || (p.blogTitle + it.title + it.variant + it.type).toLowerCase().includes(q)));
     if (!items.length) return ''; totalAssets += items.length; totalCr += p.creditsUsed;
     const s = D.sites.find(x => x.id === p.site);
-    return `<div class="card project-block"><div class="proj-head"><div><strong>${D.esc(p.blogTitle)}</strong><div style="font-size:12px;color:var(--subtle)">${D.esc(p.url)} · ${items.length} assets · ${p.creditsUsed} cr</div></div>
-      <div class="row-inline"><span class="tag blue">${s ? s.name : p.site}</span><button class="btn btn-sm" onclick="D.downloadSimulated('${p.id}-manifest.json', JSON.stringify({blog:'${D.esc(p.blogTitle)}',url:'${D.esc(p.url)}'},null,2), 'application/json')">↓ Manifest</button></div></div>
-      <div class="gen-grid">${items.map(it => `<div class="gen-card"><div class="gen-thumb" data-open="${p.id}|${it.id}"><img src="${it.img}" alt="${D.esc(it.title)}"/></div>
-        <div class="gen-body"><strong style="font-size:13px">${D.esc(it.title)}</strong><div class="row-inline"><span class="tag">${D.esc(it.type)}</span><span class="tag amber">${D.esc(it.variant)}</span></div>
-        <div style="font-size:11px;color:var(--subtle)">${it.size} · ${it.date}</div>
-        <div class="row-inline" style="margin-top:auto"><button class="btn btn-sm" data-open="${p.id}|${it.id}">Inspect</button><button class="btn btn-sm btn-danger" data-del="${p.id}|${it.id}">Delete</button></div></div></div>`).join('')}</div></div>`;
+    return `<div class="card project-block"><div class="proj-head"><div style="min-width:0"><strong>${D.esc(p.blogTitle)}</strong><div class="num" style="font-size:12px;color:var(--subtle);margin-top:2px">${D.esc(p.url)} · ${items.length} assets · ${p.creditsUsed} cr</div></div>
+      <div class="row-inline"><span class="tag blue">${s ? s.name : p.site}</span><button class="btn btn-sm" data-manifest="${p.id}">${ico('download', 13)} Manifest</button></div></div>
+      <div class="gen-grid">${items.map(it => `<div class="gen-card"><button type="button" class="gen-thumb" data-open="${p.id}|${it.id}" aria-label="Inspect ${D.esc(it.title)}"><img src="${it.img}" alt="${D.esc(it.title)}" width="300" height="200"/></button>
+        <div class="gen-body"><strong style="font-size:13px;line-height:1.3">${D.esc(it.title)}</strong><div class="row-inline" style="gap:5px"><span class="tag">${D.esc(it.type)}</span><span class="tag amber">${D.esc(it.variant)}</span></div>
+        <div class="num" style="font-size:11.5px;color:var(--subtle)">${it.size} · PNG ${it.pngKB} KB · WebP ${it.webpKB} KB</div>
+        <div class="row-inline" style="margin-top:auto;padding-top:4px"><button class="btn btn-sm" data-open="${p.id}|${it.id}">Inspect</button><button class="btn btn-sm btn-danger" data-del="${p.id}|${it.id}">Delete</button></div></div></div>`).join('')}</div></div>`;
   }).join('');
-  document.getElementById('libContainer').innerHTML = blocks || '<div class="empty-state">No assets match those filters. Try clearing your search.</div>';
+  document.getElementById('libContainer').innerHTML = blocks || '<div class="empty-state">No assets match those filters. Clear search to view all campaigns.</div>';
   document.getElementById('libAssetCount').textContent = totalAssets; document.getElementById('libCount').textContent = totalAssets;
   document.getElementById('libProjCount').textContent = state.projects.length; document.getElementById('libSpend').textContent = `${totalCr} cr`;
+  document.querySelectorAll('[data-manifest]').forEach(btn => btn.onclick = () => {
+    const p = state.projects.find(x => x.id === btn.dataset.manifest);
+    D.downloadSimulated(`${p.id}-manifest.json`, JSON.stringify(p, null, 2), 'application/json');
+  });
   document.querySelectorAll('[data-open]').forEach(el => el.onclick = () => {
     const [pid, iid] = el.dataset.open.split('|'); const p = state.projects.find(x => x.id === pid); const it = p.items.find(x => x.id === iid);
     document.getElementById('mTitle').textContent = it.title;
     document.getElementById('mBody').innerHTML = `<img src="${it.img}" alt="${D.esc(it.title)}" style="width:100%;max-height:360px;object-fit:contain;background:#fff;border:1px solid var(--border);border-radius:10px"/>
       <div class="qa-strip"><span class="tag blue">${D.esc(p.blogTitle)}</span><span class="tag">${D.esc(it.type)}</span><span class="tag amber">${D.esc(it.variant)}</span><span class="tag">${it.size}</span></div>
-      <pre style="white-space:pre-wrap;background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);font-size:12px;margin-top:10px">${D.esc(it.prompt)}</pre>
-      <div class="row-inline"><button class="btn btn-primary" onclick="document.getElementById('sTitle').value='${D.esc(it.title)}';document.querySelector('.nav-btn[data-screen=single]').click();document.getElementById('modalBg').classList.remove('show');renderPreview();toast('Loaded into Single Thumbnail')">Edit in Split Studio</button><button class="btn" onclick="navigator.clipboard?.writeText(${JSON.stringify(it.prompt)});toast('Prompt copied')">Copy Prompt</button></div>`;
+      <pre class="mono-box" style="white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:8px;border:1px solid var(--border);margin:12px 0">${D.esc(it.prompt)}</pre>
+      <div class="row-inline"><button class="btn btn-primary" id="mLoadBtn">Edit in Studio</button><button class="btn" id="mCopyBtn">${ico('copy', 14)} Copy prompt</button></div>`;
+    document.getElementById('mLoadBtn').onclick = () => {
+      document.getElementById('sTitle').value = it.title;
+      document.querySelector('.nav-btn[data-screen="single"]').click();
+      closeModal(); renderPreview(); toast('Loaded into Single Thumbnail');
+    };
+    document.getElementById('mCopyBtn').onclick = () => { navigator.clipboard?.writeText(it.prompt); toast('Prompt copied'); };
     document.getElementById('modalBg').classList.add('show');
   });
   document.querySelectorAll('[data-del]').forEach(el => el.onclick = () => {
     const [pid, iid] = el.dataset.del.split('|'); const p = state.projects.find(x => x.id === pid); const idx = p.items.findIndex(x => x.id === iid);
     const removed = p.items.splice(idx, 1)[0]; state.lastDeleted = { pid, idx, removed };
-    renderLibrary(); toast(`Deleted "${removed.title}"`, 'Undo', () => { const pr = state.projects.find(x => x.id === state.lastDeleted.pid); pr.items.splice(state.lastDeleted.idx, 0, state.lastDeleted.removed); renderLibrary(); });
+    renderLibrary(); toast(`Deleted “${removed.title}”`, 'Undo', () => { const pr = state.projects.find(x => x.id === state.lastDeleted.pid); pr.items.splice(state.lastDeleted.idx, 0, state.lastDeleted.removed); renderLibrary(); });
   });
 }
 ['libSearch','libSiteFilter','libTypeFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderLibrary));
@@ -729,10 +850,10 @@ document.getElementById('exportCsvBtn').onclick = () => {
 function renderChangelog() {
   const q = (document.getElementById('clSearch').value || '').toLowerCase(), tag = document.getElementById('clTag').value;
   const rows = D.changelog.filter(c => (tag === 'all' || c.tag === tag) && (!q || (c.title + c.bullets.join(' ') + c.date).toLowerCase().includes(q)));
-  document.getElementById('clNav').innerHTML = `<div style="font-weight:800;font-size:11px;text-transform:uppercase;color:var(--subtle);padding:4px 8px">Releases (${rows.length})</div>` +
+  document.getElementById('clNav').innerHTML = `<div class="nav-group-label" style="padding:4px 9px 6px">Releases (${rows.length})</div>` +
     rows.map(c => `<button class="cl-jump" title="${D.esc(c.date + ' — ' + c.title)}" onclick="document.getElementById('${c.id}').scrollIntoView({behavior:'smooth'})">${c.date} · ${D.esc(c.title)}</button>`).join('');
   document.getElementById('clList').innerHTML = rows.map(c => `<article class="card cl-entry" id="${c.id}">
-    <div class="row-inline"><span class="tag ${c.tag==='New'?'blue':c.tag==='Fixed'?'green':c.tag==='Testing'?'amber':''}">${c.tag}</span><span style="font-size:12px;color:var(--subtle);font-weight:600">${c.date}</span></div>
+    <div class="row-inline"><span class="tag ${c.tag==='New'?'blue':c.tag==='Fixed'?'green':c.tag==='Testing'?'amber':''}">${c.tag}</span><span class="num" style="font-size:12px;color:var(--subtle);font-weight:500">${c.date}</span></div>
     <h3>${D.esc(c.title)}</h3><ul>${c.bullets.map(b=>`<li>${D.esc(b)}</li>`).join('')}</ul></article>`).join('') || '<div class="empty-state">No releases match this filter.</div>';
 }
 ['clSearch','clTag'].forEach(id => document.getElementById(id).addEventListener('input', renderChangelog));

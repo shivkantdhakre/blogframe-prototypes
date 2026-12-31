@@ -3,102 +3,134 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Blogframe Redesign — Option C: Command Canvas</title>
+<meta name="theme-color" content="#0C0E14" id="metaTheme"/>
+<title>Blogframe — Option C: Command Canvas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23F5B700'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='%230F172A' font-family='sans-serif'>B</text></svg>"/>
 <style>
 :root{
-  --bg:#0C0E14;--panel:#131620;--panel-2:#191D2A;--panel-3:#22283A;--border:#262D42;
-  --text:#F1F4FA;--muted:#B4BED2;--subtle:#8490AA;--amber:#F5B700;--amber-soft:rgba(245,183,0,.15);
-  --indigo:#7C98FF;--indigo-soft:rgba(124,152,255,.16);--ok:#34D399;--err:#F87171;
+  color-scheme:dark;
+  --bg:#0B0D12;--panel:#12151E;--panel-2:#181C28;--panel-3:#22283A;--border:#252C40;--border-strong:#353F5C;
+  --text:#F3F5FA;--muted:#B4BED2;--subtle:#8A96B0;
+  --amber:#F5B700;--amber-hover:#FFC928;--amber-soft:rgba(245,183,0,.14);
+  --indigo:#819BFF;--indigo-soft:rgba(129,155,255,.16);
+  --ok:#34D399;--err:#F87171;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 html[data-theme="light"]{
-  --bg:#ECEFF4;--panel:#FFFFFF;--panel-2:#F5F7FA;--panel-3:#E5E9F0;--border:#D1D7E2;
-  --text:#0F172A;--muted:#334155;--subtle:#64748B;--amber:#A16207;--amber-soft:#FEF3C7;
+  color-scheme:light;
+  --bg:#EDF0F5;--panel:#FFFFFF;--panel-2:#F6F8FB;--panel-3:#E5E9F0;--border:#D4DAE5;--border-strong:#B8C2D4;
+  --text:#0F172A;--muted:#334155;--subtle:#5B677B;
+  --amber:#A16207;--amber-hover:#854D0E;--amber-soft:#FEF3C7;
   --indigo:#3B5BDB;--indigo-soft:#E7EDFF;--ok:#047857;--err:#B91C1C;
 }
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-*::-webkit-scrollbar{height:6px;width:6px}*::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}*::-webkit-scrollbar-track{background:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;font-size:13px}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-.ide{display:grid;grid-template-rows:48px 1fr;height:100vh;overflow:hidden}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+*::-webkit-scrollbar{height:6px;width:6px}*::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:999px}*::-webkit-scrollbar-track{background:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+select,select option{background-color:var(--panel-2);color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.bf-ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
+
+.ide{display:grid;grid-template-rows:50px 1fr;height:100vh;overflow:hidden}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--border);gap:10px}
-.b-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:15px;color:inherit;text-decoration:none}.logo span{color:var(--amber)}
+.b-left{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{font-weight:800;font-size:15px;letter-spacing:-.02em;color:inherit;text-decoration:none;white-space:nowrap}.logo span{color:var(--amber)}
+.opt-chip{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--indigo-soft);color:var(--indigo);font-weight:600;white-space:nowrap}
 .seg{display:flex;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:2px}
-.seg button{border:0;background:transparent;padding:5px 10px;border-radius:6px;font-weight:600;font-size:12px;color:var(--muted)}
-.seg button.active{background:var(--panel-3);color:var(--text)}
-.cmd-btn{border:1px solid var(--border);background:var(--panel-2);padding:5px 10px;border-radius:7px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
-.kbd{font-size:10px;padding:1px 5px;border-radius:4px;background:var(--panel-3);border:1px solid var(--border);color:var(--subtle)}
-.cr-tag{background:var(--amber-soft);color:var(--amber);padding:4px 9px;border-radius:999px;font-weight:700;font-size:12px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:6px;font-weight:500;font-size:12.5px;color:var(--muted);transition:background-color .14s ease,color .14s ease;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:var(--panel-3);color:var(--text);font-weight:600}
+.cmd-btn{border:1px solid var(--border);background:var(--panel-2);padding:5px 10px;border-radius:7px;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:border-color .14s ease,color .14s ease}
+.cmd-btn:hover{border-color:var(--border-strong);color:var(--text)}
+.kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;background:var(--panel-3);border:1px solid var(--border);color:var(--subtle)}
+.cr-tag{display:inline-flex;align-items:center;gap:5px;background:var(--amber-soft);color:var(--amber);padding:4px 10px;border-radius:999px;font-weight:600;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
-.workbench{display:grid;grid-template-columns:214px 1fr 296px;min-height:0;overflow:hidden}
-.rail,.inspector{background:var(--panel);overflow-y:auto;padding:11px}
+.workbench{display:grid;grid-template-columns:224px 1fr 308px;min-height:0;overflow:hidden}
+.rail,.inspector{background:var(--panel);overflow-y:auto;overscroll-behavior:contain;padding:14px 12px}
 .rail{border-right:1px solid var(--border)}.inspector{border-left:1px solid var(--border)}
-.stage{overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
-.r-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);font-weight:700;margin:8px 0 5px}
-.draft{width:100%;text-align:left;padding:7px 9px;border-radius:8px;border:1px solid transparent;background:transparent;margin-bottom:3px;display:flex;flex-direction:column;gap:2px}
-.draft:hover{background:var(--panel-2)}.draft.active{background:var(--indigo-soft);border-color:var(--indigo)}
-.draft strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.draft span{font-size:10.5px;color:var(--subtle)}
+.stage{overflow-y:auto;overscroll-behavior:contain;padding:14px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.r-lbl{font-size:11.5px;color:var(--subtle);font-weight:600;margin:10px 0 6px}
+.r-lbl:first-child{margin-top:0}
+.draft{width:100%;text-align:left;padding:8px 9px;border-radius:8px;border:1px solid transparent;background:transparent;margin-bottom:3px;display:flex;flex-direction:column;gap:2px;min-width:0;transition:background-color .14s ease,border-color .14s ease}
+.draft:hover{background:var(--panel-2)}
+.draft.active{background:var(--indigo-soft);border-color:var(--indigo)}
+.draft strong{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+.draft span{font-size:11px;color:var(--subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.bento{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:11px}
-.canvas-box{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.stage-pair{display:flex;gap:12px;width:100%;justify-content:center;align-items:center;flex-wrap:wrap}
-.canvas-inner{width:100%;max-width:460px;border-radius:7px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.bento{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px 14px;min-width:0;max-width:100%}
+.canvas-box{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;max-width:100%}
+.stage-pair{display:flex;gap:14px;width:100%;justify-content:center;align-items:center;flex-wrap:wrap}
+.canvas-inner{width:100%;max-width:468px;background:#fff;border-radius:7px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.32)}
 .canvas-inner.half{max-width:340px}
-.canvas-inner svg{display:block;max-height:285px;width:100%}
-.inline-edit{display:flex;gap:7px;width:100%;max-width:560px}
-.inp,.sel,.ta{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12px;outline:none;color:var(--text)}
-.inp:focus,.sel:focus,.ta:focus{border-color:var(--amber)}
+.canvas-inner svg{display:block;max-height:290px;width:100%}
+.inline-edit{display:flex;gap:8px;width:100%;max-width:560px}
+.inp,.sel,.ta{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font-size:12.5px;color:var(--text);transition:border-color .14s ease,box-shadow .14s ease}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 2px var(--amber-soft)}
 
-.filmstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.f-item{flex:0 0 132px;border:1.5px solid var(--border);border-radius:8px;padding:5px;background:var(--panel-2);text-align:left;display:flex;flex-direction:column;gap:4px}
-.f-item.active{border-color:var(--amber);background:var(--amber-soft)}
-.f-thumb{aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:#fff}
-.f-thumb svg{width:100%;height:100%;display:block}
-.f-item strong{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filmstrip{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px;max-width:100%;min-width:0;align-items:stretch}
+.f-item{flex:0 0 138px;width:138px;min-width:138px;max-width:138px;overflow:hidden;border:1px solid var(--border);border-radius:8px;padding:6px;background:var(--panel-2);text-align:left;display:flex;flex-direction:column;gap:5px;transition:border-color .14s ease,background-color .14s ease}
+.f-item:hover{border-color:var(--border-strong)}
+.f-item.active{border-color:var(--amber);background:var(--amber-soft);box-shadow:inset 0 0 0 1px var(--amber)}
+.f-thumb{width:100%;aspect-ratio:3/2;flex-shrink:0;border-radius:4px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
+.f-thumb svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.f-item strong{display:block;width:100%;min-width:0;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.scale-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.scale-card{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:7px;text-align:center}
-.scale-card span{display:block;font-size:10.5px;color:var(--subtle);margin-bottom:5px}
+.scale-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scale-card{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center}
+.scale-card .scale-lbl{display:block;font-size:11.5px;font-weight:500;color:var(--subtle);margin-bottom:7px;font-variant-numeric:tabular-nums}
+.scale-well{background:#fff;border-radius:5px;overflow:hidden;margin:0 auto}
 
-.prop{margin-bottom:10px}
-.prop label{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--subtle);margin-bottom:4px}
-.btn{border:1px solid var(--border);background:var(--panel-2);padding:6px 10px;border-radius:7px;font-weight:600;font-size:11.5px;white-space:nowrap}
-.btn:hover{background:var(--panel-3)}
+.prop{margin-bottom:13px}
+.prop:last-child{margin-bottom:0}
+.prop-label{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.btn{border:1px solid var(--border);background:var(--panel-2);padding:6px 10px;min-height:32px;border-radius:7px;font-weight:600;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,color .14s ease;text-decoration:none}
+.btn:hover{background:var(--panel-3);border-color:var(--border-strong)}
 .btn.on{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
-.btn-go{background:var(--amber);color:#111;border-color:var(--amber);font-weight:800;width:100%;padding:9px}
-.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pose-pop{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
-.pose-mini{border:1.5px solid var(--border);border-radius:7px;padding:4px;background:var(--panel-2);font-size:10px;font-weight:700;text-align:center}
-.pose-mini.active{border-color:var(--amber);background:var(--amber-soft)}
-.pose-mini svg{height:44px;display:block;margin:0 auto}
+.btn-go{background:var(--amber);color:#111827;border-color:var(--amber);font-weight:700;width:100%;min-height:38px}
+.btn-go:hover{background:var(--amber-hover);border-color:var(--amber-hover)}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pose-pop{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.pose-mini{border:1px solid var(--border);border-radius:7px;padding:5px;background:var(--panel-2);font-size:11px;font-weight:600;text-align:center;transition:border-color .14s ease,background-color .14s ease}
+.pose-mini:hover{border-color:var(--border-strong)}
+.pose-mini.active{border-color:var(--amber);background:var(--amber-soft);box-shadow:inset 0 0 0 1px var(--amber)}
+.pose-mini svg{height:46px;display:block;margin:0 auto 3px;border-radius:4px}
+.mono-box{font-family:var(--mono);font-size:11.5px;line-height:1.5}
 
 .view{display:none}.view.active{display:block}
-.single-page{padding:16px 20px;overflow-y:auto;height:calc(100vh - 48px)}
-.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+.single-page{padding:18px 22px;overflow-y:auto;height:calc(100vh - 50px)}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .card-tile{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.card-tile img{width:100%;aspect-ratio:3/2;object-fit:contain;background:#fff}
-.card-tile .pad{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card-tile img{width:100%;aspect-ratio:3/2;object-fit:contain;background:#fff;padding:4px}
+.card-tile .pad{padding:11px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
 .th-pills{display:flex;gap:6px;flex-wrap:wrap}
-.badge{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--panel-3);color:var(--muted)}
+.badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--panel-3);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 
-.palette-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:90}
+.palette-bg{position:fixed;inset:0;background:rgba(0,0,0,.64);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:90}
 .palette-bg.show{display:flex}
-.palette{width:500px;max-width:92vw;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-.pal-item{width:100%;border:0;background:transparent;padding:10px 14px;text-align:left;display:flex;justify-content:space-between;color:var(--text)}
+.palette{width:500px;max-width:92vw;background:var(--panel);border:1px solid var(--border-strong);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.pal-item{width:100%;border:0;background:transparent;padding:10px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:13px}
 .pal-item.sel,.pal-item:hover{background:var(--indigo-soft)}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:85;padding:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;z-index:85;padding:16px}
 .modal-bg.show{display:flex}
-.modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;max-width:680px;width:100%;padding:16px;max-height:90vh;overflow-y:auto}
-.toast{position:fixed;right:18px;bottom:18px;background:var(--amber);color:#111;padding:9px 14px;border-radius:8px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:95}
-.toast.show{opacity:1}
+.modal{background:var(--panel);border:1px solid var(--border-strong);border-radius:12px;max-width:720px;width:100%;padding:18px;max-height:90vh;overflow-y:auto;overscroll-behavior:contain}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--amber);color:#111827;padding:9px 14px;border-radius:8px;font-weight:600;font-size:12.5px;opacity:0;transform:translateY(6px);transition:opacity .16s ease,transform .16s ease;pointer-events:none;z-index:95}
+.toast.show{opacity:1;transform:translateY(0)}
 
-@media(max-width:980px){
-  .ide{height:auto;overflow:auto}
-  .workbench{display:flex;flex-direction:column;overflow:visible}
-  .stage{order:1}.inspector{order:2;border:0;border-bottom:1px solid var(--border)}.rail{order:3;border:0}
-  .single-page{height:auto}.bar{flex-wrap:wrap;padding:8px 12px}
+@media(max-width:1020px){
+  html,body{height:auto;overflow-x:hidden}
+  .ide{display:block;height:auto;overflow:visible}
+  .workbench{display:flex;flex-direction:column;overflow:visible;min-width:0;width:100%}
+  .stage{order:1;min-width:0;width:100%;overflow:visible;padding:12px}
+  .inspector{order:2;border:0;border-bottom:1px solid var(--border);width:100%}
+  .rail{order:3;border:0;width:100%}
+  .single-page{height:auto}.bar{flex-wrap:wrap;padding:8px 12px}.b-left{flex-wrap:wrap}.opt-chip{display:none}
 }
+@media(max-width:600px){.inline-edit{flex-direction:column}.scale-strip{grid-template-columns:1fr}.cmd-btn .kbd{display:none}.seg{max-width:100%;overflow-x:auto}.canvas-box{padding:10px}.canvas-inner{max-width:100%}.stage-pair{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -106,39 +138,39 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <header class="bar">
     <div class="b-left">
       <a class="logo" href="../index.html">Blog<span>frame.</span></a>
-      <span style="font-size:10.5px;padding:2px 7px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo);font-weight:700">Option C · Canvas</span>
+      <span class="opt-chip">Option C · Canvas</span>
       <div class="seg" role="tablist" aria-label="Workspace views">
         <button role="tab" aria-selected="true" class="active" data-v="canvas">Studio</button>
         <button role="tab" aria-selected="false" data-v="sections">Sections</button>
         <button role="tab" aria-selected="false" data-v="gallery">Library</button>
         <button role="tab" aria-selected="false" data-v="changelog">Changelog</button>
       </div>
-      <a class="btn" href="../bulk-option-c/index.html" style="text-decoration:none;color:var(--text)">Bulk ↗</a>
+      <a class="btn" href="../bulk-option-c/index.html" id="bulkBtn">Bulk</a>
     </div>
     <div class="b-left">
-      <button class="cmd-btn" id="openCmd">⌕ Jump… <span class="kbd">Ctrl/⌘K</span></button>
-      <span class="cr-tag" id="cr">🪙 448 cr</span>
-      <button class="btn" id="thBtn" aria-label="Toggle light or dark mode" aria-pressed="true">☀ Light</button>
+      <button class="cmd-btn" id="openCmd" aria-label="Open command palette"></button>
+      <span class="cr-tag" id="cr" role="status" aria-atomic="true"></span>
+      <button class="btn" id="thBtn" aria-label="Toggle light or dark mode" aria-pressed="true"></button>
     </div>
   </header>
 
   <div class="view active" id="v-canvas">
     <div class="workbench">
-      <aside class="rail">
-        <div class="r-lbl">Active Drafts (auto-saved)</div>
+      <aside class="rail" aria-label="Drafts and recent renders">
+        <div class="r-lbl">Drafts</div>
         <div id="draftList"></div>
-        <div class="r-lbl" style="margin-top:12px">Recent Renders (clickable)</div>
+        <div class="r-lbl" style="margin-top:16px">Recent renders</div>
         <div id="recentRail"></div>
       </aside>
 
       <main class="stage">
         <div class="bento">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:6px">
-            <span style="font-size:11.5px;color:var(--subtle)" id="stageMeta"></span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+            <span class="num" style="font-size:12px;color:var(--subtle);font-weight:500" id="stageMeta"></span>
             <div style="display:flex;gap:6px;align-items:center">
-              <button class="btn" id="guideBtn">Guides</button>
-              <button class="btn" id="pinBtn">📌 Pin A/B</button>
-              <span class="badge">Simulated Artboard</span>
+              <button class="btn" id="guideBtn" aria-pressed="false">Guides</button>
+              <button class="btn" id="pinBtn"></button>
+              <span class="badge">Simulated</span>
             </div>
           </div>
           <div class="canvas-box">
@@ -147,36 +179,39 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
               <div class="canvas-inner half" id="cPinSvg" style="display:none"></div>
             </div>
             <div class="inline-edit">
-              <input class="inp" id="cTitle" aria-label="Edit cover headline inline" placeholder="Headline…"/>
-              <input class="inp" id="cSub" aria-label="Edit cover subtitle inline" placeholder="Subtitle…"/>
+              <input class="inp" id="cTitle" aria-label="Cover headline" placeholder="Headline…"/>
+              <input class="inp" id="cSub" aria-label="Cover subtitle" placeholder="Subtitle…"/>
             </div>
           </div>
         </div>
 
-        <div class="bento" style="padding:9px 11px">
-          <div class="r-lbl" style="margin-top:0">Variant Filmstrip — Visual Previews (click to swap)</div>
+        <div class="bento" style="padding:11px 14px">
+          <div class="r-lbl" style="margin-top:0">Variants</div>
           <div class="filmstrip" id="filmstrip"></div>
         </div>
 
         <div class="scale-strip">
-          <div class="scale-card"><span>Desktop Feed Card (280px)</span><div id="miniDesk" style="max-width:240px;margin:0 auto"></div></div>
-          <div class="scale-card"><span>Mobile Feed Card (180px)</span><div id="miniMob" style="max-width:155px;margin:0 auto"></div></div>
+          <div class="scale-card"><span class="scale-lbl">Feed card · 280px</span><div class="scale-well" id="miniDesk" style="max-width:240px"></div></div>
+          <div class="scale-card"><span class="scale-lbl">Mobile · 180px</span><div class="scale-well" id="miniMob" style="max-width:155px"></div></div>
         </div>
       </main>
 
-      <aside class="inspector">
+      <aside class="inspector" aria-label="Cover inspector">
         <div class="r-lbl" style="margin-top:0">Inspector</div>
-        <div class="prop"><label for="cUrl">Blog URL</label><div style="display:flex;gap:5px"><input class="inp" id="cUrl" placeholder="https://www.scaler.com/…"/><button class="btn" id="cFill">Fill</button></div></div>
-        <div class="prop"><label>Cover Format (11)</label><button class="btn" id="openFmtPicker" style="width:100%;justify-content:space-between;display:flex"><span id="fmtLbl">Roadmap (615×410)</span><span>▾</span></button></div>
-        <div class="prop" id="cPoseProp"><label>Character Pose</label><div class="pose-pop" id="cPoseGrid"></div></div>
-        <div class="prop"><label for="cNotes">Art-Direction Notes</label><input class="inp" id="cNotes" placeholder="Mood, props, or ACCENT WORD: …"/></div>
-        <div class="prop"><label for="cPrompt">Prompt <span style="font-weight:500"><input type="checkbox" id="cLock"/> Lock</span></label><textarea class="ta" id="cPrompt" rows="5" style="font-family:ui-monospace,Consolas,monospace;font-size:11px"></textarea></div>
-        <div class="prop"><button class="btn btn-go" id="cGen">⚡ Render Simulated (−7 cr)</button></div>
+        <div class="prop"><label class="prop-label" for="cUrl">Blog URL</label><div style="display:flex;gap:6px"><input class="inp" id="cUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://www.scaler.com/…"/><button class="btn" id="cFill">Fill</button></div></div>
+        <div class="prop"><div class="prop-label">Format (11)</div><button type="button" class="btn" id="openFmtPicker" style="width:100%;justify-content:space-between"></button></div>
+        <div class="prop" id="cPoseProp"><div class="prop-label">Character pose</div><div class="pose-pop" id="cPoseGrid"></div></div>
+        <div class="prop"><label class="prop-label" for="cNotes">Art-direction notes</label><input class="inp" id="cNotes" placeholder="Mood, props, or ACCENT WORD: …"/></div>
+        <div class="prop">
+          <div class="prop-label"><label for="cPrompt">Prompt</label><label style="display:inline-flex;align-items:center;gap:5px;font-weight:500;cursor:pointer"><input type="checkbox" id="cLock"/> Lock</label></div>
+          <textarea class="ta mono-box" id="cPrompt" rows="6"></textarea>
+        </div>
+        <div class="prop"><button type="button" class="btn btn-go" id="cGen"></button></div>
         <div class="mini-grid">
-          <button class="btn" id="cDl">↓ SVG</button>
-          <button class="btn" id="cCopy">Copy Prompt</button>
-          <button class="btn" id="cSpec">↓ Spec JSON</button>
-          <button class="btn" id="cClrPin">Clear Pin</button>
+          <button type="button" class="btn" id="cDl"></button>
+          <button type="button" class="btn" id="cCopy"></button>
+          <button type="button" class="btn" id="cSpec"></button>
+          <button type="button" class="btn" id="cClrPin">Clear pin</button>
         </div>
       </aside>
     </div>
@@ -184,60 +219,63 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
   <!-- SECTIONS -->
   <div class="view single-page" id="v-sections">
-    <div class="bento" style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+    <div class="bento" style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       <div style="display:flex;gap:8px;align-items:center;flex:1;min-width:260px">
-        <input class="inp" id="cSecUrl" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/>
-        <button class="btn" onclick="toast('Extracted 5 sections (simulated)')">Extract</button>
+        <input class="inp" id="cSecUrl" aria-label="Blog URL for section illustrations" type="url" value="https://www.scaler.com/blog/how-gomarble-automated-support-ticket-triage-with-claude/"/>
+        <button type="button" class="btn" onclick="toast('Extracted 5 sections (simulated)')">Extract</button>
       </div>
       <div class="th-pills" id="cThemePills"></div>
-      <button class="btn" style="background:var(--amber);color:#111;border-color:var(--amber);font-weight:800" id="cSecGen">Render Selected</button>
+      <button type="button" class="btn" style="background:var(--amber);color:#111827;border-color:var(--amber);font-weight:700" id="cSecGen">Render selected</button>
     </div>
     <div id="cSecGrid" class="grid-cards"></div>
   </div>
 
   <!-- LIBRARY -->
   <div class="view single-page" id="v-gallery">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
       <div style="display:flex;gap:10px;align-items:center">
-        <h2 style="margin:0" id="cLibHeading">Library (10)</h2>
-        <button class="btn on" id="grpToggleBtn">Group by Blog: ON</button>
+        <h2 style="margin:0;font-size:18px" id="cLibHeading" class="num">Library (10)</h2>
+        <button type="button" class="btn on" id="grpToggleBtn">Group by blog: On</button>
       </div>
-      <input class="inp" id="cLibQ" placeholder="Quick filter…" style="max-width:260px"/>
+      <input class="inp" id="cLibQ" aria-label="Filter library" placeholder="Filter library…" style="max-width:260px"/>
     </div>
     <div id="cLibContainer"></div>
   </div>
 
   <!-- CHANGELOG -->
   <div class="view single-page" id="v-changelog">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
-      <h2 style="margin:0">Changelog Feed</h2>
-      <div style="display:flex;gap:7px">
-        <input class="inp" id="cClQ" placeholder="Search…" style="width:180px"/>
-        <select class="sel" id="cClTag" style="width:130px"><option value="all">All Tags</option><option>New</option><option>Updated</option><option>Fixed</option><option>Testing</option><option>Initial</option></select>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0;font-size:18px">Changelog</h2>
+      <div style="display:flex;gap:8px">
+        <input class="inp" id="cClQ" aria-label="Search releases" placeholder="Search…" style="width:190px"/>
+        <select class="sel" id="cClTag" aria-label="Filter tag" style="width:130px"><option value="all">All tags</option><option>New</option><option>Updated</option><option>Fixed</option><option>Testing</option><option>Initial</option></select>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px" id="cClGrid"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px" id="cClGrid"></div>
   </div>
 </div>
 
-<!-- Format Visual Picker Modal -->
-<div class="modal-bg" id="fmtModal" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="modal"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Choose Cover Format (11)</strong><button class="btn" onclick="document.getElementById('fmtModal').classList.remove('show')">Close</button></div>
-  <div class="grid-cards" style="grid-template-columns:repeat(3,1fr)" id="fmtModalGrid"></div></div>
+<!-- Format Picker Modal -->
+<div class="modal-bg" id="fmtModal" role="dialog" aria-modal="true" aria-labelledby="fmtModalTitle">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><strong id="fmtModalTitle" style="font-size:15px">Choose cover format</strong><button type="button" class="btn" id="fmtCloseBtn">Close</button></div>
+    <div class="grid-cards" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))" id="fmtModalGrid"></div>
+  </div>
 </div>
 
 <!-- Command Palette -->
-<div class="palette-bg" id="palBg" onclick="if(event.target===this)this.classList.remove('show')">
+<div class="palette-bg" id="palBg" role="dialog" aria-modal="true" aria-label="Command palette">
   <div class="palette">
-    <input class="inp" id="palQ" placeholder="Search screens, formats, drafts, actions… (↑↓ Enter Esc)" style="border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 14px;font-size:13.5px"/>
+    <input class="inp" id="palQ" aria-label="Search commands" placeholder="Jump to screen, format, or action…" style="border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 14px;font-size:13.5px"/>
     <div id="palItems" style="max-height:320px;overflow-y:auto"></div>
   </div>
 </div>
-<div class="toast" id="cToast"></div>
+<div class="toast" id="cToast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="../shared_data.js"></script>
 <script>
 const D = window.BF_DATA;
+const ico = D.icon.bind(D);
 let credits = D.user.credits, curType = 'roadmap', curVar = 'auto', curPose = 'Thoughtful — hand on chin', guides = false, pinned = null;
 let cTheme = 'brand_vector', groupByBlog = true, palIdx = 0;
 const drafts = [
@@ -249,14 +287,39 @@ const drafts = [
 const libProjects = JSON.parse(JSON.stringify(D.myGenerations));
 const cSecs = JSON.parse(JSON.stringify(D.sampleSections));
 let activeDraft = 'd1';
+
+// Static icons
+document.getElementById('bulkBtn').innerHTML = `Bulk ${ico('arrowUpRight', 13)}`;
+document.getElementById('openCmd').innerHTML = `${ico('search', 13)} Jump… <span class="kbd">Ctrl/⌘K</span>`;
+document.getElementById('pinBtn').innerHTML = `${ico('pin', 13)} Pin A/B`;
+document.getElementById('cGen').innerHTML = `${ico('bolt', 14)} Render preview (−7 cr)`;
+document.getElementById('cDl').innerHTML = `${ico('download', 13)} SVG`;
+document.getElementById('cCopy').innerHTML = `${ico('copy', 13)} Copy prompt`;
+document.getElementById('cSpec').innerHTML = `${ico('download', 13)} Spec JSON`;
+function syncCr() { document.getElementById('cr').innerHTML = `${ico('coins', 13)} ${credits} cr`; }
+function syncTh() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const btn = document.getElementById('thBtn');
+  btn.innerHTML = `${ico(dark ? 'sun' : 'moon', 13)} ${dark ? 'Light' : 'Dark'}`;
+  btn.setAttribute('aria-pressed', String(dark));
+  document.getElementById('metaTheme').setAttribute('content', dark ? '#0C0E14' : '#EDF0F5');
+}
+syncCr(); syncTh();
+
 const toast = m => { const t = document.getElementById('cToast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2300); };
+document.getElementById('fmtCloseBtn').onclick = () => document.getElementById('fmtModal').classList.remove('show');
+document.getElementById('fmtModal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); });
+document.getElementById('palBg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); });
 
 function showView(v) {
   document.querySelectorAll('.seg button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
 }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => showView(b.dataset.v));
-document.getElementById('thBtn').onclick = () => { const h = document.documentElement, n = h.dataset.theme === 'dark' ? 'light' : 'dark'; h.dataset.theme = n; document.getElementById('thBtn').textContent = n === 'dark' ? '☀ Light' : '🌙 Dark'; document.getElementById('thBtn').setAttribute('aria-pressed', String(n === 'dark')); };
+document.getElementById('thBtn').onclick = () => {
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  syncTh();
+};
 
 function curOpts() {
   const t = D.coverTypes.find(x => x.id === curType) || D.coverTypes[0];
@@ -264,7 +327,7 @@ function curOpts() {
   return { typeId: t.id, title: document.getElementById('cTitle').value, subtitle: document.getElementById('cSub').value, variantId: v.id, variant: v.name, pose: v.hasChar ? curPose : '', notes: document.getElementById('cNotes').value, guides };
 }
 function renderDrafts() {
-  document.getElementById('draftList').innerHTML = drafts.map(d => `<button class="draft ${d.id===activeDraft?'active':''}" onclick="loadDraft('${d.id}')"><strong>${D.esc(d.title)}${d.dirty?' •':''}</strong><span>${D.esc(d.site)} · ${d.type}</span></button>`).join('');
+  document.getElementById('draftList').innerHTML = drafts.map(d => `<button type="button" class="draft ${d.id===activeDraft?'active':''}" onclick="loadDraft('${d.id}')"><strong>${D.esc(d.title)}${d.dirty?' *':''}</strong><span>${D.esc(d.site)} · ${D.coverTypes.find(t=>t.id===d.type)?.label || d.type}</span></button>`).join('');
 }
 window.loadDraft = id => {
   activeDraft = id; const d = drafts.find(x => x.id === id);
@@ -273,25 +336,25 @@ window.loadDraft = id => {
 };
 function renderRecent() {
   const flat = libProjects.flatMap(p => p.items.map(it => ({ ...it, site: p.site }))).slice(0, 4);
-  document.getElementById('recentRail').innerHTML = flat.map((it, i) => `<button class="draft" onclick="loadRecent(${i})"><strong>${D.esc(it.title.slice(0,22))}</strong><span>${D.esc(it.type)} · ${it.size}</span></button>`).join('');
+  document.getElementById('recentRail').innerHTML = flat.map((it, i) => `<button type="button" class="draft" title="${D.esc(it.title)}" onclick="loadRecent(${i})"><strong>${D.esc(it.title)}</strong><span>${D.esc(it.type)} · ${it.size}</span></button>`).join('');
   window._recentFlat = flat;
 }
 window.loadRecent = i => {
   const it = window._recentFlat[i]; const found = D.coverTypes.find(t => t.label.toLowerCase().includes(it.type.toLowerCase().split(' ')[0]));
   document.getElementById('cTitle').value = it.title; document.getElementById('cSub').value = '';
-  if (found) curType = found.id; showView('canvas'); syncAll(); toast('Loaded "' + it.title + '" into stage');
+  if (found) curType = found.id; showView('canvas'); syncAll(); toast(`Loaded “${it.title}”`);
 };
 
 function syncAll() {
   const t = D.coverTypes.find(x => x.id === curType) || D.coverTypes[0], o = curOpts();
   const v = t.variants.find(x => x.id === curVar) || t.variants[0];
-  document.getElementById('fmtLbl').textContent = `${t.label} (${t.size})`;
-  document.getElementById('filmstrip').innerHTML = t.variants.map(x => `<button class="f-item ${x.id===v.id?'active':''}" onclick="curVar='${x.id}';syncAll()">
+  document.getElementById('openFmtPicker').innerHTML = `<span>${D.esc(t.label)} (${t.size})</span>${ico('chevronDown', 14)}`;
+  document.getElementById('filmstrip').innerHTML = t.variants.map(x => `<button type="button" class="f-item ${x.id===v.id?'active':''}" onclick="curVar='${x.id}';syncAll()">
     <div class="f-thumb">${D.renderCoverSVG({ typeId: t.id, title: o.title || t.label, variantId: x.id })}</div><strong>${D.esc(x.name)}</strong></button>`).join('');
   const pp = document.getElementById('cPoseProp');
   if (t.poses.length && v.hasChar) {
     pp.style.display = 'block';
-    document.getElementById('cPoseGrid').innerHTML = t.poses.map(p => `<button class="pose-mini ${curPose===p?'active':''}" onclick="curPose='${D.esc(p)}';syncAll()">${D.renderPoseSVG(p)}${D.esc(p.split('—')[0].trim())}</button>`).join('');
+    document.getElementById('cPoseGrid').innerHTML = t.poses.map(p => `<button type="button" class="pose-mini ${curPose===p?'active':''}" onclick="curPose='${D.esc(p)}';syncAll()">${D.renderPoseSVG(p)}${D.esc(p.split('—')[0].trim())}</button>`).join('');
   } else { pp.style.display = 'none'; }
   const svg = D.renderCoverSVG(o);
   document.getElementById('cSvg').innerHTML = svg;
@@ -306,50 +369,50 @@ function syncAll() {
   if (d) { d.title = document.getElementById('cTitle').value; d.sub = document.getElementById('cSub').value; d.notes = document.getElementById('cNotes').value; d.dirty = true; renderDrafts(); }
   syncAll();
 }));
-document.getElementById('guideBtn').onclick = e => { guides = !guides; e.target.classList.toggle('on', guides); syncAll(); };
+document.getElementById('guideBtn').onclick = e => { guides = !guides; e.target.classList.toggle('on', guides); e.target.setAttribute('aria-pressed', String(guides)); syncAll(); };
 document.getElementById('pinBtn').onclick = () => {
   pinned = D.renderCoverSVG(curOpts());
   document.getElementById('cPinSvg').innerHTML = pinned; document.getElementById('cPinSvg').style.display = 'block';
-  document.getElementById('cSvg').classList.add('half'); toast('Pinned A — swap variant in filmstrip to compare B');
+  document.getElementById('cSvg').classList.add('half'); toast('Pinned A — swap variant to compare B');
 };
 document.getElementById('cClrPin').onclick = () => { pinned = null; document.getElementById('cPinSvg').style.display='none'; document.getElementById('cSvg').classList.remove('half'); };
 document.getElementById('openFmtPicker').onclick = () => {
-  document.getElementById('fmtModalGrid').innerHTML = D.coverTypes.map(t => `<button class="draft ${t.id===curType?'active':''}" style="border-color:var(--border)" onclick="curType='${t.id}';curVar='auto';document.getElementById('fmtModal').classList.remove('show');syncAll()">
-    <div style="aspect-ratio:3/2;background:#fff;border-radius:5px;overflow:hidden;margin-bottom:4px">${t.refImg?`<img src="${t.refImg}" alt="" style="width:100%;height:100%;object-fit:contain"/>`:D.renderCoverSVG({typeId:t.id,title:t.label,variantId:'auto'})}</div>
-    <strong>${D.esc(t.label)}</strong><span>${t.size}</span></button>`).join('');
+  document.getElementById('fmtModalGrid').innerHTML = D.coverTypes.map(t => `<button type="button" class="draft ${t.id===curType?'active':''}" style="border-color:var(--border);padding:8px" onclick="curType='${t.id}';curVar='auto';document.getElementById('fmtModal').classList.remove('show');syncAll()">
+    <div style="aspect-ratio:3/2;background:#fff;border-radius:5px;overflow:hidden;margin-bottom:5px;width:100%">${t.refImg?`<img src="${t.refImg}" alt="" style="width:100%;height:100%;object-fit:contain"/>`:D.renderCoverSVG({typeId:t.id,title:t.label,variantId:'auto'})}</div>
+    <strong>${D.esc(t.label)}</strong><span class="num">${t.size}</span></button>`).join('');
   document.getElementById('fmtModal').classList.add('show');
 };
 document.getElementById('cFill').onclick = () => {
   const u = document.getElementById('cUrl').value.trim();
   if (!/^https?:\/\//.test(u)) { toast('Enter a valid https:// URL'); return; }
   const det = D.detectSiteAndType(u); curType = det.type; curVar = 'auto';
-  document.getElementById('cTitle').value = D.slugToTitle(u); syncAll(); toast('Simulated auto-fill: ' + det.type);
+  document.getElementById('cTitle').value = D.slugToTitle(u); syncAll(); toast('Auto-filled format: ' + det.type);
 };
 document.getElementById('cGen').onclick = () => {
   if (credits < 7) { toast('Not enough credits'); return; }
-  credits -= 7; document.getElementById('cr').textContent = `🪙 ${credits} cr`;
+  credits -= 7; syncCr();
   const o = curOpts(), t = D.coverTypes.find(x => x.id === o.typeId);
   libProjects[0].items.unshift({ id: 'rc-'+Date.now(), title: o.title, type: t.label, variant: o.variant, date: 'Just now (Simulated)', pngKB: 220, webpKB: 150, size: t.size, img: t.refImg || '../assets/roadmap_sre_gen.jpg', prompt: document.getElementById('cPrompt').value });
-  renderRecent(); renderCLib(); toast('Rendered simulated cover & added to Library (−7 cr)');
+  renderRecent(); renderCLib(); toast('Added simulated render to Library (−7 cr)');
 };
 document.getElementById('cDl').onclick = () => D.downloadSimulated('canvas-cover.svg', D.renderCoverSVG(curOpts()));
 document.getElementById('cCopy').onclick = () => { navigator.clipboard?.writeText(document.getElementById('cPrompt').value); toast('Prompt copied'); };
 document.getElementById('cSpec').onclick = () => D.downloadSimulated('canvas-spec.json', JSON.stringify(curOpts(), null, 2), 'application/json');
 
 function renderCSecs() {
-  document.getElementById('cThemePills').innerHTML = D.sectionThemes.map(th => `<button class="btn ${cTheme===th.id?'on':''}" onclick="cTheme='${th.id}';renderCSecs()">${D.esc(th.label)}</button>`).join('');
+  document.getElementById('cThemePills').innerHTML = D.sectionThemes.map(th => `<button type="button" class="btn ${cTheme===th.id?'on':''}" onclick="cTheme='${th.id}';renderCSecs()">${D.esc(th.label)}</button>`).join('');
   const th = D.sectionThemes.find(x => x.id === cTheme) || D.sectionThemes[0];
   const selCount = cSecs.filter(s => s.selected).length;
-  document.getElementById('cSecGen').textContent = `Render ${selCount} + Overview (${(selCount+1)*7} cr)`;
+  document.getElementById('cSecGen').innerHTML = `${ico('bolt', 13)} Render ${selCount} + overview (${(selCount+1)*7} cr)`;
   document.getElementById('cSecGrid').innerHTML = cSecs.map((s, i) => `<div class="card-tile">
-    <div style="padding:7px;background:var(--panel-2)">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}</div>
+    <div style="padding:8px;background:var(--panel-2)">${D.renderCoverSVG({ typeId: 'themed', title: s.illText, subtitle: th.label, variantId: th.variantId })}</div>
     <div class="pad">
-      <div style="display:flex;justify-content:space-between;align-items:center"><label style="font-size:11px;display:flex;gap:5px;align-items:center"><input type="checkbox" ${s.selected?'checked':''} onchange="cSecs[${i}].selected=this.checked;renderCSecs()"/> Include</label><span class="badge">Sec ${i+1}</span></div>
-      <input class="inp" value="${D.esc(s.illText)}" onchange="cSecs[${i}].illText=this.value;renderCSecs()" aria-label="Section caption"/>
-      <button class="btn" style="margin-top:auto" onclick="toast('Regenerated ${D.esc(s.illText)}')">↻ Regen</button>
-    </div></div>`).join('') + `<div class="card-tile" style="border-color:var(--amber)"><img src="../assets/sec_04_overview.jpg" alt="Combined overview graph"/><div class="pad"><span class="badge">Overview Graph</span><strong>All 5 Sections Combined</strong><button class="btn" style="margin-top:auto" onclick="toast('Cycled overview layout')">↻ New Layout</button></div></div>`;
+      <div style="display:flex;justify-content:space-between;align-items:center"><label style="font-size:11.5px;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" ${s.selected?'checked':''} onchange="cSecs[${i}].selected=this.checked;renderCSecs()"/> Include</label><span class="badge">Section ${i+1}</span></div>
+      <input class="inp" value="${D.esc(s.illText)}" onchange="cSecs[${i}].illText=this.value;renderCSecs()" aria-label="Section ${i+1} caption"/>
+      <button type="button" class="btn" style="margin-top:auto" onclick="toast('Regenerated ${D.esc(s.illText)}')">${ico('refresh', 12)} Regen</button>
+    </div></div>`).join('') + `<div class="card-tile" style="border-color:var(--amber)"><img src="../assets/sec_04_overview.jpg" alt="Combined overview graph" width="280" height="210"/><div class="pad"><span class="badge" style="width:fit-content">Overview graph</span><strong>All 5 sections combined</strong><button type="button" class="btn" style="margin-top:auto" onclick="toast('Cycled overview layout')">${ico('refresh', 12)} New layout</button></div></div>`;
 }
-document.getElementById('cSecGen').onclick = () => { const c = cSecs.filter(s=>s.selected).length + 1; if (credits < c*7) { toast('Low credits'); return; } credits -= c*7; document.getElementById('cr').textContent = `🪙 ${credits} cr`; toast(`Rendered batch in ${cTheme} (−${c*7} cr)`); };
+document.getElementById('cSecGen').onclick = () => { const c = cSecs.filter(s=>s.selected).length + 1; if (credits < c*7) { toast('Low credits'); return; } credits -= c*7; syncCr(); toast(`Rendered series in ${cTheme} (−${c*7} cr)`); };
 
 function renderCLib() {
   const q = (document.getElementById('cLibQ').value || '').toLowerCase();
@@ -359,46 +422,51 @@ function renderCLib() {
     const blocks = libProjects.map(p => {
       const items = p.items.filter(it => !q || (p.blogTitle + it.title + it.type + it.variant).toLowerCase().includes(q));
       if (!items.length) return ''; total += items.length;
-      return `<div class="bento" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:9px"><strong>${D.esc(p.blogTitle)}</strong><span class="badge">${items.length} · ${p.creditsUsed} cr</span></div>
-        <div class="grid-cards">${items.map(it => `<div class="card-tile"><img src="${it.img}" alt="${D.esc(it.title)}"/><div class="pad"><strong>${D.esc(it.title)}</strong><div style="font-size:11px;color:var(--subtle)">${D.esc(it.variant)} · ${it.size}</div><div style="display:flex;gap:5px;margin-top:auto"><button class="btn" onclick="D.downloadSimulated('${it.id}.json',JSON.stringify(${JSON.stringify(it)},null,2),'application/json')">Spec</button><button class="btn" onclick="delCLib('${p.id}','${it.id}')">Delete</button></div></div></div>`).join('')}</div></div>`;
+      return `<div class="bento" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>${D.esc(p.blogTitle)}</strong><span class="badge">${items.length} assets · ${p.creditsUsed} cr</span></div>
+        <div class="grid-cards">${items.map(it => `<div class="card-tile"><img src="${it.img}" alt="${D.esc(it.title)}" width="300" height="200"/><div class="pad"><strong>${D.esc(it.title)}</strong><div class="num" style="font-size:11.5px;color:var(--subtle)">${D.esc(it.variant)} · ${it.size}</div><div style="display:flex;gap:6px;margin-top:auto"><button type="button" class="btn" data-cspec="${p.id}|${it.id}">${ico('download', 12)} Spec</button><button type="button" class="btn" onclick="delCLib('${p.id}','${it.id}')">Delete</button></div></div></div>`).join('')}</div></div>`;
     }).join('');
     host.innerHTML = blocks || '<div class="bento">No assets match your filter.</div>';
   } else {
     const flat = libProjects.flatMap(p => p.items.map(it => ({ ...it, pid: p.id, blog: p.blogTitle }))).filter(it => !q || (it.title + it.blog + it.variant).toLowerCase().includes(q));
     total = flat.length;
-    host.innerHTML = flat.length ? `<div class="grid-cards">${flat.map(it => `<div class="card-tile"><img src="${it.img}" alt="${D.esc(it.title)}"/><div class="pad"><strong>${D.esc(it.title)}</strong><div style="font-size:11px;color:var(--subtle)">${D.esc(it.blog)} · ${it.size}</div></div></div>`).join('')}</div>` : '<div class="bento">No assets match.</div>';
+    host.innerHTML = flat.length ? `<div class="grid-cards">${flat.map(it => `<div class="card-tile"><img src="${it.img}" alt="${D.esc(it.title)}" width="300" height="200"/><div class="pad"><strong>${D.esc(it.title)}</strong><div class="num" style="font-size:11.5px;color:var(--subtle)">${D.esc(it.blog)} · ${it.size}</div></div></div>`).join('')}</div>` : '<div class="bento">No assets match.</div>';
   }
   document.getElementById('cLibHeading').textContent = `Library (${total})`;
+  host.querySelectorAll('[data-cspec]').forEach(btn => btn.onclick = () => {
+    const [pid, iid] = btn.dataset.cspec.split('|');
+    const it = libProjects.find(x => x.id === pid)?.items.find(x => x.id === iid);
+    if (it) D.downloadSimulated(`${it.id}.json`, JSON.stringify(it, null, 2), 'application/json');
+  });
 }
 window.delCLib = (pid, iid) => { const p = libProjects.find(x => x.id === pid); p.items = p.items.filter(x => x.id !== iid); renderCLib(); toast('Removed asset (demo)'); };
-document.getElementById('grpToggleBtn').onclick = e => { groupByBlog = !groupByBlog; e.target.textContent = `Group by Blog: ${groupByBlog?'ON':'OFF'}`; e.target.classList.toggle('on', groupByBlog); renderCLib(); };
+document.getElementById('grpToggleBtn').onclick = e => { groupByBlog = !groupByBlog; e.target.textContent = `Group by blog: ${groupByBlog?'On':'Off'}`; e.target.classList.toggle('on', groupByBlog); renderCLib(); };
 document.getElementById('cLibQ').addEventListener('input', renderCLib);
 
 function renderCCl() {
   const q = (document.getElementById('cClQ').value || '').toLowerCase(), tag = document.getElementById('cClTag').value;
   const rows = D.changelog.filter(c => (tag==='all'||c.tag===tag) && (!q||(c.title+c.bullets.join(' ')).toLowerCase().includes(q)));
-  document.getElementById('cClGrid').innerHTML = rows.map(c => `<div class="card-tile"><div class="pad"><span style="color:var(--amber);font-weight:700;font-size:11px">${c.tag} · ${c.date}</span><h3 style="margin:4px 0">${D.esc(c.title)}</h3><ul style="padding-left:16px;margin:0;color:var(--muted);font-size:12px">${c.bullets.map(b=>`<li>${D.esc(b)}</li>`).join('')}</ul></div></div>`).join('') || '<div class="bento">No releases found.</div>';
+  document.getElementById('cClGrid').innerHTML = rows.map(c => `<article class="card-tile"><div class="pad"><span class="num" style="color:var(--amber);font-weight:600;font-size:11.5px">${c.tag} · ${c.date}</span><h3 style="margin:3px 0;font-size:14.5px">${D.esc(c.title)}</h3><ul style="padding-left:16px;margin:0;color:var(--muted);font-size:12.5px;line-height:1.5">${c.bullets.map(b=>`<li>${D.esc(b)}</li>`).join('')}</ul></div></article>`).join('') || '<div class="bento">No releases found.</div>';
 }
 ['cClQ','cClTag'].forEach(id => document.getElementById(id).addEventListener('input', renderCCl));
 
-// Full Keyboard Command Palette
+// Keyboard Command Palette
 function getCmds() {
   return [
     { label: 'Go to Studio', run: () => showView('canvas') },
     { label: 'Go to Sections', run: () => showView('sections') },
     { label: 'Go to Library', run: () => showView('gallery') },
     { label: 'Go to Changelog', run: () => showView('changelog') },
-    { label: 'Toggle Light / Dark theme', run: () => document.getElementById('thBtn').click() },
+    { label: 'Toggle light / dark theme', run: () => document.getElementById('thBtn').click() },
     { label: 'Pin current cover for A/B compare', run: () => document.getElementById('pinBtn').click() },
     { label: 'Copy prompt to clipboard', run: () => document.getElementById('cCopy').click() },
-    ...D.coverTypes.map(t => ({ label: `Format → ${t.label} (${t.size})`, run: () => { curType = t.id; curVar = 'auto'; showView('canvas'); syncAll(); } }))
+    ...D.coverTypes.map(t => ({ label: `Format: ${t.label} (${t.size})`, run: () => { curType = t.id; curVar = 'auto'; showView('canvas'); syncAll(); } }))
   ];
 }
 function drawPal() {
   const q = (document.getElementById('palQ').value || '').toLowerCase();
   const list = getCmds().filter(c => c.label.toLowerCase().includes(q));
   palIdx = Math.min(palIdx, Math.max(0, list.length - 1));
-  document.getElementById('palItems').innerHTML = list.length ? list.map((c, i) => `<button class="pal-item ${i===palIdx?'sel':''}" data-pi="${i}"><span>${D.esc(c.label)}</span><span class="kbd">↵</span></button>`).join('') : '<div style="padding:14px;color:var(--subtle)">No matching commands.</div>';
+  document.getElementById('palItems').innerHTML = list.length ? list.map((c, i) => `<button type="button" class="pal-item ${i===palIdx?'sel':''}" data-pi="${i}"><span>${D.esc(c.label)}</span><span class="kbd">↵</span></button>`).join('') : '<div style="padding:14px;color:var(--subtle)">No matching commands.</div>';
   document.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { list[+b.dataset.pi].run(); document.getElementById('palBg').classList.remove('show'); });
   window._palList = list;
 }
@@ -406,10 +474,13 @@ document.getElementById('openCmd').onclick = () => { palIdx = 0; document.getEle
 document.getElementById('palQ').addEventListener('input', () => { palIdx = 0; drawPal(); });
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('openCmd').click(); return; }
-  const open = document.getElementById('palBg').classList.contains('show');
-  if (!open) return;
-  if (e.key === 'Escape') document.getElementById('palBg').classList.remove('show');
-  else if (e.key === 'ArrowDown') { e.preventDefault(); palIdx++; drawPal(); }
+  if (e.key === 'Escape') {
+    document.getElementById('palBg').classList.remove('show');
+    document.getElementById('fmtModal').classList.remove('show');
+    return;
+  }
+  if (!document.getElementById('palBg').classList.contains('show')) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); palIdx++; drawPal(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); palIdx = Math.max(0, palIdx - 1); drawPal(); }
   else if (e.key === 'Enter' && window._palList?.[palIdx]) { e.preventDefault(); window._palList[palIdx].run(); document.getElementById('palBg').classList.remove('show'); }
 });

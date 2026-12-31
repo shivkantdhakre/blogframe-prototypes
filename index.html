@@ -3,47 +3,99 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Blogframe Prototypes — Designer Redesign &amp; Bulk Generation</title>
+<meta name="theme-color" content="#0F172A"/>
+<title>Blogframe Prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230052CC'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
 <style>
+:root{color-scheme:dark;--bg:#0C1220;--surface:#141C2E;--surface-hover:#1A243A;--border:#243047;--border-hover:#3A4B6C;--text:#F8FAFC;--muted:#A1B0C6;--subtle:#7C8CA6;--gold:#F5B700;--gold-soft:rgba(245,183,0,.12);--sky:#60A5FA;--sky-soft:rgba(96,165,250,.12)}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Inter",system-ui,sans-serif;background:#0F172A;color:#F8FAFC;padding:42px 24px}
-.wrap{max-width:1100px;margin:0 auto}
-h1{font-size:32px;margin:0 0 8px;letter-spacing:-.02em}
-p.lead{color:#94A3B8;margin:0 0 28px;font-size:15px;max-width:760px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#F5B700;margin:28px 0 12px}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:48px 24px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto}
+.header{margin-bottom:36px}
+.mark{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--muted);margin-bottom:14px}
+.mark-dot{width:10px;height:10px;border-radius:3px;background:var(--gold)}
+h1{font-size:clamp(26px,3vw,34px);font-weight:700;margin:0 0 10px;letter-spacing:-.025em;line-height:1.18;text-wrap:balance}
+p.lead{color:var(--muted);margin:0;font-size:15px;max-width:62ch}
+h2{font-size:14px;font-weight:600;color:var(--text);margin:32px 0 14px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+h2 span{font-size:12px;font-weight:500;color:var(--subtle)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-a.card{display:flex;flex-direction:column;gap:8px;background:#1E293B;border:1px solid #334155;border-radius:14px;padding:20px;color:#F8FAFC;text-decoration:none;transition:.16s}
-a.card:hover{border-color:#F5B700;transform:translateY(-2px)}
-.pill{width:fit-content;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(245,183,0,.15);color:#F5B700}
-.pill.b{background:rgba(56,189,248,.16);color:#38BDF8}
-a.card strong{font-size:18px}
-a.card span{font-size:13px;color:#CBD5E1;line-height:1.45}
-.open{margin-top:auto;font-weight:700;font-size:13px;color:#60A5FA;padding-top:10px}
-footer{margin-top:34px;font-size:12px;color:#64748B;border-top:1px solid #1E293B;padding-top:14px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
+a.card{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;color:var(--text);text-decoration:none;transition:border-color .16s ease,background-color .16s ease,transform .16s ease}
+a.card:hover{border-color:var(--border-hover);background:var(--surface-hover);transform:translateY(-2px)}
+a.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pill{width:fit-content;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--gold-soft);color:var(--gold)}
+.pill.bulk{background:var(--sky-soft);color:var(--sky)}
+a.card strong{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+a.card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.open{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:var(--sky);padding-top:12px}
+.bf-ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+footer{margin-top:40px;font-size:12.5px;color:var(--subtle);border-top:1px solid var(--border);padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Blogframe Interactive Prototypes</h1>
-  <p class="lead">Six refined, designer-first prototypes for graphic designers who create blog covers and section illustrations every day. All generation actions are clearly labelled client-side simulations — no backend or real credits are used.</p>
+<main class="wrap">
+  <header class="header">
+    <div class="mark"><span class="mark-dot" aria-hidden="true"></span><span>Blogframe</span></div>
+    <h1>Interactive Design Prototypes</h1>
+    <p class="lead">Three redesign directions for the existing four screens and three approaches for bulk cover generation. All renders and exports are client-side simulations.</p>
+  </header>
 
-  <h2>Blogframe UI Redesign (All 4 Screens Each)</h2>
-  <div class="grid">
-    <a class="card" href="./redesign-option-a/index.html"><span class="pill">Redesign A</span><strong>Split Studio</strong><span>Light SaaS sidebar + visual format/variant/pose grids + live artboard with A/B pin &amp; safe-margin guides.</span><div class="open">Open Prototype →</div></a>
-    <a class="card" href="./redesign-option-b/index.html"><span class="pill">Redesign B</span><strong>Guided Workspace</strong><span>Warm editorial 4-step wizard with all 5 destinations upfront, visual style cards &amp; real pre-flight QA.</span><div class="open">Open Prototype →</div></a>
-    <a class="card" href="./redesign-option-c/index.html"><span class="pill">Redesign C</span><strong>Command Canvas</strong><span>Dark obsidian 3-col IDE with visual variant filmstrip, A/B pin, scale strip &amp; keyboard Ctrl/⌘+K palette.</span><div class="open">Open Prototype →</div></a>
-  </div>
+  <section aria-labelledby="redesign-h">
+    <h2 id="redesign-h">Blogframe redesign <span>All 4 screens</span></h2>
+    <div class="grid">
+      <a class="card" href="./redesign-option-a/index.html">
+        <span class="pill">Option A</span>
+        <strong>Split Studio</strong>
+        <p>Fixed sidebar, tabbed controls, and a sticky artboard with safe-margin guides and A/B pin comparison.</p>
+        <span class="open">Open prototype <svg class="bf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" href="./redesign-option-b/index.html">
+        <span class="pill">Option B</span>
+        <strong>Guided Workspace</strong>
+        <p>Warm editorial 4-step wizard covering publication selection, style cards, prompt edits, and pre-flight QA.</p>
+        <span class="open">Open prototype <svg class="bf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" href="./redesign-option-c/index.html">
+        <span class="pill">Option C</span>
+        <strong>Command Canvas</strong>
+        <p>Dark 3-column studio with inline copy editing, variant filmstrip, feed-scale checks, and Ctrl/⌘K jump palette.</p>
+        <span class="open">Open prototype <svg class="bf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </section>
 
-  <h2>Bulk Cover Generation (All 8 Workflow Stages Each)</h2>
-  <div class="grid">
-    <a class="card" href="./bulk-option-a/index.html"><span class="pill b">Bulk A</span><strong>Guided Batch Wizard</strong><span>Issues-first validation, real CSV import, site-scoped visual defaults, free timeout retry &amp; export folder preview.</span><div class="open">Open Prototype →</div></a>
-    <a class="card" href="./bulk-option-b/index.html"><span class="pill b">Bulk B</span><strong>Batch Grid Workbench</strong><span>Editable ops table with inline micro-thumbnails, Contact Sheet toggle, undo, &amp; site-safe bulk actions.</span><div class="open">Open Prototype →</div></a>
-    <a class="card" href="./bulk-option-c/index.html"><span class="pill b">Bulk C</span><strong>Visual Batch Board</strong><span>8-state QA storyboard (Needs Review before Approve!), 5-site credit bar, Style Lock &amp; 2-up compare modal.</span><div class="open">Open Prototype →</div></a>
-  </div>
+  <section aria-labelledby="bulk-h">
+    <h2 id="bulk-h">Bulk cover generation <span>8-stage workflow</span></h2>
+    <div class="grid">
+      <a class="card" href="./bulk-option-a/index.html">
+        <span class="pill bulk">Bulk A</span>
+        <strong>Guided Batch Wizard</strong>
+        <p>Step-by-step intake with CSV import, issues-first validation, site-scoped defaults, and free timeout retries.</p>
+        <span class="open">Open prototype <svg class="bf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" href="./bulk-option-b/index.html">
+        <span class="pill bulk">Bulk B</span>
+        <strong>Batch Grid Workbench</strong>
+        <p>Editable operations table with inline thumbnails, Contact Sheet toggle, undo history, and side inspector.</p>
+        <span class="open">Open prototype <svg class="bf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" href="./bulk-option-c/index.html">
+        <span class="pill bulk">Bulk C</span>
+        <strong>Visual Batch Board</strong>
+        <p>8-state visual QA storyboard requiring review before approval, with site credit bar and 2-up comparison.</p>
+        <span class="open">Open prototype <svg class="bf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </section>
 
-  <footer>Refined from a graphic designer’s perspective · Relative asset paths verified for GitHub Pages · Demo account: designer@scaler.com</footer>
-</div>
+  <footer>
+    <span>Simulated client-side prototypes · No live credits used</span>
+    <span translate="no">designer@scaler.com</span>
+  </footer>
+</main>
 </body>
 </html>

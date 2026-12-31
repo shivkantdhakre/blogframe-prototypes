@@ -3,102 +3,137 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#0F172A"/>
 <title>Blogframe Bulk — Option B: Batch Grid Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23047857'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
 <style>
-:root{--bg:#F1F5F9;--nav:#0F172A;--surface:#FFF;--bd:#CBD5E1;--bd2:#E2E8F0;--text:#0F172A;--muted:#475569;--accent:#047857;--accent-soft:#ECFDF5;--blue:#0052CC;--blue-soft:#EBF2FF;--warn:#B45309;--warn-soft:#FEF3C7;--err:#B91C1C;--err-soft:#FEF2F2}
+:root{
+  color-scheme:light;
+  --bg:#F1F5F9;--nav:#0F172A;--surface:#FFFFFF;--s2:#F8FAFC;--bd:#CBD5E1;--bd2:#E2E8F0;
+  --text:#0F172A;--muted:#475569;--subtle:#64748B;
+  --accent:#047857;--accent-hover:#065F46;--accent-soft:#ECFDF5;
+  --blue:#0052CC;--blue-soft:#EBF2FF;--warn:#9A4B06;--warn-soft:#FEF3C7;--err:#B91C1C;--err-soft:#FEF2F2;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:12.5px}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
+html,body{margin:0;height:100%;font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:12.5px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+select,select option{background-color:#FFFFFF;color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bf-ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
+
 .app{display:grid;grid-template-rows:50px 54px 1fr 40px;height:100vh}
 .topbar{background:var(--nav);color:#F8FAFC;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
-.brand{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
-.tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(16,185,129,.22);color:#6EE7B7}
-.toolbar{background:var(--surface);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px;overflow-x:auto}
+.brand{font-weight:700;font-size:14.5px;letter-spacing:-.015em;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;white-space:nowrap}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;background:rgba(16,185,129,.22);color:#6EE7B7;white-space:nowrap}
+.toolbar{background:var(--surface);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:10px;overflow-x:auto}
 .tb-group{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.btn{height:31px;padding:0 10px;border-radius:6px;border:1px solid var(--bd);background:var(--surface);color:var(--text);font-weight:600;font-size:11.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tb-sep{width:1px;height:22px;background:var(--bd2);margin:0 2px}
+.btn{height:31px;padding:0 10px;border-radius:6px;border:1px solid var(--bd);background:var(--surface);color:var(--text);font-weight:600;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;text-decoration:none;transition:background-color .13s ease,border-color .13s ease}
+.btn:hover:not(:disabled){background:var(--s2);border-color:#94A3B8}
+.btn:disabled{opacity:.48;cursor:not-allowed}
 .btn-go{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-go:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
 .btn-blue{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn-dark{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;text-decoration:none}
-.sel,.inp{height:30px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;font-size:12px}
-.chip{height:27px;padding:0 9px;border-radius:999px;border:1px solid var(--bd);background:#fff;font-size:11.5px;font-weight:700;color:var(--muted)}
+.btn-blue:hover:not(:disabled){background:#003E99;border-color:#003E99}
+.btn-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#F8FAFC}
+.btn-dark:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32)}
+.sel,.inp{height:31px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;font-size:12px}
+.chip{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--bd);background:#fff;font-size:11.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background-color .13s ease,color .13s ease,border-color .13s ease}
+.chip:hover{color:var(--text);border-color:#94A3B8}
 .chip.active{background:var(--nav);color:#fff;border-color:var(--nav)}
+.cr-chip{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#FDE68A;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:4px}
 
-.split{display:grid;grid-template-columns:1fr 350px;min-height:0;overflow:hidden}
-.main-pane{overflow:auto;background:#fff}
-table{width:100%;border-collapse:collapse;min-width:1120px}
-thead th{position:sticky;top:0;z-index:5;background:#F8FAFC;border-bottom:2px solid var(--bd);border-right:1px solid var(--bd2);padding:7px 8px;text-align:left;font-size:10.5px;text-transform:uppercase;color:var(--muted)}
-tbody td{border-bottom:1px solid var(--bd2);border-right:1px solid var(--bd2);padding:4px 6px;vertical-align:middle}
+.split{display:grid;grid-template-columns:1fr 312px;min-height:0;overflow:hidden}
+.main-pane{overflow:auto;background:#fff;overscroll-behavior:contain}
+table{width:100%;border-collapse:collapse;min-width:1096px;table-layout:fixed}
+thead th{position:sticky;top:0;z-index:5;background:var(--s2);border-bottom:1.5px solid var(--bd);border-right:1px solid var(--bd2);padding:8px 8px;text-align:left;font-size:11px;font-weight:600;color:var(--muted)}
+tbody td{border-bottom:1px solid var(--bd2);border-right:1px solid var(--bd2);padding:5px 6px;vertical-align:middle}
+tbody tr:hover{background:#F8FAFC}
 tbody tr.err-row{background:#FEF2F2}tbody tr.dup-row{background:#FFFBEB}tbody tr.sel-row{background:#EFF6FF}
 .micro-thumb{width:54px;height:36px;background:#F1F5F9;border-radius:4px;overflow:hidden;border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center}
 .micro-thumb svg{max-width:100%;max-height:100%;display:block}
-.cell-inp{width:100%;border:1px solid transparent;background:transparent;padding:4px 5px;border-radius:4px;font-size:12px}
+.cell-inp{width:100%;border:1px solid transparent;background:transparent;padding:4px 5px;border-radius:4px;font-size:12px;transition:border-color .12s ease,background-color .12s ease;text-overflow:ellipsis}
+.cell-inp:hover{border-color:var(--bd)}
 .cell-inp:focus{border-color:var(--blue);background:#fff;outline:none}
-.pill{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;display:inline-block;white-space:nowrap}
+.pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;display:inline-flex;align-items:center;white-space:nowrap}
 .p-ok{background:var(--accent-soft);color:var(--accent)}.p-err{background:var(--err-soft);color:var(--err)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-blue{background:var(--blue-soft);color:var(--blue)}
 
-/* Contact Sheet View Toggle! */
-.sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:max-content;gap:12px;padding:14px;background:#F8FAFC;align-items:start}
-.scard{background:#fff;border:1px solid var(--bd);border-radius:9px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-height:218px}
-.scard.sel{border:2px solid var(--blue)}
-.scard-img{height:142px;flex-shrink:0;background:#F1F5F9;padding:6px;display:flex;align-items:center;justify-content:center}
-.scard-img svg{max-width:100%;max-height:100%;display:block}
+/* Contact Sheet View */
+.sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:12px;padding:14px;background:var(--s2);align-items:stretch}
+.scard{background:#fff;border:1px solid var(--bd);border-radius:9px;overflow:hidden;cursor:pointer;display:block;width:100%;min-height:224px;text-align:left;padding:0;transition:border-color .14s ease,box-shadow .14s ease}
+.scard:hover{border-color:#94A3B8}
+.scard.sel{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,82,204,.2)}
+.scard-img{width:100%;height:142px;min-height:142px;background:#F1F5F9;padding:7px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--bd2)}
+.scard-img svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.scard-meta{padding:9px 10px;width:100%;min-width:0;display:block}
 
-.drawer{border-left:1px solid var(--bd);background:#F8FAFC;display:flex;flex-direction:column;min-height:0}
+.drawer{border-left:1px solid var(--bd);background:var(--s2);display:flex;flex-direction:column;min-height:0}
 .d-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bd);background:#fff}
-.d-tab{border:0;background:transparent;padding:10px 4px;font-size:11px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent}
+.d-tab{border:0;background:transparent;padding:10px 4px;font-size:11.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:color .13s ease,border-color .13s ease}
+.d-tab:hover{color:var(--text)}
 .d-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-.d-body{padding:11px;overflow-y:auto;flex:1}
-.box{background:#fff;border:1px solid var(--bd2);border-radius:8px;padding:10px;margin-bottom:9px}
-.kv{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
-.pbar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin:7px 0}.pfill{height:100%;background:var(--accent);transition:width .2s}
-.status-bar{background:var(--surface);border-top:1px solid var(--bd);padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.d-body{padding:12px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.box{background:#fff;border:1px solid var(--bd2);border-radius:8px;padding:11px;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pbar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin:8px 0}.pfill{height:100%;background:var(--accent);transition:width .2s ease}
+.mono-code{font-family:var(--mono);font-size:11px;color:var(--blue);overflow-wrap:anywhere;line-height:1.4}
+.status-bar{background:var(--surface);border-top:1px solid var(--bd);padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal-bg.show{display:flex}.modal{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:16px}
-.toast{position:fixed;left:18px;bottom:48px;background:var(--nav);color:#fff;padding:8px 13px;border-radius:7px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:80}
-.toast.show{opacity:1}.toast button{margin-left:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FDE047;border-radius:4px;padding:1px 6px;pointer-events:auto}
-@media(max-width:960px){.app{height:auto}.split{grid-template-columns:1fr}.drawer{border-left:0;border-top:2px solid var(--bd)}}
+.modal-bg.show{display:flex}.modal{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(15,23,42,.28)}
+.toast{position:fixed;left:18px;bottom:48px;background:var(--nav);color:#fff;padding:9px 14px;border-radius:8px;font-weight:500;font-size:12.5px;opacity:0;transform:translateY(6px);transition:opacity .16s ease,transform .16s ease;pointer-events:none;z-index:80;display:flex;align-items:center;gap:10px}
+.toast.show{opacity:1;transform:translateY(0)}.toast button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#FDE047;border-radius:5px;padding:2px 7px;font-weight:600;pointer-events:auto}
+@media(max-width:980px){.app{height:auto;min-height:100vh}.split{grid-template-columns:1fr}.drawer{border-left:0;border-top:1px solid var(--bd)}.tag{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <a class="brand" href="../index.html">▤ Blogframe Bulk <span class="tag">Bulk B · Grid + Contact Sheet</span></a>
+    <a class="brand" href="../index.html"><span id="brandIco"></span><span>Blogframe Bulk</span><span class="tag">Bulk B · Grid + Contact Sheet</span></a>
     <div class="tb-group">
       <a class="btn btn-dark" href="../redesign-option-a/index.html">Single</a>
       <a class="btn btn-dark" href="../bulk-option-a/index.html">Wizard (A)</a>
       <a class="btn btn-dark" href="../bulk-option-c/index.html">Board (C)</a>
-      <span style="font-weight:700;color:#FDE68A" id="cr">🪙 448 cr</span>
+      <span class="cr-chip" id="cr" role="status" aria-atomic="true"></span>
     </div>
   </header>
 
   <div class="toolbar">
     <div class="tb-group">
-      <button class="chip active" id="viewTblBtn" onclick="view='table';renderMain()">▤ Table</button>
-      <button class="chip" id="viewShtBtn" onclick="view='sheet';renderMain()">▦ Contact Sheet</button>
-      <button class="btn" onclick="document.getElementById('pasteModal').classList.add('show')">+ Paste</button>
-      <button class="btn" onclick="fixAll()">Fix Issues</button>
-      <select class="sel" id="gType" aria-label="Apply cover format to checked rows"></select>
-      <select class="sel" id="gStyle" aria-label="Apply style to checked rows"></select>
-      <button class="btn" onclick="applyToChecked()">Apply to Checked</button>
+      <button type="button" class="chip active" id="viewTblBtn" onclick="view='table';renderMain()"></button>
+      <button type="button" class="chip" id="viewShtBtn" onclick="view='sheet';renderMain()"></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button type="button" class="btn" id="pasteBtn" onclick="document.getElementById('pasteModal').classList.add('show');document.getElementById('pTa').focus()"></button>
+      <button type="button" class="btn" onclick="fixAll()">Fix issues</button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <select class="sel" id="gType" aria-label="Cover format for checked rows"></select>
+      <select class="sel" id="gStyle" aria-label="Style variant for checked rows"></select>
+      <button type="button" class="btn" onclick="applyToChecked()">Apply to checked</button>
     </div>
     <div class="tb-group">
-      <button class="chip active" data-f="all">All</button>
-      <button class="chip" data-f="valid">Valid</button>
-      <button class="chip" data-f="issues">Issues</button>
-      <button class="chip" data-f="override">Overrides</button>
-      <button class="btn btn-go" onclick="setDtab('credits')">Estimate &amp; Run →</button>
+      <button type="button" class="chip active" data-f="all">All</button>
+      <button type="button" class="chip" data-f="valid">Valid</button>
+      <button type="button" class="chip" data-f="issues">Issues</button>
+      <button type="button" class="chip" data-f="override">Overrides</button>
+      <button type="button" class="btn btn-go" id="estRunBtn" onclick="setDtab('credits')"></button>
     </div>
   </div>
 
   <div class="split">
-    <div class="main-pane" id="mainPane"></div>
-    <aside class="drawer">
-      <div class="d-tabs">
-        <button class="d-tab active" data-dt="preview">Preview</button>
-        <button class="d-tab" data-dt="credits">Credits</button>
-        <button class="d-tab" data-dt="progress">Run / Log</button>
-        <button class="d-tab" data-dt="saved">Jobs</button>
+    <main class="main-pane" id="mainPane"></main>
+    <aside class="drawer" aria-label="Inspector drawer">
+      <div class="d-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="d-tab active" data-dt="preview">Preview</button>
+        <button type="button" role="tab" aria-selected="false" class="d-tab" data-dt="credits">Credits</button>
+        <button type="button" role="tab" aria-selected="false" class="d-tab" data-dt="progress">Run / Log</button>
+        <button type="button" role="tab" aria-selected="false" class="d-tab" data-dt="saved">Jobs</button>
       </div>
       <div class="d-body" id="dBody"></div>
     </aside>
@@ -107,22 +142,40 @@ tbody tr.err-row{background:#FEF2F2}tbody tr.dup-row{background:#FFFBEB}tbody tr
   <footer class="status-bar" id="statusBar"></footer>
 </div>
 
-<div class="modal-bg" id="pasteModal" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="modal"><h3 style="margin:0 0 8px">Bulk Paste URLs</h3><textarea class="inp" id="pTa" rows="6" style="width:100%;height:auto;padding:8px" placeholder="One URL per line…"></textarea>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" onclick="document.getElementById('pasteModal').classList.remove('show')">Cancel</button><button class="btn btn-blue" onclick="pasteUrls()">Add Rows</button></div></div>
+<div class="modal-bg" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="modal">
+    <h3 id="pmTitle" style="margin:0 0 10px;font-size:15px">Bulk paste URLs</h3>
+    <label for="pTa" style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">One blog URL per line</label>
+    <textarea class="inp" id="pTa" rows="6" style="width:100%;height:auto;padding:8px;font-family:var(--mono);font-size:12px" placeholder="https://www.scaler.com/blog/…"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button type="button" class="btn" onclick="document.getElementById('pasteModal').classList.remove('show')">Cancel</button>
+      <button type="button" class="btn btn-blue" onclick="pasteUrls()">Add rows</button>
+    </div>
+  </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="../shared_data.js"></script>
 <script>
 const D = window.BF_DATA;
+const ico = D.icon.bind(D);
 let rows = JSON.parse(JSON.stringify(D.bulkStarterRows)).map(r => ({ ...r, sel: false, runState: 'idle', review: 'draft', defect: '', ver: 1, altStyle: null }));
 let filter = 'all', view = 'table', dtab = 'preview', activeId = rows[0].id, credits = D.user.credits, undoSnap = null, lastLog = 'No batch executed yet.';
 
+document.getElementById('brandIco').innerHTML = ico('table', 16);
+document.getElementById('viewTblBtn').innerHTML = `${ico('table', 13)} Table`;
+document.getElementById('viewShtBtn').innerHTML = `${ico('grid', 13)} Contact sheet`;
+document.getElementById('pasteBtn').innerHTML = `${ico('plus', 13)} Paste URLs`;
+document.getElementById('estRunBtn').innerHTML = `Estimate &amp; run ${ico('arrowRight', 13)}`;
+document.getElementById('pasteModal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('pasteModal').classList.remove('show'); });
+
 function toast(m, uLbl, uFn) {
-  const t = document.getElementById('toast'); t.innerHTML = D.esc(m) + (uLbl ? `<button id="tu">${uLbl}</button>` : '');
-  t.classList.add('show'); if (uLbl && uFn) t.querySelector('#tu').onclick = () => { uFn(); t.classList.remove('show'); };
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), uLbl ? 4200 : 2300);
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>${D.esc(m)}</span>` + (uLbl ? `<button type="button" id="tu">${uLbl}</button>` : '');
+  t.classList.add('show');
+  if (uLbl && uFn) t.querySelector('#tu').onclick = () => { uFn(); t.classList.remove('show'); };
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), uLbl ? 4400 : 2300);
 }
 function snapshot() { undoSnap = JSON.parse(JSON.stringify(rows)); }
 function populateGlobalSelectors() {
@@ -139,7 +192,7 @@ function revalidate() {
   const seen = new Map();
   rows.forEach((r, i) => {
     const nu = D.normUrl(r.url);
-    if (!/^https?:\/\//.test(r.url.trim())) { r.status='error'; r.issue='Invalid URL protocol (fix to https://).'; return; }
+    if (!/^https?:\/\//.test(r.url.trim())) { r.status='error'; r.issue='Invalid URL protocol (use https://).'; return; }
     if (seen.has(nu)) { r.status='duplicate'; r.issue=`Duplicate of row #${seen.get(nu)+1}.`; return; }
     seen.set(nu, i);
     if (!r.title.trim()) { r.status='missing_title'; r.issue='Headline missing.'; return; }
@@ -150,7 +203,15 @@ function revalidate() {
 
 document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => { document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.remove('active')); c.classList.add('active'); filter=c.dataset.f; renderMain(); });
 document.querySelectorAll('.d-tab').forEach(b => b.onclick = () => setDtab(b.dataset.dt));
-function setDtab(t) { dtab = t; document.querySelectorAll('.d-tab').forEach(b => b.classList.toggle('active', b.dataset.dt === t)); drawDrawer(); }
+function setDtab(t) {
+  dtab = t;
+  document.querySelectorAll('.d-tab').forEach(b => {
+    const on = b.dataset.dt === t;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  drawDrawer();
+}
 function visible() { return rows.filter(r => filter==='all' || (filter==='valid'&&r.status==='valid') || (filter==='issues'&&r.status!=='valid') || (filter==='override'&&r.overridden)); }
 
 function renderMain() {
@@ -162,36 +223,36 @@ function renderMain() {
     pane.innerHTML = `<div class="sheet-grid">${vis.map(r => {
       const st = r.ver===2 && r.altStyle ? r.altStyle : r.style;
       const t = D.coverTypes.find(x => x.id === r.type) || D.coverTypes[0];
-      return `<div class="scard ${r.id===activeId?'sel':''}" onclick="activeId='${r.id}';renderMain();drawDrawer()">
-        <div class="scard-img">${r.runState==='failed'?`<span style="color:var(--err);font-weight:800">Failed</span>`:D.renderCoverSVG({ typeId: r.type, title: r.title||'Missing', subtitle: r.subtitle, variant: st })}</div>
-        <div style="padding:8px"><strong style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${D.esc(r.title||'Missing title')}</strong>
-        <div style="font-size:10.5px;color:var(--muted);margin-top:3px">${t.size} · ${D.esc(st)}</div>
-        <div style="margin-top:5px;display:flex;gap:4px"><span class="pill ${r.status==='valid'?'p-ok':'p-err'}">${r.review!=='draft'?r.review:r.status}</span>${r.defect?`<span class="pill p-warn">${D.esc(r.defect)}</span>`:''}</div></div></div>`;
+      return `<button type="button" class="scard ${r.id===activeId?'sel':''}" onclick="activeId='${r.id}';renderMain();drawDrawer()">
+        <div class="scard-img">${r.runState==='failed'?`<span style="color:var(--err);font-weight:600">Failed</span>`:D.renderCoverSVG({ typeId: r.type, title: r.title||'Missing', subtitle: r.subtitle, variant: st })}</div>
+        <div class="scard-meta"><strong style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${D.esc(r.title||'Missing title')}</strong>
+        <div class="num" style="font-size:11px;color:var(--subtle);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.size} · ${D.esc(st)}</div>
+        <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"><span class="pill ${r.status==='valid'?'p-ok':'p-err'}">${r.review!=='draft'?r.review:r.status.replace('_',' ')}</span>${r.defect?`<span class="pill p-warn">${D.esc(r.defect)}</span>`:''}</div></div></button>`;
     }).join('')}</div>`;
   } else {
     const allVisChecked = vis.length > 0 && vis.every(r => r.sel);
     pane.innerHTML = `<table><thead><tr>
-      <th style="width:28px"><input type="checkbox" ${allVisChecked?'checked':''} aria-label="Select visible rows" onchange="toggleVis(this.checked)"/></th>
-      <th style="width:30px">#</th><th style="width:66px">Art</th><th style="width:90px">Status</th>
-      <th style="width:220px">Headline</th><th style="width:170px">Subtitle</th><th style="width:200px">Issue / Note</th>
-      <th style="width:82px">Site</th><th style="width:138px">Format</th><th style="width:140px">Style</th><th style="width:46px">Cr</th><th style="width:60px"></th>
+      <th style="width:30px"><input type="checkbox" ${allVisChecked?'checked':''} aria-label="Select visible rows" onchange="toggleVis(this.checked)"/></th>
+      <th style="width:30px">#</th><th style="width:62px">Art</th><th style="width:74px">Status</th>
+      <th style="width:186px">Headline</th><th style="width:138px">Subtitle</th><th style="width:132px">Issue / note</th>
+      <th style="width:62px">Site</th><th style="width:118px">Format</th><th style="width:162px">Style</th><th style="width:34px;text-align:right">Cr</th><th style="width:34px"></th>
     </tr></thead><tbody>${vis.map((r, i) => {
       const t = D.coverTypes.find(x => x.id === r.type) || D.coverTypes[0];
       const st = r.ver===2 && r.altStyle ? r.altStyle : r.style;
       const cls = r.status==='error'||r.status==='missing_title'?'err-row':r.status==='duplicate'||r.status==='warning'?'dup-row':r.id===activeId?'sel-row':'';
       return `<tr class="${cls}" onclick="activeId='${r.id}';if(dtab==='preview')drawDrawer()">
         <td onclick="event.stopPropagation()"><input type="checkbox" ${r.sel?'checked':''} aria-label="Select row ${i+1}" onchange="rows.find(x=>x.id==='${r.id}').sel=this.checked;updateStatus()"/></td>
-        <td>${i+1}</td>
+        <td class="num" style="color:var(--subtle)">${i+1}</td>
         <td><div class="micro-thumb">${D.renderCoverSVG({ typeId: r.type, title: r.title||'?', variant: st })}</div></td>
         <td><span class="pill ${r.runState==='failed'?'p-err':r.status==='valid'?'p-ok':r.status==='warning'||r.status==='duplicate'?'p-warn':'p-err'}">${r.runState!=='idle'?r.runState:r.review!=='draft'?r.review:r.status.replace('_',' ')}</span></td>
         <td onclick="event.stopPropagation()"><input class="cell-inp" value="${D.esc(r.title)}" onchange="editCell('${r.id}','title',this.value)" aria-label="Headline row ${i+1}"/></td>
         <td onclick="event.stopPropagation()"><input class="cell-inp" value="${D.esc(r.subtitle)}" placeholder="—" onchange="editCell('${r.id}','subtitle',this.value)" aria-label="Subtitle row ${i+1}"/></td>
-        <td style="font-size:11px;color:${r.issue?'var(--err)':'var(--muted)'}">${D.esc(r.issue||r.defect||'—')}</td>
+        <td style="font-size:11.5px;color:${r.issue?'var(--err)':'var(--subtle)'}">${D.esc(r.issue||r.defect||'—')}</td>
         <td><span class="pill p-blue">${D.sites.find(s=>s.id===r.site)?.short||r.site}</span></td>
         <td onclick="event.stopPropagation()"><select class="cell-inp" aria-label="Format row ${i+1}" onchange="editCell('${r.id}','type',this.value,true)">${D.coverTypes.map(ct=>`<option value="${ct.id}" ${r.type===ct.id?'selected':''}>${ct.label}</option>`).join('')}</select></td>
         <td onclick="event.stopPropagation()"><select class="cell-inp" aria-label="Style row ${i+1}" onchange="editCell('${r.id}','style',this.value,true)">${t.variants.map(v=>`<option value="${D.esc(v.name)}" ${r.style===v.name?'selected':''}>${D.esc(v.name)}</option>`).join('')}</select></td>
-        <td style="text-align:right;font-weight:700">${r.status==='valid'?'7':'0'}</td>
-        <td onclick="event.stopPropagation()"><button class="btn" style="height:24px;padding:0 6px" onclick="delRow('${r.id}')" aria-label="Delete row">✕</button></td></tr>`;
+        <td class="num" style="text-align:right;font-weight:600">${r.status==='valid'?'7':'0'}</td>
+        <td onclick="event.stopPropagation()"><button type="button" class="btn" style="height:26px;padding:0 6px" onclick="delRow('${r.id}')" aria-label="Delete row ${i+1}">${ico('x', 12)}</button></td></tr>`;
     }).join('')}</tbody></table>`;
   }
   updateStatus();
@@ -200,7 +261,7 @@ function updateStatus() {
   const val = rows.filter(r => r.status === 'valid'), sel = rows.filter(r => r.sel);
   const cost = val.length * 7;
   document.getElementById('statusBar').innerHTML = `<span><strong>${val.length}</strong> valid · <strong>${rows.length-val.length}</strong> flagged · <strong>${sel.length}</strong> checked</span><span>Est. <strong>${cost} cr</strong> ($${(cost*0.01).toFixed(2)}) · Balance after run: <strong>${credits-cost} cr</strong></span>`;
-  document.getElementById('cr').textContent = `🪙 ${credits} cr`;
+  document.getElementById('cr').innerHTML = `${ico('coins', 13)} ${credits} cr`;
 }
 window.toggleVis = checked => { visible().forEach(r => r.sel = checked); renderMain(); };
 window.editCell = (id, k, v, ovr) => {
@@ -208,19 +269,19 @@ window.editCell = (id, k, v, ovr) => {
   if (k === 'type') { const ct = D.coverTypes.find(t => t.id === v); if (ct) { r.site = ct.site; r.style = ct.variants[0].name; } }
   revalidate(); updateStatus(); if (k==='type'||k==='style') renderMain(); drawDrawer();
 };
-window.delRow = id => { snapshot(); rows = rows.filter(x => x.id !== id); revalidate(); renderMain(); drawDrawer(); toast('Deleted row', 'Undo', () => { rows = undoSnap; renderMain(); drawDrawer(); }); };
+window.delRow = id => { snapshot(); rows = rows.filter(x => x.id !== id); revalidate(); renderMain(); drawDrawer(); toast('Row deleted', 'Undo', () => { rows = undoSnap; renderMain(); drawDrawer(); }); };
 window.fixAll = () => {
   snapshot(); rows = rows.filter(r => r.status !== 'duplicate');
   rows.forEach(r => { if (r.status==='error') { r.url=r.url.replace('htps://','https://'); if(!r.title)r.title=D.slugToTitle(r.url); } if(r.status==='missing_title') r.title=D.slugToTitle(r.url); if(r.status==='warning') r.verified=true; });
-  revalidate(); renderMain(); drawDrawer(); toast('Fixed issues & skipped dup', 'Undo', () => { rows = undoSnap; renderMain(); });
+  revalidate(); renderMain(); drawDrawer(); toast('Fixed issues & skipped duplicate', 'Undo', () => { rows = undoSnap; renderMain(); });
 };
 window.applyToChecked = () => {
   const picked = rows.filter(r => r.sel);
-  if (!picked.length) { toast('Check at least one row first — prevents accidental cross-site overwrites!'); return; }
+  if (!picked.length) { toast('Select at least one row checkbox first'); return; }
   snapshot(); const gt = document.getElementById('gType').value, gs = document.getElementById('gStyle').value;
   const ct = D.coverTypes.find(t => t.id === gt);
   picked.forEach(r => { r.type = gt; r.site = ct.site; r.style = gs; r.overridden = true; });
-  renderMain(); toast(`Updated ${picked.length} checked row(s)`, 'Undo', () => { rows = undoSnap; renderMain(); });
+  renderMain(); toast(`Updated ${picked.length} row(s)`, 'Undo', () => { rows = undoSnap; renderMain(); });
 };
 window.pasteUrls = () => {
   const ls = document.getElementById('pTa').value.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -235,37 +296,37 @@ function drawDrawer() {
     const t = D.coverTypes.find(x => x.id === r.type) || D.coverTypes[0];
     const st = r.ver===2 && r.altStyle ? r.altStyle : r.style;
     const qa = D.analyzeCover({ typeId: r.type, title: r.title, subtitle: r.subtitle });
-    el.innerHTML = `<div class="box"><strong>${D.esc(r.title||'Untitled')}</strong><div style="font-size:11px;color:var(--muted);margin-bottom:6px">${t.size} · ${D.esc(st)}${r.ver===2?' (v2)':''}</div>
-      ${D.renderCoverSVG({ typeId: r.type, title: r.title||'Missing', subtitle: r.subtitle, variant: st })}
-      ${r.issue?`<div class="pill p-err" style="margin-top:6px;white-space:normal">⚠ ${D.esc(r.issue)}</div>`:''}
-      ${qa.warnings.map(w=>`<div class="pill p-warn" style="margin-top:4px;white-space:normal">⚠ ${D.esc(w.msg)}</div>`).join('')}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn btn-go" onclick="rApprove('${r.id}')">✓ Approve</button>
-        <button class="btn" onclick="rFlag('${r.id}')">Flag</button>
-        <button class="btn" onclick="rRegen('${r.id}')">↻ v2</button>
-        <a class="btn" href="../redesign-option-a/index.html" style="text-decoration:none">Edit Solo ↗</a>
+    el.innerHTML = `<div class="box"><strong style="font-size:13.5px">${D.esc(r.title||'Untitled')}</strong><div class="num" style="font-size:11.5px;color:var(--subtle);margin:2px 0 8px">${t.size} · ${D.esc(st)}${r.ver===2?' (v2)':''}</div>
+      <div style="border-radius:6px;overflow:hidden;border:1px solid var(--bd2);background:#fff">${D.renderCoverSVG({ typeId: r.type, title: r.title||'Missing', subtitle: r.subtitle, variant: st })}</div>
+      ${r.issue?`<div class="pill p-err" style="margin-top:8px;white-space:normal">${D.esc(r.issue)}</div>`:''}
+      ${qa.warnings.map(w=>`<div class="pill p-warn" style="margin-top:6px;white-space:normal">${D.esc(w.msg)}</div>`).join('')}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn btn-go" onclick="rApprove('${r.id}')">${ico('check', 13)} Approve</button>
+        <button type="button" class="btn" onclick="rFlag('${r.id}')">Flag</button>
+        <button type="button" class="btn" onclick="rRegen('${r.id}')">${ico('refresh', 12)} v2</button>
+        <a class="btn" href="../redesign-option-a/index.html">Edit solo ${ico('arrowUpRight', 12)}</a>
       </div></div>
-      <div class="box"><strong style="font-size:11.5px">Export Path</strong><code style="display:block;font-size:11px;color:var(--blue);margin-top:4px">${D.esc(D.exportPath(r,'png'))}</code></div>`;
+      <div class="box"><strong style="font-size:11.5px;color:var(--muted)">Export path</strong><div class="mono-code" style="margin-top:5px">${D.esc(D.exportPath(r,'png'))}</div></div>`;
   } else if (dtab === 'credits') {
     const cost = val.length * 7, enough = credits >= cost;
-    el.innerHTML = `<div class="box"><strong style="font-size:13.5px">Batch Credit Gate</strong>
-      <div class="kv" style="margin-top:8px"><span>Valid rows</span><strong>${val.length}</strong></div>
-      <div class="kv"><span>Excluded (issues/dup)</span><strong>${rows.length-val.length}</strong></div>
+    el.innerHTML = `<div class="box"><strong style="font-size:13.5px">Credit gate</strong>
+      <div class="kv" style="margin-top:10px"><span>Valid rows</span><strong>${val.length}</strong></div>
+      <div class="kv"><span>Excluded (issues / dup)</span><strong>${rows.length-val.length}</strong></div>
       <div class="kv"><span>Estimated total</span><strong style="color:var(--accent)">${cost} cr ($${(cost*0.01).toFixed(2)})</strong></div>
       <div class="kv"><span>Balance after run</span><strong>${credits-cost} cr</strong></div>
-      <button class="btn btn-go" ${!val.length||!enough?'disabled':''} style="width:100%;margin-top:8px;justify-content:center" onclick="runAll()">⚡ Confirm &amp; Generate ${val.length}</button></div>`;
+      <button type="button" class="btn btn-go" ${!val.length||!enough?'disabled':''} style="width:100%;margin-top:10px;height:36px" onclick="runAll()">${ico('bolt', 13)} Confirm &amp; generate ${val.length}</button></div>`;
   } else if (dtab === 'progress') {
     const done = val.filter(r=>r.runState==='done').length, fail = val.filter(r=>r.runState==='failed').length;
     const pct = val.length ? Math.round((done+fail)/val.length*100) : 0;
-    el.innerHTML = `<div class="box"><strong>Progress (${pct}%)</strong><div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+    el.innerHTML = `<div class="box"><strong class="num">Progress (${pct}%)</strong><div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
       <div class="kv"><span>Done</span><strong style="color:var(--accent)">${done}</strong></div>
       <div class="kv"><span>Failed (0 cr retry)</span><strong style="color:var(--err)">${fail}</strong></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn" onclick="rows.forEach(r=>{if(r.runState==='failed'){r.runState='done';r.review='review'}});renderMain();drawDrawer();toast('Retried failed timeouts (0 cr)')">↻ Retry Failed</button>
-        <button class="btn btn-blue" onclick="exportManifest()">↓ Export Manifest</button></div></div>
-      <div class="box"><strong>Log</strong><div style="font-size:11.5px;color:var(--muted);margin-top:5px">${D.esc(lastLog)}</div></div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn" onclick="rows.forEach(r=>{if(r.runState==='failed'){r.runState='done';r.review='review'}});renderMain();drawDrawer();toast('Retried failed timeouts (0 cr)')">${ico('refresh', 12)} Retry failed</button>
+        <button type="button" class="btn btn-blue" onclick="exportManifest()">${ico('download', 12)} Export manifest</button></div></div>
+      <div class="box"><strong>Log</strong><div style="font-size:12px;color:var(--muted);margin-top:5px">${D.esc(lastLog)}</div></div>`;
   } else {
-    el.innerHTML = D.savedBatches.map(b => `<div class="box"><strong>${b.id} · ${b.name}</strong><div style="font-size:11.5px;color:var(--muted)">${b.date} · ${b.approved}/${b.count} approved · ${b.credits} cr</div><button class="btn" style="margin-top:6px" onclick="toast('Loaded ${b.id} snapshot')">Open</button></div>`).join('');
+    el.innerHTML = D.savedBatches.map(b => `<div class="box"><strong class="num">${b.id} · ${b.name}</strong><div class="num" style="font-size:11.5px;color:var(--muted);margin-top:3px">${b.date} · ${b.approved}/${b.count} approved · ${b.credits} cr</div><button type="button" class="btn" style="margin-top:8px" onclick="toast('Loaded ${b.id} snapshot')">Open</button></div>`).join('');
   }
 }
 window.rApprove = id => { const r = rows.find(x=>x.id===id); r.review='approved'; r.defect=''; renderMain(); drawDrawer(); };
@@ -276,7 +337,7 @@ window.runAll = () => {
   const val = rows.filter(r => r.status === 'valid'); if (!val.length || credits < val.length*7) return;
   credits -= val.length * 7; val.forEach(r => { r.runState='queued'; r.review='draft'; }); setDtab('progress'); let i=0, failTitle='';
   const iv = setInterval(() => {
-    if (i >= val.length) { clearInterval(iv); if (failTitle) { credits += 7; lastLog = `Completed ${val.length-1}/${val.length}. Timeout on "${failTitle}" (7 cr refunded).`; } else lastLog = `All ${val.length} rendered cleanly.`; updateStatus(); renderMain(); drawDrawer(); toast('Batch done — inspect Contact Sheet!'); return; }
+    if (i >= val.length) { clearInterval(iv); if (failTitle) { credits += 7; lastLog = `Completed ${val.length-1}/${val.length}. Timeout on “${failTitle}” (7 cr refunded).`; } else lastLog = `All ${val.length} rendered cleanly.`; updateStatus(); renderMain(); drawDrawer(); toast('Batch done — inspect Contact sheet'); return; }
     if (i === 3) { val[i].runState='failed'; failTitle = val[i].title; } else { val[i].runState='done'; val[i].review='review'; }
     i++; lastLog = `Processed ${i}/${val.length}…`; renderMain(); drawDrawer();
   }, 170);

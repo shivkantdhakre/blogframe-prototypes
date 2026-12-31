@@ -3,175 +3,228 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#FFFFFF"/>
 <title>Blogframe Bulk — Option A: Guided Batch Wizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230052CC'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
 <style>
-:root{--bg:#F4F6FA;--surface:#FFF;--s2:#F8FAFC;--bd:#E2E8F0;--bd2:#CBD5E1;--text:#0F172A;--muted:#475569;--primary:#0052CC;--psoft:#EBF2FF;--ok:#047857;--okbg:#ECFDF5;--warn:#B45309;--warnbg:#FEF3C7;--err:#B91C1C;--errbg:#FEF2F2;--r:12px}
+:root{
+  color-scheme:light;
+  --bg:#F4F6FA;--surface:#FFFFFF;--s2:#F8FAFC;--bd:#E2E8F0;--bd2:#CBD5E1;
+  --text:#0F172A;--muted:#475569;--subtle:#64748B;
+  --primary:#0052CC;--primary-hover:#003E99;--psoft:#EBF2FF;--pring:rgba(0,82,204,.22);
+  --ok:#047857;--okbg:#ECFDF5;--warn:#9A4B06;--warnbg:#FEF3C7;--err:#B91C1C;--errbg:#FEF2F2;
+  --r:12px;--rsm:8px;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13.5px}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-.top{background:var(--surface);border-bottom:1px solid var(--bd);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;gap:10px}
-.brand{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
-.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--psoft);color:var(--primary)}
-.nav-links{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.nav-links a{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 9px;border-radius:7px}
+html{scroll-padding-top:68px;scroll-padding-bottom:76px}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+select,select option{background-color:var(--surface);color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--primary);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{left:12px}
+.bf-ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
+
+.top{background:var(--surface);border-bottom:1px solid var(--bd);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;gap:12px}
+.brand{font-weight:700;font-size:15.5px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;white-space:nowrap}
+.brand-dot{width:10px;height:10px;border-radius:3px;background:var(--primary)}
+.pill{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--psoft);color:var(--primary);white-space:nowrap}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{font-size:12.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px;white-space:nowrap;transition:background-color .14s ease,color .14s ease}
 .nav-links a:hover{background:var(--s2);color:var(--text)}
-.cr{background:var(--warnbg);color:var(--warn);padding:5px 11px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap}
-.wrap{max-width:1200px;margin:0 auto;padding:18px 18px 90px}
-.steps{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
-.st{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--surface);color:var(--muted);font-weight:600;font-size:12px}
-.st .n{width:19px;height:19px;border-radius:50%;background:var(--s2);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800}
+.cr{display:inline-flex;align-items:center;gap:5px;background:var(--warnbg);color:var(--warn);padding:5px 11px;border-radius:999px;font-weight:600;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1200px;margin:0 auto;padding:20px 20px 92px}
+.steps{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.st{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--surface);color:var(--muted);font-weight:600;font-size:12.5px;transition:border-color .14s ease,background-color .14s ease,color .14s ease}
+.st .n{width:20px;height:20px;border-radius:50%;background:var(--s2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .st.active{border-color:var(--primary);background:var(--psoft);color:var(--primary)}.st.active .n{background:var(--primary);color:#fff}
 .st.done .n{background:var(--ok);color:#fff}.st:disabled{opacity:.48;cursor:not-allowed}
-.card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--r);padding:18px;box-shadow:0 2px 10px rgba(15,23,42,.04);margin-bottom:14px}
+
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--r);padding:20px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.03);margin-bottom:14px}
+.card h1{margin:8px 0 8px;font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.card h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.018em}
 .stage{display:none}.stage.active{display:block}
-.btn{min-height:36px;padding:0 13px;border-radius:8px;border:1px solid var(--bd2);background:var(--surface);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.btn-p{background:var(--primary);border-color:var(--primary);color:#fff}.btn-p:disabled{opacity:.5;cursor:not-allowed}
-.btn-sm{min-height:29px;padding:0 9px;font-size:11.5px}.btn-danger{color:var(--err);border-color:rgba(185,28,28,.35);background:var(--errbg)}
-.chip{border:1px solid var(--bd);background:var(--s2);color:var(--muted);padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+.sub{color:var(--muted);font-size:13.5px;margin:4px 0 0;max-width:68ch}
+
+.btn{min-height:36px;padding:0 13px;border-radius:var(--rsm);border:1px solid var(--bd2);background:var(--surface);color:var(--text);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.btn:hover:not(:disabled){background:var(--s2);border-color:var(--subtle)}
+.btn-p{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-p:hover:not(:disabled){background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn-p:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{min-height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.btn-danger{color:var(--err);border-color:rgba(185,28,28,.3);background:var(--surface)}
+.btn-danger:hover:not(:disabled){background:var(--errbg);border-color:var(--err)}
+.chip{border:1px solid var(--bd);background:var(--s2);color:var(--muted);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.chip:hover{color:var(--text);border-color:var(--bd2)}
 .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
-.inp,.sel,.ta{padding:7px 9px;border-radius:8px;border:1px solid var(--bd2);background:var(--surface);width:100%;font-size:12.5px}
+.field-label{display:block;font-weight:600;font-size:12.5px;margin-bottom:6px;color:var(--text)}
+.inp,.sel,.ta{padding:7px 10px;border-radius:var(--rsm);border:1px solid var(--bd2);background:var(--surface);width:100%;font-size:13px;transition:border-color .14s ease,box-shadow .14s ease}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--pring);outline:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.site-defaults{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:14px}
-.sd-card{border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--s2);display:flex;flex-direction:column;gap:7px}
-.thumb-sm{width:76px;aspect-ratio:3/2;background:#F1F5F9;border-radius:5px;overflow:hidden;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+.site-defaults{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}
+.sd-card{border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--s2);display:flex;flex-direction:column;gap:8px}
+.thumb-sm{width:80px;aspect-ratio:3/2;background:#F1F5F9;border-radius:5px;overflow:hidden;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center}
 .thumb-sm svg{width:100%;height:100%;display:block}
-.stat{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:11px 13px}.stat b{font-size:21px;display:block}
-.badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;display:inline-block;white-space:nowrap}
+.stat{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:13px 15px}
+.stat b{font-size:20px;font-weight:700;letter-spacing:-.02em;display:block;font-variant-numeric:tabular-nums;margin-bottom:2px}
+.stat.feature b{font-size:15px}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.err{background:var(--errbg);color:var(--err)}.info{background:var(--psoft);color:var(--primary)}
-.tbl-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:740px}
-th,td{padding:8px 9px;border-bottom:1px solid var(--bd);text-align:left;font-size:12px;vertical-align:top}
-th{font-size:10.5px;text-transform:uppercase;color:var(--muted);background:var(--s2)}
-.prog-track{height:10px;background:#E2E8F0;border-radius:999px;overflow:hidden}.prog-fill{height:100%;background:var(--primary);transition:width .2s}
-.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px}
-.rcard{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
-.rcard-img{height:165px;background:#F1F5F9;padding:7px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+.dropzone{border:1.5px dashed var(--bd2);border-radius:12px;padding:22px 18px;text-align:center;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.drop-ico{width:40px;height:40px;border-radius:10px;background:var(--psoft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;font-size:12.5px;vertical-align:top}
+th{font-size:11.5px;font-weight:600;color:var(--subtle);background:var(--s2)}
+.prog-track{height:8px;background:var(--bd);border-radius:999px;overflow:hidden}.prog-fill{height:100%;background:var(--primary);transition:width .2s ease}
+
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(254px,1fr));gap:14px}
+.rcard{border:1px solid var(--bd);border-radius:11px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.rcard-img{height:168px;width:100%;background:#F1F5F9;padding:8px;border:0;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .14s ease}
+.rcard-img:hover{background:#E8EEF6}
 .rcard-img svg{max-width:100%;max-height:100%;display:block}
-.rcard-pad{padding:10px;display:flex;flex-direction:column;gap:7px;flex:1}
-.rtitle{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.foot{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--bd);padding:11px 20px;display:flex;justify-content:space-between;align-items:center;z-index:30}
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+.rcard-pad{padding:11px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
+.rtitle{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.mono-box{font-family:var(--mono);font-size:12px;line-height:1.55}
+
+.foot{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--bd);padding:11px 20px;display:flex;justify-content:space-between;align-items:center;z-index:30;gap:12px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.56);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
 .modal-bg.show{display:flex}
-.modal{background:var(--surface);border-radius:14px;max-width:740px;width:100%;max-height:90vh;overflow-y:auto;padding:18px}
-.toast{position:fixed;right:20px;bottom:72px;background:#0F172A;color:#fff;padding:10px 14px;border-radius:8px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:90}
-.toast.show{opacity:1}
-@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}.nav-links{display:none}}
+.modal{background:var(--surface);border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;padding:20px;box-shadow:0 24px 60px rgba(15,23,42,.3)}
+.toast{position:fixed;right:20px;bottom:72px;background:#0F172A;color:#fff;padding:10px 14px;border-radius:9px;font-weight:500;font-size:13px;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;pointer-events:none;z-index:90}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.nav-links{display:none}.pill{display:none}}
+@media(max-width:520px){#footTxt{display:none}.wrap{padding:14px 12px 84px}.card{padding:15px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to content</a>
 <header class="top">
-  <a class="brand" href="../index.html">Blogframe <span class="pill">Bulk A · Guided Wizard</span></a>
+  <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span><span>Blogframe</span><span class="pill">Bulk A · Guided Wizard</span></a>
   <nav class="nav-links" aria-label="Workspace links">
     <a href="../redesign-option-a/index.html">Single Thumbnail</a>
     <a href="../redesign-option-a/index.html#sections">Section Art</a>
-    <a href="../bulk-option-b/index.html">Grid View (B)</a>
-    <a href="../bulk-option-c/index.html">Board View (C)</a>
+    <a href="../bulk-option-b/index.html">Grid (B)</a>
+    <a href="../bulk-option-c/index.html">Board (C)</a>
   </nav>
-  <div class="row"><button class="btn btn-sm" onclick="go(7)">Saved Jobs (<span id="savedCnt">3</span>)</button><span class="cr" id="cr">🪙 448 cr</span></div>
+  <div class="row"><button type="button" class="btn btn-sm" onclick="go(7)"><span style="white-space:nowrap">Saved jobs (<span id="savedCnt" class="num">3</span>)</span></button><span class="cr" id="cr" role="status" aria-atomic="true"></span></div>
 </header>
 
-<main class="wrap">
-  <div class="steps" id="stepper"></div>
+<main class="wrap" id="mainContent">
+  <div class="steps" id="stepper" role="navigation" aria-label="Batch workflow steps"></div>
 
-  <!-- 0: Entry -->
+  <!-- 0: Start -->
   <section class="stage active" id="st-0">
     <div class="card">
-      <span class="badge info">Designer-First Batch Covers</span>
-      <h1 style="margin:8px 0 6px">Bulk Cover Generation</h1>
-      <p style="color:var(--muted);max-width:720px;margin:0 0 16px">Create 15–50 blog covers in one guided pass while keeping site-scoped visual consistency, real aspect-ratio previews, and individual QA before export.</p>
+      <span class="badge info">Batch cover workflow</span>
+      <h1>Bulk Cover Generation</h1>
+      <p class="sub" style="margin-bottom:18px">Generate 15–50 covers in one guided run with site-scoped styling, live credit estimates, and individual visual review before export.</p>
       <div class="grid3">
-        <div class="stat"><b>Site-Scoped Styles</b><span style="color:var(--muted);font-size:12px">Never accidentally turn a Topics Tech Card into a Blog Roadmap.</span></div>
-        <div class="stat" style="border-color:var(--primary);background:var(--psoft)"><b>Fix Only Bad Rows</b><span style="color:var(--muted);font-size:12px">Issues surface first above the fold — duplicates can’t be billed twice.</span></div>
-        <div class="stat"><b>Visual QA &amp; Retry</b><span style="color:var(--muted);font-size:12px">Compare v1 vs v2, flag defects, retry timeouts free (0 cr).</span></div>
+        <div class="stat feature"><b>Site-scoped styles</b><span style="color:var(--muted);font-size:12.5px">Keep Blog, Topics, and Varsity defaults separate so formats never overwrite each other.</span></div>
+        <div class="stat feature" style="border-color:var(--primary);background:var(--psoft)"><b>Issues first</b><span style="color:var(--muted);font-size:12.5px">Bad links and duplicates surface before valid rows and are never billed twice.</span></div>
+        <div class="stat feature"><b>Review &amp; retry</b><span style="color:var(--muted);font-size:12.5px">Compare v1/v2 renders, flag defects, and retry timeouts at 0 credits.</span></div>
       </div>
-      <div class="row" style="margin-top:16px"><button class="btn btn-p" onclick="go(1)">Start Bulk Job →</button><button class="btn" onclick="go(7)">Open Saved Jobs</button></div>
+      <div class="row" style="margin-top:20px"><button type="button" class="btn btn-p" id="startJobBtn"></button><button type="button" class="btn" onclick="go(7)">Open saved jobs</button></div>
     </div>
   </section>
 
-  <!-- 1: Input / Real CSV -->
+  <!-- 1: Input -->
   <section class="stage" id="st-1">
     <div class="card">
-      <h2 style="margin-top:0">1. Add URLs or Import CSV</h2>
+      <h2>Add URLs or import CSV</h2>
+      <p class="sub" style="margin-bottom:16px">Paste blog links directly or upload a CSV with <code>url</code> and optional copy columns.</p>
       <div class="grid2">
         <div>
-          <label style="font-weight:700;font-size:12px">Paste blog URLs (one per line)</label>
-          <textarea class="ta" id="pasteBox" rows="6" placeholder="https://www.scaler.com/blog/…&#10;https://www.scaler.com/topics/…&#10;https://www.interviewbit.com/varsity/blog/…"></textarea>
-          <div class="row" style="margin-top:8px"><button class="btn btn-p" id="addPastedBtn">+ Parse &amp; Add URLs</button><button class="btn" id="samplePasteBtn">Sample 3 Links</button></div>
+          <label class="field-label" for="pasteBox">Blog URLs (one per line)</label>
+          <textarea class="ta mono-box" id="pasteBox" rows="7" placeholder="https://www.scaler.com/blog/…&#10;https://www.scaler.com/topics/…&#10;https://www.interviewbit.com/varsity/blog/…"></textarea>
+          <div class="row" style="margin-top:10px"><button type="button" class="btn btn-p" id="addPastedBtn"></button><button type="button" class="btn" id="samplePasteBtn">Load 3 sample links</button></div>
         </div>
-        <div style="border:2px dashed var(--bd2);border-radius:12px;padding:18px;text-align:center;background:var(--s2)">
-          <div style="font-size:24px">📄</div>
-          <strong>Upload CSV File</strong>
-          <p style="color:var(--muted);font-size:12px;margin:4px 0 10px">Columns: <code>url</code> (required), optional <code>title, subtitle, cover_type, style</code>.</p>
-          <input type="file" id="csvFile" accept=".csv,text/csv" style="margin-bottom:10px;max-width:240px"/>
+        <div class="dropzone">
+          <span class="drop-ico" id="csvDropIco"></span>
+          <strong>Upload CSV file</strong>
+          <p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">Required: <code style="font-family:var(--mono)">url</code> · Optional: <code style="font-family:var(--mono)">title, subtitle, cover_type, style</code></p>
+          <label for="csvFile" class="field-label" style="position:absolute;left:-9999px">Choose CSV file</label>
+          <input type="file" id="csvFile" accept=".csv,text/csv" style="margin-bottom:6px;max-width:240px"/>
           <div class="row" style="justify-content:center">
-            <button class="btn" id="simCsvBtn">Load 18-Blog Demo Set</button>
-            <button class="btn btn-sm" id="dlTplBtn">↓ CSV Template</button>
+            <button type="button" class="btn" id="simCsvBtn">Load 18-blog sample</button>
+            <button type="button" class="btn btn-sm" id="dlTplBtn"></button>
           </div>
         </div>
       </div>
-      <div class="stat" style="margin-top:14px"><strong>Queue:</strong> <span id="qCount">18</span> blogs (includes 4 intentional edge cases for Stage 2: invalid protocol, duplicate, pricing page, missing title).</div>
+      <div class="stat num" style="margin-top:16px;font-size:13px"><strong>Queue:</strong> <span id="qCount">18</span> rows loaded (includes 4 flagged edge cases for validation).</div>
     </div>
   </section>
 
-  <!-- 2: Validate (Defaults to Issues Only!) -->
+  <!-- 2: Validate -->
   <section class="stage" id="st-2">
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <div><h2 style="margin:0">2. Fix Flagged Rows Only</h2><p style="color:var(--muted);margin:2px 0 0;font-size:12.5px">Showing flagged items first so you never hunt past 14 valid blogs.</p></div>
-        <button class="btn btn-sm" id="autoFixAllBtn">Fix Errors &amp; Skip Duplicate</button>
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <div><h2>Fix flagged rows</h2><p class="sub">Issues appear first so valid blogs stay out of the way.</p></div>
+        <button type="button" class="btn btn-sm" id="autoFixAllBtn">Fix errors &amp; skip duplicate</button>
       </div>
-      <div class="row" style="margin-bottom:10px" id="valFilters"></div>
-      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Status</th><th>URL &amp; Headline (re-validates live)</th><th>Why Flagged</th><th>Action</th></tr></thead><tbody id="valBody"></tbody></table></div>
+      <div class="row" style="margin-bottom:12px" id="valFilters"></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Status</th><th>URL &amp; headline</th><th>Issue</th><th>Action</th></tr></thead><tbody id="valBody"></tbody></table></div>
     </div>
   </section>
 
-  <!-- 3: Site-Scoped Visual Direction -->
+  <!-- 3: Style -->
   <section class="stage" id="st-3">
     <div class="card">
-      <h2 style="margin-top:0">3. Site-Scoped Visual Direction &amp; Overrides</h2>
-      <p style="color:var(--muted);margin-top:-6px;font-size:12.5px">Defaults apply strictly within each publication — Topics stays Topics, Varsity stays Varsity.</p>
+      <h2>Visual direction &amp; overrides</h2>
+      <p class="sub" style="margin-bottom:14px">Apply defaults per publication or override individual rows below.</p>
       <div class="site-defaults" id="siteDefaults"></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Preview</th><th>Headline &amp; Subtitle (editable)</th><th>Site</th><th>Format</th><th>Style Variant</th><th>Scope</th></tr></thead><tbody id="cfgBody"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Preview</th><th>Headline &amp; subtitle</th><th>Site</th><th>Format</th><th>Style variant</th><th>Scope</th></tr></thead><tbody id="cfgBody"></tbody></table></div>
     </div>
   </section>
 
-  <!-- 4: Credits & Explicit Gate -->
+  <!-- 4: Credits -->
   <section class="stage" id="st-4">
     <div class="card">
-      <h2 style="margin-top:0">4. Credit Estimate &amp; Pre-Run Gate</h2>
+      <h2>Credit estimate</h2>
+      <p class="sub" style="margin-bottom:14px">Review included and excluded rows before starting the simulated run.</p>
       <div class="grid3" id="costCards" style="margin-bottom:14px"></div>
-      <div class="grid2" style="margin-bottom:14px">
-        <div style="border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--s2)"><strong>Breakdown by Format</strong><div id="costBreak" style="margin-top:6px;font-size:12.5px"></div></div>
-        <div style="border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--warnbg)" id="skipBox"></div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div style="border:1px solid var(--bd);border-radius:10px;padding:14px;background:var(--s2)"><strong>Breakdown by format</strong><div id="costBreak" style="margin-top:8px;font-size:13px;line-height:1.65" class="num"></div></div>
+        <div style="border:1px solid var(--bd);border-radius:10px;padding:14px;background:var(--warnbg)" id="skipBox"></div>
       </div>
-      <button class="btn btn-p" id="launchBtn" style="min-height:42px;padding:0 20px">⚡ Confirm &amp; Start Simulated Batch</button>
+      <button type="button" class="btn btn-p" id="launchBtn" style="min-height:42px;padding:0 20px"></button>
     </div>
   </section>
 
-  <!-- 5: Live Progress -->
+  <!-- 5: Progress -->
   <section class="stage" id="st-5">
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <h2 style="margin:0">5. Generating Batch (Simulated)</h2>
-        <div class="row"><span class="badge info" id="progLabel">0 / 0</span><button class="btn btn-sm" id="pauseBtn">Pause</button></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2>Generating batch</h2>
+        <div class="row"><span class="badge info num" id="progLabel">0 / 0</span><button type="button" class="btn btn-sm" id="pauseBtn">Pause</button></div>
       </div>
       <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
-      <p style="font-size:12px;color:var(--muted);margin:8px 0 12px">One simulated timeout occurs on item #4 so you can test <strong>0 cr free retry</strong> in Review.</p>
-      <div class="tbl-wrap"><table><thead><tr><th>Blog</th><th>Format / Style</th><th>Status</th><th>Note</th></tr></thead><tbody id="progBody"></tbody></table></div>
+      <p style="font-size:12.5px;color:var(--muted);margin:9px 0 14px">Simulated run: item #4 times out and refunds 7 credits so you can test free retry in Review.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Blog</th><th>Format &amp; style</th><th>Status</th><th>Note</th></tr></thead><tbody id="progBody"></tbody></table></div>
     </div>
   </section>
 
-  <!-- 6: Visual QA Review -->
+  <!-- 6: Review -->
   <section class="stage" id="st-6">
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <div><h2 style="margin:0">6. Visual QA &amp; Export</h2><p style="color:var(--muted);margin:2px 0 0;font-size:12.5px">Click any cover to inspect full-size, toggle v1/v2, edit prompt, or compare at 280px card width.</p></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <div><h2>Visual QA &amp; export</h2><p class="sub">Select a cover to inspect full-size, toggle v1/v2, or check 280px card legibility.</p></div>
         <div class="row">
-          <button class="btn btn-sm" id="bulkApproveBtn">✓ Approve All Ready</button>
-          <button class="btn btn-sm" id="retryFailedBtn">↻ Retry Failed (0 cr)</button>
-          <button class="btn btn-sm" id="regenFlaggedBtn">↻ Regen Flagged</button>
-          <button class="btn btn-p btn-sm" id="openExportBtn">↓ Export Folder Preview</button>
+          <button type="button" class="btn btn-sm" id="bulkApproveBtn"></button>
+          <button type="button" class="btn btn-sm" id="retryFailedBtn"></button>
+          <button type="button" class="btn btn-sm" id="regenFlaggedBtn"></button>
+          <button type="button" class="btn btn-p btn-sm" id="openExportBtn"></button>
         </div>
       </div>
       <div class="res-grid" id="resGrid"></div>
@@ -181,29 +234,48 @@ th{font-size:10.5px;text-transform:uppercase;color:var(--muted);background:var(-
   <!-- 7: Saved Jobs -->
   <section class="stage" id="st-7">
     <div class="card">
-      <h2 style="margin-top:0">Saved Bulk Jobs (My Generations Integration)</h2>
-      <div class="tbl-wrap"><table><thead><tr><th>Job ID</th><th>Batch Name</th><th>Date</th><th>Sites</th><th>Approved / Total</th><th>Credits</th><th>Action</th></tr></thead><tbody id="savedBody"></tbody></table></div>
+      <h2 style="margin-bottom:12px">Saved bulk jobs</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>Job ID</th><th>Batch name</th><th>Date</th><th>Sites</th><th>Approved / total</th><th>Credits</th><th>Action</th></tr></thead><tbody id="savedBody"></tbody></table></div>
     </div>
   </section>
 </main>
 
 <div class="foot">
-  <button class="btn" id="prevBtn">← Previous</button>
-  <span style="font-size:12.5px;color:var(--muted);font-weight:600" id="footTxt"></span>
-  <button class="btn btn-p" id="nextBtn">Continue →</button>
+  <button type="button" class="btn" id="prevBtn"></button>
+  <span class="num" style="font-size:12.5px;color:var(--muted);font-weight:500" id="footTxt"></span>
+  <button type="button" class="btn btn-p" id="nextBtn"></button>
 </div>
 
-<div class="modal-bg" id="lbBg" onclick="if(event.target===this)this.classList.remove('show')"><div class="modal" id="lbBody"></div></div>
-<div class="modal-bg" id="expBg" onclick="if(event.target===this)this.classList.remove('show')"><div class="modal" id="expBody"></div></div>
-<div class="toast" id="tEl"></div>
+<div class="modal-bg" id="lbBg" role="dialog" aria-modal="true" aria-label="Cover review"><div class="modal" id="lbBody"></div></div>
+<div class="modal-bg" id="expBg" role="dialog" aria-modal="true" aria-label="Export folder preview"><div class="modal" id="expBody"></div></div>
+<div class="toast" id="tEl" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="../shared_data.js"></script>
 <script>
 const D = window.BF_DATA;
-const stageNames = ['Start','1. Input','2. Validate','3. Style','4. Credits','5. Progress','6. Review','7. Saved'];
+const ico = D.icon.bind(D);
+const stageNames = ['Start','Input','Validate','Style','Credits','Progress','Review','Saved'];
 let cur = 0, valFilter = 'issues', credits = D.user.credits, rows = JSON.parse(JSON.stringify(D.bulkStarterRows));
 let savedJobs = JSON.parse(JSON.stringify(D.savedBatches));
 let results = {}, jobStarted = false, paused = false, timer = null;
+
+// Static icons
+document.getElementById('startJobBtn').innerHTML = `Start bulk job ${ico('arrowRight', 14)}`;
+document.getElementById('addPastedBtn').innerHTML = `${ico('plus', 14)} Parse &amp; add URLs`;
+document.getElementById('csvDropIco').innerHTML = ico('file', 18);
+document.getElementById('dlTplBtn').innerHTML = `${ico('download', 13)} CSV template`;
+document.getElementById('launchBtn').innerHTML = `${ico('bolt', 14)} Confirm &amp; start simulated batch`;
+document.getElementById('bulkApproveBtn').innerHTML = `${ico('check', 13)} Approve ready`;
+document.getElementById('retryFailedBtn').innerHTML = `${ico('refresh', 13)} Retry failed (0 cr)`;
+document.getElementById('regenFlaggedBtn').innerHTML = `${ico('refresh', 13)} Regen flagged`;
+document.getElementById('openExportBtn').innerHTML = `${ico('download', 13)} Export preview`;
+document.getElementById('prevBtn').innerHTML = `${ico('arrowLeft', 14)} Previous`;
+document.getElementById('nextBtn').innerHTML = `Continue ${ico('arrowRight', 14)}`;
+function syncCr() { document.getElementById('cr').innerHTML = `${ico('coins', 13)} ${credits} cr`; }
+
+['lbBg','expBg'].forEach(id => document.getElementById(id).addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lbBg').classList.remove('show'); document.getElementById('expBg').classList.remove('show'); } });
+
 const toast = m => { const t = document.getElementById('tEl'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2500); };
 const validRows = () => rows.filter(r => r.status === 'valid');
 const skippedRows = () => rows.filter(r => r.status !== 'valid');
@@ -212,24 +284,27 @@ function revalidateAll() {
   const seen = new Map();
   rows.forEach((r, i) => {
     const nu = D.normUrl(r.url);
-    if (!/^https?:\/\//.test(r.url.trim())) { r.status = 'error'; r.issue = 'Invalid URL protocol — must start with https://.'; return; }
-    if (seen.has(nu)) { r.status = 'duplicate'; r.issue = `Duplicate of row #${seen.get(nu) + 1} — remove to avoid paying twice.`; return; }
+    if (!/^https?:\/\//.test(r.url.trim())) { r.status = 'error'; r.issue = 'Invalid URL protocol — start with https://.'; return; }
+    if (seen.has(nu)) { r.status = 'duplicate'; r.issue = `Duplicate of row #${seen.get(nu) + 1} — remove to avoid double billing.`; return; }
     seen.set(nu, i);
-    if (!String(r.title || '').trim()) { r.status = 'missing_title'; r.issue = 'Headline missing — type one manually.'; return; }
+    if (!String(r.title || '').trim()) { r.status = 'missing_title'; r.issue = 'Headline missing — enter one manually.'; return; }
     if (/\/(pricing|academy|signup|login)/i.test(r.url) && !r.verified) { r.status = 'warning'; r.issue = 'Looks like a product page, not a blog — verify or remove.'; return; }
     r.status = 'valid'; r.issue = '';
   });
 }
 
 function go(n) {
-  if ((n === 5 || n === 6) && !jobStarted) { toast('Confirm credits in Stage 4 before running'); return; }
+  if ((n === 5 || n === 6) && !jobStarted) { toast('Confirm credits in Credits before running'); return; }
   cur = Math.max(0, Math.min(7, n));
   document.querySelectorAll('.stage').forEach((s, i) => s.classList.toggle('active', i === cur));
-  document.getElementById('stepper').innerHTML = stageNames.map((nm, i) => `<button class="st ${i===cur?'active':i<cur?'done':''}" ${(i===5||i===6)&&!jobStarted?'disabled':''} onclick="go(${i})"><span class="n">${i<cur?'✓':i}</span>${nm}</button>`).join('');
+  document.getElementById('stepper').innerHTML = stageNames.map((nm, i) => {
+    const iconOrNum = i < cur ? ico('check', 12) : i === 0 ? ico('play', 10) : i;
+    return `<button type="button" class="st ${i===cur?'active':i<cur?'done':''}" ${i===cur?'aria-current="step"':''} ${(i===5||i===6)&&!jobStarted?'disabled':''} onclick="go(${i})"><span class="n">${iconOrNum}</span>${nm}</button>`;
+  }).join('');
   document.getElementById('footTxt').textContent = `${stageNames[cur]} · ${validRows().length} valid / ${skippedRows().length} flagged`;
   document.getElementById('prevBtn').disabled = cur === 0;
   document.getElementById('nextBtn').style.display = cur === 7 ? 'none' : 'inline-flex';
-  document.getElementById('cr').textContent = `🪙 ${credits} cr`;
+  syncCr();
   if (cur === 1) document.getElementById('qCount').textContent = rows.length;
   if (cur === 2) renderVal(); if (cur === 3) renderCfg(); if (cur === 4) renderCost();
   if (cur === 5) renderProg(); if (cur === 6) renderRes(); if (cur === 7) renderSaved();
@@ -265,7 +340,7 @@ document.getElementById('csvFile').onchange = e => {
   rd.readAsText(file);
 };
 document.getElementById('dlTplBtn').onclick = () => D.downloadSimulated('blogframe-bulk-template.csv', 'url,title,subtitle,cover_type,style\nhttps://www.scaler.com/blog/django-roadmap/,Django Roadmap 2026,Python Web Dev,roadmap,Variant 2 — Mint Path\nhttps://www.scaler.com/topics/what-is-api-security/,API Security & OWASP,,tech_card,Card 1 — Logo Cell\n', 'text/csv');
-document.getElementById('simCsvBtn').onclick = () => { rows = JSON.parse(JSON.stringify(D.bulkStarterRows)); revalidateAll(); document.getElementById('qCount').textContent = rows.length; toast('Loaded 18-blog demo dataset'); };
+document.getElementById('simCsvBtn').onclick = () => { rows = JSON.parse(JSON.stringify(D.bulkStarterRows)); revalidateAll(); document.getElementById('qCount').textContent = rows.length; toast('Loaded 18-blog sample dataset'); };
 
 // Stage 2
 function renderVal() {
@@ -273,20 +348,20 @@ function renderVal() {
   const vis = valFilter === 'issues' ? issues : valFilter === 'valid' ? validRows() : rows;
   document.getElementById('valFilters').innerHTML = [
     ['issues', `Issues (${issues.length})`], ['valid', `Ready (${validRows().length})`], ['all', `All (${rows.length})`]
-  ].map(([k, l]) => `<button class="chip ${valFilter===k?'active':''}" onclick="valFilter='${k}';renderVal()">${l}</button>`).join('');
+  ].map(([k, l]) => `<button type="button" class="chip ${valFilter===k?'active':''}" onclick="valFilter='${k}';renderVal()">${l}</button>`).join('');
   document.getElementById('valBody').innerHTML = vis.length ? vis.map(r => {
     const idx = rows.indexOf(r);
-    return `<tr><td>${idx+1}</td><td><span class="badge ${r.status==='valid'?'ok':r.status==='error'||r.status==='missing_title'?'err':'warn'}">${r.status.replace('_',' ')}</span></td>
-      <td><input class="inp" style="margin-bottom:4px" value="${D.esc(r.url)}" onchange="rows[${idx}].url=this.value;revalidateAll();renderVal()"/>
-      <input class="inp" placeholder="Enter headline…" value="${D.esc(r.title)}" onchange="rows[${idx}].title=this.value;revalidateAll();renderVal()"/></td>
+    return `<tr><td class="num">${idx+1}</td><td><span class="badge ${r.status==='valid'?'ok':r.status==='error'||r.status==='missing_title'?'err':'warn'}">${r.status.replace('_',' ')}</span></td>
+      <td><input class="inp" aria-label="URL row ${idx+1}" style="margin-bottom:5px" value="${D.esc(r.url)}" onchange="rows[${idx}].url=this.value;revalidateAll();renderVal()"/>
+      <input class="inp" aria-label="Headline row ${idx+1}" placeholder="Enter headline…" value="${D.esc(r.title)}" onchange="rows[${idx}].title=this.value;revalidateAll();renderVal()"/></td>
       <td style="color:var(--muted)">${D.esc(r.issue || '—')}</td>
       <td><div class="row">
-        ${r.status==='error'?`<button class="btn btn-sm" onclick="rows[${idx}].url=rows[${idx}].url.replace('htps://','https://');if(!rows[${idx}].title)rows[${idx}].title=D.slugToTitle(rows[${idx}].url);revalidateAll();renderVal()">Fix URL</button>`:''}
-        ${r.status==='warning'?`<button class="btn btn-sm" onclick="rows[${idx}].verified=true;revalidateAll();renderVal()">Approve URL</button>`:''}
-        ${r.status==='missing_title'?`<button class="btn btn-sm" onclick="rows[${idx}].title=D.slugToTitle(rows[${idx}].url);revalidateAll();renderVal()">Use Slug</button>`:''}
-        <button class="btn btn-sm btn-danger" onclick="rows.splice(${idx},1);revalidateAll();renderVal()">${r.status==='duplicate'?'Skip Dup':'Remove'}</button>
+        ${r.status==='error'?`<button type="button" class="btn btn-sm" onclick="rows[${idx}].url=rows[${idx}].url.replace('htps://','https://');if(!rows[${idx}].title)rows[${idx}].title=D.slugToTitle(rows[${idx}].url);revalidateAll();renderVal()">Fix URL</button>`:''}
+        ${r.status==='warning'?`<button type="button" class="btn btn-sm" onclick="rows[${idx}].verified=true;revalidateAll();renderVal()">Approve URL</button>`:''}
+        ${r.status==='missing_title'?`<button type="button" class="btn btn-sm" onclick="rows[${idx}].title=D.slugToTitle(rows[${idx}].url);revalidateAll();renderVal()">Use slug</button>`:''}
+        <button type="button" class="btn btn-sm btn-danger" onclick="rows.splice(${idx},1);revalidateAll();renderVal()">${r.status==='duplicate'?'Skip dup':'Remove'}</button>
       </div></td></tr>`;
-  }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--ok);padding:24px;font-weight:700">✓ Zero issues remaining — ready for Stage 3!</td></tr>`;
+  }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--ok);padding:26px;font-weight:600">${ico('check', 14)} Zero issues left — ready for Style.</td></tr>`;
 }
 document.getElementById('autoFixAllBtn').onclick = () => {
   rows = rows.filter(r => r.status !== 'duplicate');
@@ -295,38 +370,38 @@ document.getElementById('autoFixAllBtn').onclick = () => {
     if (r.status === 'missing_title') r.title = D.slugToTitle(r.url);
     if (r.status === 'warning') r.verified = true;
   });
-  revalidateAll(); renderVal(); toast('Fixed URLs/titles from slugs & removed duplicate');
+  revalidateAll(); renderVal(); toast('Fixed URLs, filled titles, and skipped duplicate');
 };
 
-// Stage 3 (Site-Scoped Visual Defaults)
+// Stage 3
 function renderCfg() {
   const presentSites = [...new Set(validRows().map(r => r.site))];
   document.getElementById('siteDefaults').innerHTML = presentSites.map(sid => {
     const s = D.sites.find(x => x.id === sid), types = D.coverTypes.filter(t => t.site === sid);
     const cnt = validRows().filter(r => r.site === sid).length;
-    return `<div class="sd-card"><div class="row" style="justify-content:space-between"><strong style="font-size:12.5px">${D.esc(s?s.name:sid)}</strong><span class="badge info">${cnt}</span></div>
-      <select class="sel" id="sdType-${sid}" aria-label="Default format for ${sid}">${types.map(t=>`<option value="${t.id}">${t.label} (${t.size})</option>`).join('')}</select>
-      <select class="sel" id="sdStyle-${sid}" aria-label="Default style for ${sid}"><option value="Auto">Auto (varied series)</option>${types[0].variants.filter(v=>v.id!=='auto').map(v=>`<option value="${D.esc(v.name)}">${D.esc(v.name)}</option>`).join('')}</select>
-      <button class="btn btn-sm" onclick="applySiteDefault('${sid}')">Apply to ${D.esc(s?s.short:sid)} only</button></div>`;
+    return `<div class="sd-card"><div class="row" style="justify-content:space-between"><strong style="font-size:13px">${D.esc(s?s.name:sid)}</strong><span class="badge info">${cnt}</span></div>
+      <select class="sel" id="sdType-${sid}" aria-label="Default format for ${D.esc(s?s.name:sid)}">${types.map(t=>`<option value="${t.id}">${t.label} (${t.size})</option>`).join('')}</select>
+      <select class="sel" id="sdStyle-${sid}" aria-label="Default style for ${D.esc(s?s.name:sid)}"><option value="Auto">Auto (varied)</option>${types[0].variants.filter(v=>v.id!=='auto').map(v=>`<option value="${D.esc(v.name)}">${D.esc(v.name)}</option>`).join('')}</select>
+      <button type="button" class="btn btn-sm" onclick="applySiteDefault('${sid}')">Apply to ${D.esc(s?s.short:sid)}</button></div>`;
   }).join('');
   document.getElementById('cfgBody').innerHTML = validRows().map(r => {
     const t = D.coverTypes.find(x => x.id === r.type) || D.coverTypes[0];
     const qa = D.analyzeCover({ typeId: r.type, title: r.title, subtitle: r.subtitle });
     return `<tr>
       <td><div class="thumb-sm">${D.renderCoverSVG({ typeId: r.type, title: r.title, subtitle: r.subtitle, variant: r.style })}</div></td>
-      <td><input class="inp" style="margin-bottom:4px;font-weight:700" value="${D.esc(r.title)}" onchange="editCfg('${r.id}','title',this.value)"/>
-        <input class="inp" style="font-size:11.5px" placeholder="${t.noSubtitle?'No subtitle (recommended)':'Optional subtitle…'}" value="${D.esc(r.subtitle)}" onchange="editCfg('${r.id}','subtitle',this.value)"/>
-        ${qa.warnings.map(w=>`<span class="badge ${w.lvl==='err'?'err':'warn'}" style="margin-top:3px">⚠ ${D.esc(w.msg)}</span>`).join('')}</td>
+      <td><input class="inp" aria-label="Headline" style="margin-bottom:5px;font-weight:600" value="${D.esc(r.title)}" onchange="editCfg('${r.id}','title',this.value)"/>
+        <input class="inp" aria-label="Subtitle" style="font-size:12px" placeholder="${t.noSubtitle?'No subtitle recommended':'Optional subtitle…'}" value="${D.esc(r.subtitle)}" onchange="editCfg('${r.id}','subtitle',this.value)"/>
+        ${qa.warnings.map(w=>`<span class="badge ${w.lvl==='err'?'err':'warn'}" style="margin-top:4px">${ico('alert', 11)} ${D.esc(w.msg)}</span>`).join('')}</td>
       <td><span class="badge info">${D.sites.find(s=>s.id===r.site)?.short||r.site}</span></td>
-      <td><select class="sel" onchange="editCfg('${r.id}','type',this.value,true)">${D.coverTypes.map(ct=>`<option value="${ct.id}" ${r.type===ct.id?'selected':''}>${ct.label}</option>`).join('')}</select></td>
-      <td><select class="sel" onchange="editCfg('${r.id}','style',this.value,true)">${t.variants.map(v=>`<option value="${D.esc(v.name)}" ${r.style===v.name?'selected':''}>${D.esc(v.name)}</option>`).join('')}</select></td>
+      <td><select class="sel" aria-label="Format" onchange="editCfg('${r.id}','type',this.value,true)">${D.coverTypes.map(ct=>`<option value="${ct.id}" ${r.type===ct.id?'selected':''}>${ct.label}</option>`).join('')}</select></td>
+      <td><select class="sel" aria-label="Style variant" onchange="editCfg('${r.id}','style',this.value,true)">${t.variants.map(v=>`<option value="${D.esc(v.name)}" ${r.style===v.name?'selected':''}>${D.esc(v.name)}</option>`).join('')}</select></td>
       <td>${r.overridden?'<span class="badge warn">Override</span>':'<span class="badge ok">Site default</span>'}</td></tr>`;
   }).join('');
 }
 window.applySiteDefault = sid => {
   const tp = document.getElementById('sdType-' + sid).value, st = document.getElementById('sdStyle-' + sid).value;
   validRows().forEach(r => { if (r.site === sid) { r.type = tp; r.style = st; r.overridden = false; } });
-  renderCfg(); toast(`Updated ${sid} rows only (other sites untouched)`);
+  renderCfg(); toast(`Updated ${sid} rows only`);
 };
 window.editCfg = (id, k, v, ovr) => {
   const r = rows.find(x => x.id === id); r[k] = v; if (ovr) r.overridden = true;
@@ -338,36 +413,35 @@ window.editCfg = (id, k, v, ovr) => {
 function renderCost() {
   const v = validRows(), sk = skippedRows(), total = v.length * 7;
   const enough = credits >= total;
-  document.getElementById('costCards').innerHTML = `<div class="stat"><b>${v.length}</b><span>Valid covers queued</span></div>
-    <div class="stat"><b>${total} cr</b><span>Est. cost ($${(total*0.01).toFixed(2)})</span></div>
-    <div class="stat" style="${enough?'':'border-color:var(--err);background:var(--errbg)'}"><b>${credits - total} cr</b><span>${enough?'Remaining after run':'Insufficient credits!'}</span></div>`;
+  document.getElementById('costCards').innerHTML = `<div class="stat"><b>${v.length}</b><span style="color:var(--muted)">Valid covers queued</span></div>
+    <div class="stat"><b>${total} cr</b><span style="color:var(--muted)">Est. cost ($${(total*0.01).toFixed(2)})</span></div>
+    <div class="stat" style="${enough?'':'border-color:var(--err);background:var(--errbg)'}"><b>${credits - total} cr</b><span style="color:var(--muted)">${enough?'Remaining after run':'Insufficient credits'}</span></div>`;
   const counts = {}; v.forEach(r => counts[r.type] = (counts[r.type] || 0) + 1);
-  document.getElementById('costBreak').innerHTML = Object.entries(counts).map(([k, n]) => `• <strong>${D.coverTypes.find(t=>t.id===k)?.label||k}</strong>: ${n} × 7 = ${n*7} cr`).join('<br/>') || 'None';
+  document.getElementById('costBreak').innerHTML = Object.entries(counts).map(([k, n]) => `<div><strong>${D.coverTypes.find(t=>t.id===k)?.label||k}</strong>: ${n} × 7 = ${n*7} cr</div>`).join('') || 'None';
   document.getElementById('skipBox').innerHTML = sk.length
-    ? `<strong>${sk.length} row(s) excluded (not billed):</strong><br/>${sk.map(s=>`• ${D.esc(s.title||s.url.slice(0,36)+'…')} (${s.status.replace(/_/g,' ')})`).join('<br/>')}<div style="margin-top:8px"><button class="btn btn-sm" onclick="go(2)">← Review excluded rows</button></div>`
-    : '<strong style="color:var(--ok)">✓ All rows valid — none excluded.</strong>';
+    ? `<strong>${sk.length} row(s) excluded (not billed)</strong><div style="margin-top:6px;font-size:12.5px;line-height:1.6">${sk.map(s=>`<div>${D.esc(s.title||s.url.slice(0,38)+'…')} · ${s.status.replace(/_/g,' ')}</div>`).join('')}</div><div style="margin-top:10px"><button type="button" class="btn btn-sm" onclick="go(2)">Review excluded rows</button></div>`
+    : `<strong style="color:var(--ok)">${ico('check', 14)} All rows valid — none excluded.</strong>`;
   document.getElementById('launchBtn').disabled = !v.length || !enough;
 }
 
 // Stage 5
 function launchBatch() {
   const v = validRows(), total = v.length * 7;
-  if (!v.length || credits < total) { toast('Cannot launch batch — check credits or valid rows'); return; }
+  if (!v.length || credits < total) { toast('Check valid rows and credits before launching'); return; }
   jobStarted = true; paused = false; results = {};
   v.forEach(r => results[r.id] = { status: 'queued', review: 'review', defect: '', ver: 1, altStyle: null });
   credits -= total; go(5);
-  let i = 0;
-  clearInterval(timer);
+  let i = 0; clearInterval(timer);
   timer = setInterval(() => {
     if (paused) return;
     if (i >= v.length) {
       clearInterval(timer);
       const failedCount = Object.values(results).filter(x => x.status === 'failed').length;
-      if (failedCount) { credits += failedCount * 7; document.getElementById('cr').textContent = `🪙 ${credits} cr`; }
-      document.getElementById('progLabel').textContent = `Done · ${v.length-failedCount} OK, ${failedCount} failed (refunded)`;
+      if (failedCount) { credits += failedCount * 7; syncCr(); }
+      document.getElementById('progLabel').textContent = `Done · ${v.length-failedCount} ready, ${failedCount} failed`;
       savedJobs.unshift({ id: 'JOB-'+Math.floor(210+Math.random()*90), name: 'Live Demo Batch', date: 'Just now', count: v.length, approved: 0, failed: failedCount, credits: total - failedCount*7, sites: [...new Set(v.map(x=>D.sites.find(s=>s.id===x.site)?.short||x.site))] });
       document.getElementById('savedCnt').textContent = savedJobs.length;
-      toast('Batch complete! Open Stage 6 to QA & retry the timeout.'); return;
+      toast('Batch finished — open Review to approve or retry'); return;
     }
     const r = v[i];
     results[r.id].status = i === 3 ? 'failed' : 'done';
@@ -382,11 +456,11 @@ document.getElementById('pauseBtn').onclick = e => { paused = !paused; e.target.
 function renderProg() {
   document.getElementById('progBody').innerHTML = validRows().map(r => {
     const st = results[r.id]?.status || 'queued';
-    return `<tr><td><strong>${D.esc(r.title)}</strong></td><td>${r.type} · ${D.esc(r.style)}</td><td><span class="badge ${st==='done'?'ok':st==='failed'?'err':'info'}">${st}</span></td><td>${st==='failed'?'Simulated timeout — 7 cr refunded, retry free in Review':st==='done'?'Ready for visual QA':'Waiting'}</td></tr>`;
+    return `<tr><td><strong>${D.esc(r.title)}</strong></td><td>${D.coverTypes.find(t=>t.id===r.type)?.label||r.type} · ${D.esc(r.style)}</td><td><span class="badge ${st==='done'?'ok':st==='failed'?'err':'info'}">${st}</span></td><td style="color:var(--muted)">${st==='failed'?'Timeout — 7 cr refunded, free retry in Review':st==='done'?'Ready for review':'Waiting'}</td></tr>`;
   }).join('');
 }
 
-// Stage 6 (Visual QA + Defect Flags + v1/v2 + Lightbox + Export Modal)
+// Stage 6
 function renderRes() {
   const v = validRows();
   document.getElementById('resGrid').innerHTML = v.map(r => {
@@ -396,26 +470,26 @@ function renderRes() {
     const badgeCls = res.status==='failed'?'err':res.review==='approved'?'ok':res.review==='flagged'?'err':'info';
     const badgeTxt = res.status==='failed'?'Failed':res.review==='approved'?'Approved':res.review==='flagged'?'Flagged':'Review';
     return `<div class="rcard">
-      <div class="rcard-img" onclick="openLb('${r.id}')">${res.status==='failed'?`<span style="color:var(--err);font-weight:800">⚠ Timeout — Retry Free</span>`:D.renderCoverSVG({ typeId: r.type, title: r.title, subtitle: r.subtitle, variant: activeStyle })}</div>
+      <button type="button" class="rcard-img" onclick="openLb('${r.id}')" aria-label="Inspect ${D.esc(r.title)}">${res.status==='failed'?`<span style="color:var(--err);font-weight:600;display:inline-flex;align-items:center;gap:6px">${ico('alert', 16)} Timeout — retry free</span>`:D.renderCoverSVG({ typeId: r.type, title: r.title, subtitle: r.subtitle, variant: activeStyle })}</button>
       <div class="rcard-pad">
         <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="rtitle" title="${D.esc(r.title)}">${D.esc(r.title)}</span><span class="badge ${badgeCls}">${badgeTxt}</span></div>
-        <div style="font-size:11px;color:var(--muted)">${t.size} · ${D.esc(activeStyle)}${res.ver===2?' · v2':''}${res.defect?' · ⚠ '+D.esc(res.defect):''}</div>
-        <div class="row" style="margin-top:auto">
-          ${res.status==='failed'?`<button class="btn btn-sm btn-p" onclick="retryOne('${r.id}')">↻ Retry (0 cr)</button>`:
-          `<button class="btn btn-sm" onclick="results['${r.id}'].review='approved';results['${r.id}'].defect='';renderRes()">✓ Approve</button>
-           <button class="btn btn-sm btn-danger" onclick="flagOne('${r.id}')">Flag</button>
-           <button class="btn btn-sm" onclick="regenOne('${r.id}')">↻ v2</button>`}
+        <div class="num" style="font-size:11.5px;color:var(--subtle)">${t.size} · ${D.esc(activeStyle)}${res.ver===2?' · v2':''}${res.defect?' · '+D.esc(res.defect):''}</div>
+        <div class="row" style="margin-top:auto;padding-top:4px">
+          ${res.status==='failed'?`<button type="button" class="btn btn-sm btn-p" onclick="retryOne('${r.id}')">${ico('refresh', 12)} Retry (0 cr)</button>`:
+          `<button type="button" class="btn btn-sm" onclick="results['${r.id}'].review='approved';results['${r.id}'].defect='';renderRes()">${ico('check', 12)} Approve</button>
+           <button type="button" class="btn btn-sm btn-danger" onclick="flagOne('${r.id}')">Flag</button>
+           <button type="button" class="btn btn-sm" onclick="regenOne('${r.id}')">${ico('refresh', 12)} v2</button>`}
         </div>
       </div></div>`;
   }).join('');
 }
-window.retryOne = id => { results[id].status = 'done'; results[id].review = 'review'; renderRes(); toast('Retried timeout free (0 cr) — ready for QA'); };
-window.flagOne = id => { results[id].review = 'flagged'; results[id].defect = 'Clipped / mood check'; renderRes(); };
+window.retryOne = id => { results[id].status = 'done'; results[id].review = 'review'; renderRes(); toast('Retried timeout free (0 cr)'); };
+window.flagOne = id => { results[id].review = 'flagged'; results[id].defect = 'Needs art check'; renderRes(); };
 window.regenOne = id => {
   const r = rows.find(x => x.id === id), t = D.coverTypes.find(x => x.id === r.type);
   const alts = t.variants.filter(v => v.id !== 'auto' && v.name !== r.style);
   results[id].altStyle = alts[Math.floor(Math.random()*alts.length)]?.name || r.style;
-  results[id].ver = 2; results[id].review = 'review'; renderRes(); toast(`Generated v2 variation (${results[id].altStyle})`);
+  results[id].ver = 2; results[id].review = 'review'; renderRes(); toast(`Generated v2 (${results[id].altStyle})`);
 };
 document.getElementById('bulkApproveBtn').onclick = () => { Object.values(results).forEach(x => { if (x.status==='done' && x.review==='review') x.review='approved'; }); renderRes(); toast('Approved all ready covers'); };
 document.getElementById('retryFailedBtn').onclick = () => { Object.values(results).forEach(x => { if (x.status==='failed') { x.status='done'; x.review='review'; } }); renderRes(); toast('Retried failed timeouts (0 cr)'); };
@@ -423,29 +497,32 @@ document.getElementById('regenFlaggedBtn').onclick = () => { let n=0; Object.ent
 window.openLb = id => {
   const r = rows.find(x => x.id === id), res = results[id];
   const st = res.ver === 2 && res.altStyle ? res.altStyle : r.style;
-  document.getElementById('lbBody').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><strong>${D.esc(r.title)}</strong><button class="btn btn-sm" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
-    <div class="grid2"><div style="background:#F1F5F9;padding:10px;border-radius:10px">${D.renderCoverSVG({ typeId: r.type, title: r.title, subtitle: r.subtitle, variant: st })}</div>
-      <div><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px">280px BLOG CARD READABILITY CHECK</div>
-        <div style="max-width:240px;margin-bottom:10px">${D.renderCoverSVG({ typeId: r.type, title: r.title, subtitle: r.subtitle, variant: st })}</div>
-        <div class="row" style="margin-bottom:8px">
-          ${res.altStyle ? `<button class="btn btn-sm ${res.ver===1?'btn-p':''}" onclick="results['${id}'].ver=1;openLb('${id}');renderRes()">v1 Original</button><button class="btn btn-sm ${res.ver===2?'btn-p':''}" onclick="results['${id}'].ver=2;openLb('${id}');renderRes()">v2 Alt</button>` : `<button class="btn btn-sm" onclick="regenOne('${id}');openLb('${id}')">↻ Generate v2</button>`}
+  document.getElementById('lbBody').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><strong style="font-size:15px">${D.esc(r.title)}</strong><button type="button" class="btn btn-sm" onclick="document.getElementById('lbBg').classList.remove('show')">Close</button></div>
+    <div class="grid2"><div style="background:#F1F5F9;padding:12px;border-radius:10px">${D.renderCoverSVG({ typeId: r.type, title: r.title, subtitle: r.subtitle, variant: st })}</div>
+      <div><div style="font-size:12px;font-weight:600;color:var(--subtle);margin-bottom:6px">Feed card check · 280px</div>
+        <div style="max-width:240px;margin-bottom:12px;border-radius:6px;overflow:hidden;border:1px solid var(--bd)">${D.renderCoverSVG({ typeId: r.type, title: r.title, subtitle: r.subtitle, variant: st })}</div>
+        <div class="row" style="margin-bottom:10px">
+          ${res.altStyle ? `<button type="button" class="btn btn-sm ${res.ver===1?'btn-p':''}" onclick="results['${id}'].ver=1;openLb('${id}');renderRes()">v1 Original</button><button type="button" class="btn btn-sm ${res.ver===2?'btn-p':''}" onclick="results['${id}'].ver=2;openLb('${id}');renderRes()">v2 Alt</button>` : `<button type="button" class="btn btn-sm" onclick="regenOne('${id}');openLb('${id}')">${ico('refresh', 12)} Generate v2</button>`}
         </div>
-        <select class="sel" onchange="results['${id}'].defect=this.value;results['${id}'].review=this.value?'flagged':'review';renderRes()"><option value="">No defect</option><option>Clipped text</option><option>Wrong icon</option><option>Mood mismatch</option><option>Duplicate step #</option></select>
-        <div class="row" style="margin-top:10px"><button class="btn btn-p btn-sm" onclick="results['${id}'].review='approved';document.getElementById('lbBg').classList.remove('show');renderRes()">✓ Approve</button>
-        <a class="btn btn-sm" href="../redesign-option-a/index.html">Open in Single Thumbnail ↗</a></div></div></div>`;
+        <label class="field-label" for="defectSel">Defect tag</label>
+        <select class="sel" id="defectSel" onchange="results['${id}'].defect=this.value;results['${id}'].review=this.value?'flagged':'review';renderRes()"><option value="">No defect</option><option>Clipped text</option><option>Wrong icon</option><option>Mood mismatch</option><option>Duplicate step #</option></select>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn btn-p btn-sm" onclick="results['${id}'].review='approved';document.getElementById('lbBg').classList.remove('show');renderRes()">${ico('check', 12)} Approve</button>
+        <a class="btn btn-sm" href="../redesign-option-a/index.html">Open in Studio ${ico('arrowUpRight', 12)}</a></div></div></div>`;
+  document.getElementById('defectSel').value = res.defect || '';
   document.getElementById('lbBg').classList.add('show');
 };
 document.getElementById('openExportBtn').onclick = () => {
   const approved = validRows().filter(r => results[r.id]?.review === 'approved');
   const tree = (approved.length ? approved : validRows()).map(r => D.exportPath(r, 'png')).join('\n');
-  document.getElementById('expBody').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><strong>Export Folder Preview (${approved.length} approved)</strong><button class="btn btn-sm" onclick="document.getElementById('expBg').classList.remove('show')">Close</button></div>
-    <pre style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:12px;font-size:12px;max-height:240px;overflow:auto">${D.esc(tree)}</pre>
-    <div class="row"><button class="btn btn-p" onclick="D.downloadSimulated('blogframe-export-manifest.json', JSON.stringify({paths:\`${tree}\`.split('\\n')},null,2),'application/json');toast('Downloaded export manifest (simulated ZIP)')">↓ Download Manifest (JSON)</button></div>`;
+  document.getElementById('expBody').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><strong style="font-size:15px">Export folder preview (${approved.length} approved)</strong><button type="button" class="btn btn-sm" onclick="document.getElementById('expBg').classList.remove('show')">Close</button></div>
+    <pre class="mono-box" style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:12px;max-height:240px;overflow:auto">${D.esc(tree)}</pre>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn btn-p" id="dlExpJson">${ico('download', 14)} Download manifest (JSON)</button></div>`;
+  document.getElementById('dlExpJson').onclick = () => { D.downloadSimulated('blogframe-export-manifest.json', JSON.stringify({ paths: tree.split('\n') }, null, 2), 'application/json'); toast('Manifest downloaded (simulated)'); };
   document.getElementById('expBg').classList.add('show');
 };
 
 function renderSaved() {
-  document.getElementById('savedBody').innerHTML = savedJobs.map(b => `<tr><td><strong>${D.esc(b.id)}</strong></td><td>${D.esc(b.name)}</td><td>${b.date}</td><td>${b.sites.join(', ')}</td><td>${b.approved} / ${b.count}</td><td>${b.credits} cr</td><td><button class="btn btn-sm" onclick="toast('Loaded ${D.esc(b.id)} metadata')">Inspect</button></td></tr>`).join('');
+  document.getElementById('savedBody').innerHTML = savedJobs.map(b => `<tr><td><strong class="num">${D.esc(b.id)}</strong></td><td>${D.esc(b.name)}</td><td class="num">${b.date}</td><td>${b.sites.join(', ')}</td><td class="num">${b.approved} / ${b.count}</td><td class="num">${b.credits} cr</td><td><button type="button" class="btn btn-sm" onclick="toast('Opened ${D.esc(b.id)} summary')">Inspect</button></td></tr>`).join('');
 }
 go(0);
 </script>

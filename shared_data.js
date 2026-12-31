@@ -292,6 +292,52 @@ window.BF_DATA = {
     { id: 'JOB-191', name: 'Varsity Quantum & Certs', date: 'Dec 17, 2026', count: 8, approved: 8, failed: 0, credits: 56, sites: ['InterviewBit Varsity'] }
   ],
 
+  /* ---------- Crisp Consistent Vector Icon Set (Lucide-style, 1.75px stroke) ---------- */
+  icons: {
+    sparkles: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="M19 3v3M20.5 4.5h-3M5 17v2.5M6.25 18.25h-2.5"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    layers: '<path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/>',
+    folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    coins: '<circle cx="9.5" cy="12" r="6"/><path d="M15.5 7.5a6 6 0 010 9M9.5 9.5v5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    moon: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
+    pin: '<path d="M12 17v5"/><path d="M8.5 3h7l-1 6 3 3.5H6.5L9.5 9l-1-6z"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+    refresh: '<path d="M20 11a8 8 0 10-2.3 5.7L20 19"/><path d="M20 7v4h-4"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>',
+    alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.2 18a2 2 0 001.7 3h16.2a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>',
+    x: '<path d="M18 6L6 18M6 6l12 12"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    download: '<path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 19h16"/>',
+    upload: '<path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M4 19h16"/>',
+    arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    arrowUpRight: '<path d="M7 17L17 7M9 7h8v8"/>',
+    chevronDown: '<path d="M6 9l6 6 6-6"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
+    flag: '<path d="M5 3v18M5 4h11l-2 4.5L16 13H5"/>',
+    table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+    file: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    columns: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',
+    pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+    play: '<path d="M7 5l12 7-12 7V5z"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+    sliders: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    command: '<path d="M18 3a3 3 0 00-3 3v12a3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3H6a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3V6a3 3 0 00-3-3 3 3 0 00-3 3 3 3 0 003 3h12a3 3 0 003-3 3 3 0 00-3-3z"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 15l-5-5L5 20"/>',
+    layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>',
+    wand: '<path d="M15 4l5 5-11 11H4v-5L15 4z"/><path d="M12.5 6.5l5 5"/>'
+  },
+  icon(name, size = 15, cls = '') {
+    const body = this.icons[name] || '';
+    return `<svg class="bf-ico${cls ? ' ' + cls : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+  },
+
   /* ---------- Utilities ---------- */
   esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
   hash(s) { let h = 0; for (let i = 0; i < String(s || '').length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0; return Math.abs(h); },
@@ -370,33 +416,54 @@ window.BF_DATA = {
     return { lines, clipped: false };
   },
   miniChar(x, y, accent, scale = 1, pose = '') {
-    const raising = /point/i.test(pose), read = /read/i.test(pose);
+    const raising = /point/i.test(pose), read = /read/i.test(pose), write = /writ|desk/i.test(pose);
     return `<g transform="translate(${x},${y}) scale(${scale})">
-      <circle cx="0" cy="-46" r="14" fill="#F1C29B" stroke="#0F172A" stroke-width="2.5"/>
-      <path d="M-13 -50 Q0 -66 14 -50 Q10 -60 -13 -50Z" fill="#0F172A"/>
-      <path d="M-20 4 Q-22 -28 0 -28 Q22 -28 20 4 Z" fill="${accent}" stroke="#0F172A" stroke-width="2.5"/>
-      ${raising ? `<path d="M-16 -18 L-42 -36" stroke="#0F172A" stroke-width="7" stroke-linecap="round"/><path d="M-16 -18 L-42 -36" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>`
-      : read ? `<rect x="-32" y="-18" width="24" height="18" rx="3" fill="#fff" stroke="#0F172A" stroke-width="2"/>`
-      : `<path d="M-14 -14 Q0 -4 14 -14" fill="none" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>`}
-      <rect x="-15" y="4" width="11" height="32" rx="4" fill="#334155"/><rect x="4" y="4" width="11" height="32" rx="4" fill="#334155"/>
+      <ellipse cx="0" cy="39" rx="18" ry="4" fill="#0F172A" opacity="0.1"/>
+      <rect x="-12" y="4" width="10" height="32" rx="4.5" fill="#1E293B"/>
+      <rect x="2" y="4" width="10" height="32" rx="4.5" fill="#334155"/>
+      <path d="M-15 35 h11 a2 2 0 0 1 2 2 v2 h-14 v-2 a2 2 0 0 1 1-2z" fill="#0F172A"/>
+      <path d="M1 35 h11 a2 2 0 0 1 2 2 v2 h-14 v-2 a2 2 0 0 1 1-2z" fill="#0F172A"/>
+      <path d="M-18 6 C-19 -20, -14 -28, 0 -28 C14 -28, 19 -20, 18 6 Z" fill="${accent}"/>
+      <path d="M-6 -28 L0 -20 L6 -28 Z" fill="#FFFFFF" opacity="0.88"/>
+      <rect x="-4.5" y="-34" width="9" height="8" rx="3" fill="#E8B896"/>
+      <circle cx="0" cy="-46" r="12.5" fill="#F0C4A4"/>
+      <path d="M-12.5 -47 C-13 -61, 13 -61, 12.5 -47 C9 -53, 1 -55, -8 -51 Z" fill="#1E293B"/>
+      <circle cx="-4" cy="-45" r="1.4" fill="#1E293B"/><circle cx="4" cy="-45" r="1.4" fill="#1E293B"/>
+      <path d="M-3 -39 Q0 -36.5 3 -39" fill="none" stroke="#8C5840" stroke-width="1.3" stroke-linecap="round"/>
+      ${raising
+        ? `<path d="M-15 -18 L-37 -32" stroke="${accent}" stroke-width="7.5" stroke-linecap="round"/><circle cx="-39" cy="-34" r="3.6" fill="#F0C4A4"/>`
+        : read
+        ? `<path d="M-15 -16 L-22 -8" stroke="${accent}" stroke-width="7" stroke-linecap="round"/><rect x="-32" y="-17" width="22" height="16" rx="3" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/><line x1="-28" y1="-12" x2="-14" y2="-12" stroke="${accent}" stroke-width="1.8"/><line x1="-28" y1="-7" x2="-18" y2="-7" stroke="#CBD5E1" stroke-width="1.6"/>`
+        : write
+        ? `<path d="M-14 -16 L-26 -6" stroke="${accent}" stroke-width="7" stroke-linecap="round"/><rect x="-36" y="-4" width="22" height="5" rx="2" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>`
+        : `<path d="M-13 -13 Q0 -5 13 -13" fill="none" stroke="#0F172A" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round"/><path d="M-13 -13 Q0 -5 13 -13" fill="none" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>`}
     </g>`;
   },
 
   /* ---------- Distinct Illustrated Pose Thumbnails ---------- */
   renderPoseSVG(pose) {
     const p = String(pose || '');
-    const arm = /chin|thought/i.test(p) ? '<path d="M40 50 L48 36 L44 28" fill="none" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>'
-      : /arms crossed|confident/i.test(p) ? '<path d="M26 48 Q40 56 54 48" fill="none" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>'
-      : /point/i.test(p) ? '<path d="M52 46 L70 30" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="28" r="5" fill="#0052CC"/>'
-      : /writing|desk/i.test(p) ? '<rect x="14" y="56" width="52" height="6" rx="2" fill="#94A3B8"/><rect x="28" y="46" width="24" height="10" rx="2" fill="#fff" stroke="#0F172A" stroke-width="1.8"/><path d="M52 42 L44 50" stroke="#E85D2A" stroke-width="3" stroke-linecap="round"/>'
-      : /laptop|typing/i.test(p) ? '<rect x="16" y="56" width="48" height="5" rx="2" fill="#64748B"/><rect x="24" y="40" width="32" height="18" rx="3" fill="#0F172A"/><rect x="27" y="43" width="26" height="12" rx="1" fill="#93C5FD"/>'
-      : '<rect x="20" y="38" width="26" height="18" rx="3" fill="#fff" stroke="#0F172A" stroke-width="2"/><path d="M33 38 L33 56" stroke="#0052CC" stroke-width="2"/>';
-    return `<svg viewBox="0 0 80 72" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    const prop = /chin|thought/i.test(p)
+      ? '<path d="M48 50 L50 38 L45 31" fill="none" stroke="#1E40AF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="30" r="3.5" fill="#F0C4A4"/><circle cx="59" cy="18" r="2.2" fill="#94A3B8"/><circle cx="65" cy="13" r="3.4" fill="#94A3B8" opacity="0.7"/>'
+      : /arms crossed|confident/i.test(p)
+      ? '<path d="M27 49 C34 55, 46 55, 53 49" fill="none" stroke="#1E3A8A" stroke-width="5.5" stroke-linecap="round"/><path d="M29 49 L41 53 L51 49" fill="none" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>'
+      : /point/i.test(p)
+      ? '<path d="M51 47 L67 31" stroke="#1E40AF" stroke-width="5.5" stroke-linecap="round"/><circle cx="69" cy="29" r="3.5" fill="#F0C4A4"/><rect x="57" y="13" width="14" height="10" rx="2.5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>'
+      : /writing|desk/i.test(p)
+      ? '<rect x="12" y="57" width="56" height="5" rx="2" fill="#CBD5E1"/><rect x="27" y="46" width="26" height="11" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/><line x1="31" y1="50" x2="49" y2="50" stroke="#94A3B8" stroke-width="1.5"/><path d="M53 41 L43 51" stroke="#D94E22" stroke-width="2.6" stroke-linecap="round"/>'
+      : /laptop|typing/i.test(p)
+      ? '<rect x="12" y="58" width="56" height="4.5" rx="2" fill="#94A3B8"/><rect x="24" y="41" width="32" height="17" rx="3" fill="#1E293B"/><rect x="27" y="44" width="26" height="11" rx="1.5" fill="#BFDBFE"/><rect x="30" y="47" width="14" height="2" rx="1" fill="#1D4ED8"/>'
+      : '<rect x="22" y="38" width="36" height="22" rx="3.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.6"/><line x1="40" y1="39" x2="40" y2="59" stroke="#CBD5E1" stroke-width="1.5"/><line x1="27" y1="45" x2="36" y2="45" stroke="#2563EB" stroke-width="1.8"/><line x1="44" y1="45" x2="53" y2="45" stroke="#94A3B8" stroke-width="1.6"/><line x1="44" y1="50" x2="52" y2="50" stroke="#CBD5E1" stroke-width="1.5"/>';
+    return `<svg viewBox="0 0 80 72" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect width="80" height="72" rx="8" fill="#F1F5F9"/>
-      <circle cx="40" cy="24" r="10" fill="#F1C29B" stroke="#0F172A" stroke-width="2"/>
-      <path d="M30 22 Q40 10 50 22" fill="#0F172A"/>
-      <path d="M24 62 Q24 37 40 37 Q56 37 56 62 Z" fill="#2563EB" stroke="#0F172A" stroke-width="2"/>
-      ${arm}
+      <ellipse cx="40" cy="64" rx="20" ry="3.5" fill="#CBD5E1" opacity="0.65"/>
+      <path d="M25 63 C25 43, 30 38, 40 38 C50 38, 55 43, 55 63 Z" fill="#2563EB"/>
+      <path d="M35 38 L40 44 L45 38 Z" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="36.5" y="33" width="7" height="6" rx="2" fill="#E8B896"/>
+      <circle cx="40" cy="24" r="9.5" fill="#F0C4A4"/>
+      <path d="M30.5 23 C30 12, 50 12, 49.5 23 C46 18, 39 17, 33 20 Z" fill="#1E293B"/>
+      <circle cx="37" cy="24.5" r="1.1" fill="#1E293B"/><circle cx="43" cy="24.5" r="1.1" fill="#1E293B"/>
+      ${prop}
     </svg>`;
   },
 
@@ -435,12 +502,13 @@ window.BF_DATA = {
       const tw = this.wrapLines(rawTitle, 18, 2);
       if (isStory) {
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%">
-          <rect width="${W}" height="${H}" fill="#0052CC"/><circle cx="${W-90}" cy="110" r="220" fill="#1D4ED8" opacity="0.45"/>
+          <defs><clipPath id="tcs"><rect width="${W}" height="${H}"/></clipPath></defs>
+          <g clip-path="url(#tcs)"><rect width="${W}" height="${H}" fill="#0052CC"/><circle cx="${W-90}" cy="110" r="220" fill="#1D4ED8" opacity="0.45"/>
           <rect x="64" y="96" width="128" height="10" rx="5" fill="#F5B700"/>
           ${tw.lines.map((l,i)=>`<text x="64" y="${210+i*78}" font-family="Inter,sans-serif" font-size="64" font-weight="800" fill="#FFFFFF">${esc(l)}</text>`).join('')}
           <rect x="160" y="420" width="548" height="230" rx="26" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.28)" stroke-width="3"/>
           <circle cx="434" cy="535" r="58" fill="#F5B700"/><path d="M408 535l18 18 34-36" fill="none" stroke="#0052CC" stroke-width="10" stroke-linecap="round"/>
-          <text x="${W/2}" y="${H-52}" text-anchor="middle" font-family="Inter,sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">SCALER <tspan fill="#FDE047" font-style="italic">Topics</tspan></text>${guides}</svg>`;
+          <text x="${W/2}" y="${H-52}" text-anchor="middle" font-family="Inter,sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">SCALER <tspan fill="#FDE047" font-style="italic">Topics</tspan></text>${guides}</g></svg>`;
       }
       const isBottom = v.id === 'tc3', isShadow = v.id === 'tc2', isLogoCell = v.id === 'tc1' || v.id === 'auto';
       const boxY = isBottom ? 515 : 58;
@@ -449,7 +517,7 @@ window.BF_DATA = {
         ${isShadow ? `<rect x="64" y="${boxY+12}" width="${W-116}" height="156" rx="10" fill="${accent}"/>` : ''}
         <rect x="52" y="${boxY}" width="${W-104}" height="156" rx="10" fill="#FFFFFF" stroke="${accent}" stroke-width="5"/>
         ${isLogoCell ? `<line x1="184" y1="${boxY}" x2="184" y2="${boxY+156}" stroke="${accent}" stroke-width="4"/><circle cx="118" cy="${boxY+78}" r="34" fill="${accent}" opacity="0.16"/><rect x="102" y="${boxY+62}" width="32" height="32" rx="7" fill="${accent}"/>` : ''}
-        ${tw.lines.map((l,i)=>`<text x="${isLogoCell?212:W/2}" text-anchor="${isLogoCell?'start':'middle'}" y="${boxY+(tw.lines.length===1?90:68+i*50)}" font-family="Inter,sans-serif" font-size="${tw.lines.length===1?42:36}" font-weight="800" fill="#0F172A">${esc(l)}</text>`).join('')}
+        ${tw.lines.map((l,i)=>`<text x="${isLogoCell?212:W/2}" text-anchor="${isLogoCell?'start':'middle'}" y="${boxY+(tw.lines.length===1?92:68+i*48)}" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="${tw.lines.length===1?42:35}" font-weight="800" fill="#0F172A">${esc(l)}</text>`).join('')}
         ${v.id !== 'tc4' ? `<g transform="translate(${W/2},${isBottom?300:465})">
           <rect x="-155" y="-120" width="310" height="215" rx="24" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
           <rect x="-118" y="-82" width="124" height="20" rx="6" fill="${accent}"/>
@@ -504,12 +572,15 @@ window.BF_DATA = {
     if (type.id === 'branded') {
       const tw = this.wrapLines(rawTitle, 14, 3);
       const eb = rawSub ? this.wrapLines(rawSub, 24, 1).lines[0].toUpperCase() : 'SCALER INSIGHT';
+      const pillW = Math.min(720, Math.max(210, eb.length * 14 + 44));
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%">
-        <rect width="${W}" height="${H}" fill="#1E40AF"/><circle cx="${W-90}" cy="110" r="260" fill="#2563EB" opacity="0.45"/>
-        <text x="60" y="88" font-family="Inter,sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">SCALER <tspan fill="#FACC15">■</tspan></text>
-        ${v.id !== 'b1' ? `<rect x="60" y="138" width="${Math.min(720, Math.max(180, eb.length*15+44))}" height="44" rx="8" fill="#FACC15"/><text x="82" y="168" font-family="Inter,sans-serif" font-size="21" font-weight="800" fill="#0F172A">${esc(eb)}</text>` : ''}
-        ${tw.lines.map((l,i)=>`<text x="60" y="${262+i*76}" font-family="Inter,sans-serif" font-size="64" font-weight="800" fill="#FFFFFF">${esc(l)}</text>`).join('')}
-        <g transform="translate(${W/2-120},520)"><rect width="240" height="190" rx="26" fill="rgba(255,255,255,0.14)"/><circle cx="120" cy="95" r="56" fill="#FACC15"/><path d="M98 95l17 17 30-34" fill="none" stroke="#1E3A8A" stroke-width="11" stroke-linecap="round"/></g>${guides}</svg>`;
+        <defs><clipPath id="brClip"><rect width="${W}" height="${H}"/></clipPath></defs>
+        <g clip-path="url(#brClip)"><rect width="${W}" height="${H}" fill="#1E3A8A"/><circle cx="${W-80}" cy="120" r="280" fill="#2563EB" opacity="0.35"/>
+        <circle cx="120" cy="${H-80}" r="180" fill="#1D4ED8" opacity="0.35"/>
+        <text x="64" y="88" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">SCALER <tspan fill="#FACC15">■</tspan></text>
+        ${v.id !== 'b1' ? `<rect x="64" y="138" width="${pillW}" height="46" rx="8" fill="#FACC15"/><text x="86" y="168" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="20" font-weight="800" fill="#0F172A" letter-spacing="0.5">${esc(eb)}</text>` : ''}
+        ${tw.lines.map((l,i)=>`<text x="64" y="${(v.id==='b1'?220:268)+i*76}" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="62" font-weight="800" fill="#FFFFFF">${esc(l)}</text>`).join('')}
+        <g transform="translate(${W-310},492)"><rect width="246" height="224" rx="28" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/><rect x="34" y="42" width="178" height="16" rx="8" fill="rgba(255,255,255,0.24)"/><rect x="34" y="72" width="124" height="12" rx="6" fill="rgba(255,255,255,0.18)"/><circle cx="123" cy="148" r="46" fill="#FACC15"/><path d="M104 148l14 14 25-28" fill="none" stroke="#1E3A8A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>${guides}</g></svg>`;
     }
 
     // 5. SCALER BLOG FAMILY (615x410) — Distinct artboard per type & variant!
@@ -585,6 +656,26 @@ window.BF_DATA = {
     const v = this.resolveVariant(t, opts);
     const s = this.sites.find(x => x.id === t.site);
     return `FORMAT: ${t.label} (${t.size}) — ${s ? s.name : t.site}\nHEADLINE (exact, post-render composite): "${opts.title || 'Untitled'}"\n${opts.subtitle && !t.noSubtitle ? `SUBTITLE: "${opts.subtitle}"\n` : ''}VISUAL DIRECTION: ${opts.variant || v.name}\n${v.hasChar && opts.pose ? `CHARACTER POSE: ${opts.pose}\n` : 'CHARACTER: None (object / diagram composition)\n'}DESIGN GUARDRAILS:\n- Transparent brand logo PNG (no white background patch)\n- Sequential step labels — no duplicates, no occlusion\n- Legible headline & contrast at 280px blog card width\n${opts.notes ? `ART-DIRECTION NOTES: ${opts.notes}` : ''}`.trim();
+  },
+
+  plannerJSON(opts) {
+    const t = this.coverTypes.find(x => x.id === opts.typeId) || this.coverTypes[0];
+    const v = this.resolveVariant(t, opts);
+    const qa = this.analyzeCover(opts);
+    return JSON.stringify({
+      format: t.id,
+      site: t.site,
+      dimensions: { width: t.w, height: t.h },
+      variant: v.id,
+      variantName: v.name,
+      hasCharacter: Boolean(v.hasChar),
+      pose: v.hasChar && opts.pose ? opts.pose : null,
+      headline: opts.title || 'Untitled',
+      subtitle: t.noSubtitle ? null : (opts.subtitle || null),
+      notes: opts.notes || null,
+      qaWarnings: qa.warnings.map(w => w.msg),
+      estimatedCredits: t.credits
+    }, null, 2);
   },
 
   downloadSimulated(filename, content, mime) {
