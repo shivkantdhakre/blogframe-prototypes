@@ -4,6 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Blogframe Redesign — Option C: Command Canvas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23F5B700'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='%230F172A' font-family='sans-serif'>B</text></svg>"/>
 <style>
 :root{
   --bg:#0C0E14;--panel:#131620;--panel-2:#191D2A;--panel-3:#22283A;--border:#262D42;
@@ -37,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .r-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--subtle);font-weight:700;margin:8px 0 5px}
 .draft{width:100%;text-align:left;padding:7px 9px;border-radius:8px;border:1px solid transparent;background:transparent;margin-bottom:3px;display:flex;flex-direction:column;gap:2px}
 .draft:hover{background:var(--panel-2)}.draft.active{background:var(--indigo-soft);border-color:var(--indigo)}
-.draft strong{font-size:12px}.draft span{font-size:10.5px;color:var(--subtle)}
+.draft strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.draft span{font-size:10.5px;color:var(--subtle)}
 
 .bento{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:11px}
 .canvas-box{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -112,7 +113,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
         <button role="tab" aria-selected="false" data-v="gallery">Library</button>
         <button role="tab" aria-selected="false" data-v="changelog">Changelog</button>
       </div>
-      <a class="btn" href="../bulk-option-c/index.html" style="text-decoration:none">Bulk ↗</a>
+      <a class="btn" href="../bulk-option-c/index.html" style="text-decoration:none;color:var(--text)">Bulk ↗</a>
     </div>
     <div class="b-left">
       <button class="cmd-btn" id="openCmd">⌕ Jump… <span class="kbd">Ctrl/⌘K</span></button>
@@ -413,7 +414,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && window._palList?.[palIdx]) { e.preventDefault(); window._palList[palIdx].run(); document.getElementById('palBg').classList.remove('show'); }
 });
 
-renderDrafts(); renderRecent(); syncAll(); renderCSecs(); renderCLib(); renderCCl();
+renderDrafts(); renderRecent(); loadDraft('d1'); renderCSecs(); renderCLib(); renderCCl();
 </script>
 </body>
 </html>

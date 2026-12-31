@@ -4,6 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Blogframe Bulk — Option A: Guided Batch Wizard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230052CC'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='sans-serif'>B</text></svg>"/>
 <style>
 :root{--bg:#F4F6FA;--surface:#FFF;--s2:#F8FAFC;--bd:#E2E8F0;--bd2:#CBD5E1;--text:#0F172A;--muted:#475569;--primary:#0052CC;--psoft:#EBF2FF;--ok:#047857;--okbg:#ECFDF5;--warn:#B45309;--warnbg:#FEF3C7;--err:#B91C1C;--errbg:#FEF2F2;--r:12px}
 *{box-sizing:border-box}
@@ -63,7 +64,7 @@ th{font-size:10.5px;text-transform:uppercase;color:var(--muted);background:var(-
   <a class="brand" href="../index.html">Blogframe <span class="pill">Bulk A · Guided Wizard</span></a>
   <nav class="nav-links" aria-label="Workspace links">
     <a href="../redesign-option-a/index.html">Single Thumbnail</a>
-    <a href="../redesign-option-a/index.html">Section Art</a>
+    <a href="../redesign-option-a/index.html#sections">Section Art</a>
     <a href="../bulk-option-b/index.html">Grid View (B)</a>
     <a href="../bulk-option-c/index.html">Board View (C)</a>
   </nav>
@@ -343,7 +344,7 @@ function renderCost() {
   const counts = {}; v.forEach(r => counts[r.type] = (counts[r.type] || 0) + 1);
   document.getElementById('costBreak').innerHTML = Object.entries(counts).map(([k, n]) => `• <strong>${D.coverTypes.find(t=>t.id===k)?.label||k}</strong>: ${n} × 7 = ${n*7} cr`).join('<br/>') || 'None';
   document.getElementById('skipBox').innerHTML = sk.length
-    ? `<strong>${sk.length} row(s) excluded (not billed):</strong><br/>${sk.map(s=>`• ${D.esc(s.title||s.url.slice(0,32))} (${s.status})`).join('<br/>')}<div style="margin-top:8px"><button class="btn btn-sm" onclick="go(2)">← Review excluded rows</button></div>`
+    ? `<strong>${sk.length} row(s) excluded (not billed):</strong><br/>${sk.map(s=>`• ${D.esc(s.title||s.url.slice(0,36)+'…')} (${s.status.replace(/_/g,' ')})`).join('<br/>')}<div style="margin-top:8px"><button class="btn btn-sm" onclick="go(2)">← Review excluded rows</button></div>`
     : '<strong style="color:var(--ok)">✓ All rows valid — none excluded.</strong>';
   document.getElementById('launchBtn').disabled = !v.length || !enough;
 }
